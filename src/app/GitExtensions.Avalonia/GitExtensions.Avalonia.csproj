@@ -50,56 +50,39 @@
          they are discovered by MEF at runtime rather than referenced by the app. Design-time
          builds expose them as references so the Avalonia previewer can resolve plugin views. -->
     <ProjectReference Include="..\..\plugins\AutoCompileSubmodules\GitExtensions.Plugins.AutoCompileSubmodules.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\BackgroundFetch.Avalonia\GitExtensions.Plugins.BackgroundFetch.Avalonia.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\CreateLocalBranches\GitExtensions.Plugins.CreateLocalBranches.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\DeleteUnusedBranches\GitExtensions.Plugins.DeleteUnusedBranches.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\FindLargeFiles\GitExtensions.Plugins.FindLargeFiles.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\GitHub3\GitExtensions.Plugins.GitHub3.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\Gource\GitExtensions.Plugins.Gource.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\Statistics\GitImpact\GitExtensions.Plugins.GitImpact.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\Statistics\GitStatistics\GitExtensions.Plugins.GitStatistics.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\ProxySwitcher\GitExtensions.Plugins.ProxySwitcher.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\ReleaseNotesGenerator\GitExtensions.Plugins.ReleaseNotesGenerator.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\BuildServerIntegration\AppVeyorIntegration\GitExtensions.Plugins.AppVeyorIntegration.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\BuildServerIntegration\AzureDevOpsIntegration\GitExtensions.Plugins.AzureDevOpsIntegration.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\BuildServerIntegration\GitHubActionsIntegration\GitExtensions.Plugins.GitHubActionsIntegration.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\BuildServerIntegration\GitlabIntegration\GitExtensions.Plugins.GitlabIntegration.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\BuildServerIntegration\JenkinsIntegration\GitExtensions.Plugins.JenkinsIntegration.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\plugins\BuildServerIntegration\TeamCityIntegration\GitExtensions.Plugins.TeamCityIntegration.csproj"
-                      ReferenceOutputAssembly="false"
-                      AdditionalProperties="BuildAvalonia=true" />
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(DesignTimeBuild)' == 'true' or '$(BuildAvaloniaDesigner)' == 'true'">
@@ -133,13 +116,6 @@
       <ResolvedFileToPublish Include="$(MacProcessGroupLauncher)" RelativePath="GitExtensions.ProcessGroupLauncher" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
-
-  <ItemGroup>
-    <!-- Cross-platform assemblies must not carry the SupportedOSPlatform("windows7.0")
-         attribute from CommonAssemblyInfo.cs; use the platform-neutral variant. -->
-    <Compile Remove="$(RepoRoot)\CommonAssemblyInfo.cs" />
-    <Compile Include="$(RepoRoot)\src\app\GitUI.Avalonia\Properties\CommonAssemblyInfoAvalonia.cs" Link="Properties\CommonAssemblyInfoAvalonia.cs" />
-  </ItemGroup>
 
   <ItemGroup>
     <!-- The independent reporter entry point needs the executable identity and startup context. -->

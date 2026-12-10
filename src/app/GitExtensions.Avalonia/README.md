@@ -1,10 +1,10 @@
 # Git Extensions Avalonia
 
 A cross-platform user interface for Git Extensions built with [Avalonia](https://avaloniaui.net/).
-It runs on Windows, Linux, and macOS from a single code base and coexists with the classic
-Windows Forms application in this repository: both share the same underlying engine
-(`GitCommands`, `GitExtensions.Extensibility`, and related projects), and the Windows Forms
-application remains fully intact and buildable.
+It runs on Windows, Linux, and macOS from a single code base on top of the Git Extensions
+engine (`GitCommands`, `GitExtensions.Extensibility`, and related projects). On this branch the
+classic Windows Forms application has been removed: this is the only user interface, and every
+project targets plain `net10.0`.
 
 ## Status
 
@@ -180,17 +180,9 @@ cd gitextensions
 dotnet build src/app/GitExtensions.Avalonia/GitExtensions.Avalonia.csproj
 ```
 
-The shared engine projects build their cross-platform flavor only when the `BuildAvalonia`
-MSBuild property is set (or when building on a non-Windows system), so that the existing
-Windows Forms solution and its pipelines are never affected by the Avalonia port. The
-property is applied automatically: building `GitExtensions.Avalonia.slnx` (the separate
-solution in the repository root containing only the Avalonia application and the projects
-it uses) sets it through the solution name, and building or running the Avalonia projects
-directly picks it up from the `Directory.Build.rsp` next to each of them. Only when building
-a shared engine project itself for `net10.0` on Windows (for example
-`dotnet build src/app/GitCommands -f net10.0`) does `-p:BuildAvalonia=true` still need to be
-passed explicitly. IDE design-time builds do not read `.rsp` files, so on Windows open
-`GitExtensions.Avalonia.slnx` rather than an individual Avalonia project.
+`GitExtensions.Avalonia.slnx` in the repository root contains the application, its plugins,
+the engine projects and all test projects; `dotnet build GitExtensions.Avalonia.slnx` and
+`dotnet test GitExtensions.Avalonia.slnx` build and test everything on any operating system.
 
 ### AXAML previewer
 
@@ -199,28 +191,17 @@ plugin references. Launch its dedicated workspace from PowerShell so both proper
 available to the editor process. Exit every running VS Code process first; a new window owned
 by an existing process does not inherit these variables.
 
-If the Windows Forms solution was built most recently, first restore the Avalonia project graph.
-The two build modes share intermediate restore files, and a stale Windows Forms evaluation can
-leave the Avalonia status item at **loading** or make a valid preview time out:
-
 ```powershell
-dotnet build eng/avalonia/GitExtensions.Avalonia.sln `
-  -p:BuildAvalonia=true -p:BuildAvaloniaDesigner=true
-```
-
-```powershell
-$env:BuildAvalonia = "true"
+dotnet build eng/avalonia/GitExtensions.Avalonia.sln -p:BuildAvaloniaDesigner=true
 $env:BuildAvaloniaDesigner = "true"
 code --new-window eng/avalonia/GitExtensions.Avalonia.code-workspace
-Remove-Item Env:BuildAvalonia
 Remove-Item Env:BuildAvaloniaDesigner
 ```
 
 On Linux or macOS, launch the same preview workspace from a shell:
 
 ```console
-BuildAvalonia=true BuildAvaloniaDesigner=true \
-  code --new-window eng/avalonia/GitExtensions.Avalonia.code-workspace
+BuildAvaloniaDesigner=true code --new-window eng/avalonia/GitExtensions.Avalonia.code-workspace
 ```
 
 Open an `.axaml` file and choose **Show Preview** from the Avalonia extension. The preview
@@ -229,17 +210,16 @@ does not currently consume the repository's `.slnx` solution.
 
 The account **Sign In** item is unrelated to project evaluation and is not required for the
 previewer. If **Show Preview** is unavailable or the status remains at **loading**, verify that
-VS Code was started as a fresh process with both variables above and repeat the explicit
-Avalonia build before investigating the view itself.
+VS Code was started as a fresh process with the variable above and repeat the explicit
+build before investigating the view itself.
 
 `BuildAvaloniaDesigner` changes only the design-time dependency graph. Normal application and
 solution builds continue to place bundled plugins below `Plugins` for MEF discovery without
 referencing them from the entry assembly.
 
-The Avalonia application builds on all three operating systems with the commands above;
-the git submodules are not required for it. Building the complete solution including the
-Windows Forms application additionally requires the submodules
-(`git submodule update --init --recursive`) and, for running it, Windows.
+The application builds on all three operating systems with the commands above. Building the
+complete solution also needs the `externals/Git.hub` submodule
+(`git submodule update --init --recursive`).
 
 ## Running
 
@@ -345,7 +325,7 @@ options from application arguments; `--browse` is not a command. If the explicit
 property is used on Windows, it must remain before that separator:
 
 ```
-dotnet run --project src/app/GitExtensions.Avalonia -p:BuildAvalonia=true -- browse .
+dotnet run --project src/app/GitExtensions.Avalonia -- browse .
 ```
 
 FileViewer previews WebP and AVIF images from the working tree and from Git blobs.
@@ -358,13 +338,6 @@ Build and launch the application with debug symbols from the repository root:
 ```console
 dotnet run --project src/app/GitExtensions.Avalonia \
   --configuration Debug -- browse .
-```
-
-On Windows the explicit-property form is:
-
-```powershell
-dotnet run --project src/app/GitExtensions.Avalonia `
-  -p:BuildAvalonia=true --configuration Debug -- browse .
 ```
 
 For breakpoint debugging, open `GitExtensions.Avalonia.slnx` in Visual Studio or VS Code,
@@ -454,14 +427,13 @@ inside the disposable runtime.
 
 ## Project layout
 
-The UI lives in `src/app/GitUI.Avalonia`, which mirrors the file structure of the Windows
-Forms project `src/app/GitUI`: each ported form or control sits at the same relative path
-and keeps the same class and member names, with an `.axaml` file taking the role of the
-`.Designer.cs`. Code is written in the same code-behind style used throughout Git
-Extensions - named control fields and event handlers, no view models. Framework-neutral
-sources are compiled directly from `src/app/GitUI` as links. `src/app/GitExtensions.Shims.WinForms`
-provides headless stand-ins for the few Windows Forms types referenced by the shared
-engine projects.
+The UI lives in `src/app/GitUI.Avalonia`. It was ported form by form from the removed Windows
+Forms project `src/app/GitUI`, so each form or control keeps its former relative path, class
+and member names, with an `.axaml` file in place of the `.Designer.cs`. Code is written in the
+code-behind style used throughout Git Extensions - named control fields and event handlers, no
+view models. The framework-neutral sources and resources that remain in `src/app/GitUI` are
+compiled into GitUI.Avalonia as links. `src/app/GitExtensions.Shims.WinForms` provides headless
+stand-ins for the few Windows Forms types still referenced by the engine projects.
 
 ## Packaging Git and credentials
 
@@ -479,12 +451,6 @@ routes. Strict snap confinement is outside the current build targets.
 
 ## Notes for contributors
 
-- Changes must not break the Windows Forms application; both user interfaces are built and
-  shipped side by side.
-- New dialogs are scaffolded from their Windows Forms layout:
-  `dotnet run --project eng/tools/WinFormsToAxaml -- path/to/Form.Designer.cs` prints an
-  `.axaml` starting point (`-o <file>` writes it) with the original control names kept and
-  `TODO:WinForms` comments for everything that needs a manual decision.
 - Follow the repository coding guidelines (`.github/copilot-instructions.md`) and the
   Windows Forms control naming conventions (`.github/ui_design_guidelines.md`).
 - Keep this document up to date when build or runtime requirements change.

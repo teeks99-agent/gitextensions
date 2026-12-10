@@ -36,6 +36,7 @@ public class RecentRepoSplitterTests
         recentRepoList.Should().ContainSingle();
     }
 
+    [Platform(Include = "Win")]
     [TestCase(@"\\wsl$\Ubuntu\home\user\repo\")]
     [TestCase(@"\\wsl.localhost\Ubuntu\home\user\repo\")]
     public void SplitRecentRepos_should_not_mark_unique_wsl_captions(string path)
@@ -50,6 +51,7 @@ public class RecentRepoSplitterTests
         topRepoList.Should().ContainSingle().Which.Caption.Should().Be("repo");
     }
 
+    [Platform(Include = "Win")]
     [TestCase(@"\\wsl$\Ubuntu\home\user\repo\", "repo (wsl)", false)]
     [TestCase(@"\\wsl$\Ubuntu\home\user\repo\", "repo (wsl)", true)]
     [TestCase(@"\\wsl.localhost\Ubuntu\home\user\repo\", "repo (wsl)", false)]
@@ -77,6 +79,7 @@ public class RecentRepoSplitterTests
         topRepoList.Single(repo => repo.Repo.Path == windowsPath).Caption.Should().Be("repo (X:)");
     }
 
+    [Platform(Include = "Win")]
     [TestCase(@"\\wsl$\Ubuntu\home\user\repo\", @"\\wsl$\Debian\home\user\repo\", "repo (Ubuntu)", "repo (Debian)")]
     [TestCase(@"\\srv.a.tld\share\home\user\repo\", @"\\srv.b.tld\share\home\user\repo\", "repo (a)", "repo (b)")]
     [TestCase(@"\\srv\one\home\user\repo\", @"\\srv\two\home\user\repo\", "repo (one)", "repo (two)")]
@@ -97,6 +100,7 @@ public class RecentRepoSplitterTests
         topRepoList.Single(repo => repo.Repo.Path == path2).Caption.Should().Be(caption2);
     }
 
+    [Platform(Include = "Win")]
     [Test]
     public void SplitRecentRepos_should_extend_unc_labels_until_unique()
     {
@@ -118,6 +122,7 @@ public class RecentRepoSplitterTests
         topRepoList.Single(repo => repo.Repo.Path == paths[2]).Caption.Should().Be(@"repo (y\s1)");
     }
 
+    [Platform(Include = "Win")]
     [Test]
     public void SplitRecentRepos_should_label_drive_and_unc_with_same_suffix()
     {
@@ -138,6 +143,7 @@ public class RecentRepoSplitterTests
         topRepoList.Single(repo => repo.Repo.Path == uncPath).Caption.Should().Be("repo (server)");
     }
 
+    [Platform(Include = "Win")]
     [TestCase(false)]
     [TestCase(true)]
     public void SplitRecentRepos_should_mark_colliding_drives(bool reverseOrder)
@@ -164,6 +170,7 @@ public class RecentRepoSplitterTests
         topRepoList.Single(repo => repo.Repo.Path == pathY).Caption.Should().Be("repo (Y:)");
     }
 
+    [Platform(Include = "Win")]
     [TestCase(@"X:\home\other\repo\", "repo (user)", "repo (other)", false)]
     [TestCase(@"X:\home\other\repo\", "repo (user)", "repo (other)", true)]
     [TestCase(@"X:\projects\user\repo\", @"repo (home\user)", @"repo (projects\user)", false)]
@@ -191,6 +198,7 @@ public class RecentRepoSplitterTests
         topRepoList.Single(repo => repo.Repo.Path == windowsPath).Caption.Should().Be(windowsCaption);
     }
 
+    [Platform(Include = "Win")]
     [TestCase(@"\\wsl$", "wsl", false)]
     [TestCase(@"\\wsl$", "wsl", true)]
     [TestCase(@"\\wsl.localhost", "wsl.localhost", false)]

@@ -238,14 +238,10 @@ public sealed class TranslationParityTests
     private static IReadOnlyList<Type> GetTwinViewTypes(string repositoryRoot)
     {
         string twinRoot = Path.Combine(repositoryRoot, "src", "app", "GitUI.Avalonia");
-        string originalRoot = Path.Combine(repositoryRoot, "src", "app", "GitUI");
         string assemblyPath = Path.Combine(AppContext.BaseDirectory, "GitUI.Avalonia.dll");
         Assembly assembly = Assembly.LoadFrom(assemblyPath);
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
         return Directory.EnumerateFiles(twinRoot, "*.axaml", SearchOption.AllDirectories)
-            .Where(path => File.Exists(Path.Combine(
-                originalRoot,
-                Path.ChangeExtension(Path.GetRelativePath(twinRoot, path), ".Designer.cs"))))
             .Select(path => XDocument.Load(path, LoadOptions.None).Root?.Attribute(xaml + "Class")?.Value)
             .Where(className => !string.IsNullOrWhiteSpace(className))
             .Select(className => assembly.GetType(className!, throwOnError: true)!)

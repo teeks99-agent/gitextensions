@@ -375,4 +375,10 @@ public static class ColorHelper
 
         return current;
     }
+
+    internal static class TestAccessor
+    {
+        public static double Transform(double orig, double exampleOrig, double oppositeOrig, double example, double opposite) =>
+            ColorHelper.Transform(orig, exampleOrig, oppositeOrig, example, opposite);
+    }
 }

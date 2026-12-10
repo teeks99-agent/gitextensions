@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\src\plugins\BackgroundFetch\GitExtensions.Plugins.BackgroundFetch.csproj" />
+    <ProjectReference Include="..\..\..\..\src\plugins\BackgroundFetch.Avalonia\GitExtensions.Plugins.BackgroundFetch.Avalonia.csproj" />
     <ProjectReference Include="..\..\..\CommonTestUtils\CommonTestUtils.csproj" />
   </ItemGroup>
 

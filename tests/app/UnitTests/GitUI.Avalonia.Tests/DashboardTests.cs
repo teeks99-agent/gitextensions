@@ -2653,7 +2653,7 @@ public sealed class DashboardTests
     private static string FindRepositoryRoot()
     {
         DirectoryInfo? directory = new(TestContext.CurrentContext.TestDirectory);
-        while (directory is not null && !Directory.Exists(Path.Join(directory.FullName, ".git")))
+        while (directory is not null && !Path.Exists(Path.Join(directory.FullName, ".git")))
         {
             directory = directory.Parent;
         }

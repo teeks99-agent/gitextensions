@@ -8,61 +8,6 @@ namespace GitExtensionsTests;
 [TestFixture]
 public sealed class AxamlVisualVocabularyTests
 {
-    private static readonly HashSet<string> VisualProperties =
-    [
-        "Background",
-        "BorderBrush",
-        "BorderThickness",
-        "ColumnSpacing",
-        "CornerRadius",
-        "Fill",
-        "FontSize",
-        "Foreground",
-        "Height",
-        "Margin",
-        "MaxHeight",
-        "MaxWidth",
-        "MinHeight",
-        "MinWidth",
-        "Padding",
-        "RowSpacing",
-        "Spacing",
-        "Stroke",
-        "Width",
-    ];
-
-    private static readonly HashSet<string> BrushProperties =
-    [
-        "Background",
-        "BorderBrush",
-        "Fill",
-        "Foreground",
-        "Stroke",
-    ];
-
-    private static readonly HashSet<string> LayoutElements =
-    [
-        "Border",
-        "Canvas",
-        "ColumnDefinition",
-        "ContentPresenter",
-        "DistributedSettingsPage",
-        "DockPanel",
-        "GitExtensionsControl",
-        "GitExtensionsForm",
-        "GitExtensionsFormBase",
-        "GitModuleForm",
-        "Grid",
-        "GridSplitter",
-        "RowDefinition",
-        "Separator",
-        "SettingsPageWithHeader",
-        "StackPanel",
-        "UserControl",
-        "Window",
-        "WrapPanel",
-    ];
-
     private static readonly HashSet<string> DimensionProperties =
     [
         "BorderThickness",
@@ -85,82 +30,9 @@ public sealed class AxamlVisualVocabularyTests
     ];
 
     [Test]
-    public void Views_should_consume_named_visual_values_or_designer_overrides()
-    {
-        (string viewRoot, string designerRoot) = GetSourceRoots();
-        List<string> findings = [];
-        XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
-
-        foreach (string path in Directory.EnumerateFiles(viewRoot, "*.axaml", SearchOption.AllDirectories)
-                     .Where(path => !Path.GetRelativePath(viewRoot, path).StartsWith("Styles" + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
-        {
-            string relativePath = Path.GetRelativePath(viewRoot, path);
-            bool isCompatibilityView = relativePath.StartsWith("Compat" + Path.DirectorySeparatorChar, StringComparison.Ordinal);
-            string designerPath = Path.Combine(designerRoot, Path.ChangeExtension(relativePath, ".Designer.cs"));
-            string? designerSource = File.Exists(designerPath) ? File.ReadAllText(designerPath) : null;
-            XDocument document = XDocument.Load(path, LoadOptions.SetLineInfo);
-
-            if (!isCompatibilityView && designerSource is null)
-            {
-                findings.Add($"{relativePath}: no WinForms Designer source exists for fixed visual overrides");
-            }
-
-            foreach (XElement element in document.Descendants())
-            {
-                if (element.Name.LocalName == "Setter")
-                {
-                    string? property = element.Attribute("Property")?.Value;
-                    string? value = element.Attribute("Value")?.Value;
-                    if (property is not null
-                        && value is not null
-                        && BrushProperties.Contains(property)
-                        && IsLiteral(value))
-                    {
-                        findings.Add(FormatFinding(relativePath, element, $"{property} must reference a named brush"));
-                    }
-
-                    continue;
-                }
-
-                XAttribute? nameAttribute = element.Attribute(xaml + "Name") ?? element.Attribute("Name");
-                bool hasSemanticClass = !string.IsNullOrWhiteSpace(element.Attribute("Classes")?.Value);
-                bool isLayout = LayoutElements.Contains(element.Name.LocalName);
-                bool isRoot = ReferenceEquals(element, document.Root);
-
-                foreach (XAttribute attribute in element.Attributes()
-                             .Where(attribute => VisualProperties.Contains(attribute.Name.LocalName) && IsLiteral(attribute.Value)))
-                {
-                    string property = attribute.Name.LocalName;
-                    if (BrushProperties.Contains(property))
-                    {
-                        findings.Add(FormatFinding(relativePath, element, $"{property} must reference a named brush"));
-                        continue;
-                    }
-
-                    if (isCompatibilityView || isRoot || isLayout || hasSemanticClass)
-                    {
-                        continue;
-                    }
-
-                    string? fieldName = nameAttribute?.Value;
-                    if (fieldName is null || designerSource is null)
-                    {
-                        findings.Add(FormatFinding(
-                            relativePath,
-                            element,
-                            $"{property}=\"{attribute.Value}\" is neither a semantic class value nor a named Designer override"));
-                    }
-                }
-            }
-        }
-
-        findings.Should().BeEmpty();
-    }
-
-    [Test]
     public void Repeated_view_shapes_should_use_the_shared_vocabulary()
     {
-        (string viewRoot, _) = GetSourceRoots();
+        string viewRoot = GetViewRoot();
         List<string> findings = [];
 
         foreach (string path in Directory.EnumerateFiles(viewRoot, "*.axaml", SearchOption.AllDirectories)
@@ -230,8 +102,6 @@ public sealed class AxamlVisualVocabularyTests
         string appRoot = Path.Combine(repositoryRoot, "src", "app", "GitUI.Avalonia");
         string pluginRoot = Path.Combine(repositoryRoot, "src", "plugins");
         string gourceView = Path.Combine(pluginRoot, "Gource", "GourceStart.axaml");
-        string gourceDesigner = Path.Combine(pluginRoot, "Gource", "GourceStart.Designer.cs");
-        File.ReadAllText(gourceDesigner).Should().Contain("AutoScaleDimensions = new SizeF(120F, 120F)");
 
         List<string> findings = [];
         foreach (string path in Directory.EnumerateFiles(appRoot, "*.axaml", SearchOption.AllDirectories)
@@ -275,8 +145,6 @@ public sealed class AxamlVisualVocabularyTests
             "96-DPI WinForms dimensions map one-to-one to Avalonia DIPs; only a source Designer explicitly authored at another DPI may be normalized");
     }
 
-    private static bool IsLiteral(string value) => !value.StartsWith('{');
-
     private static string FormatFinding(string relativePath, XElement element, string message)
     {
         IXmlLineInfo lineInfo = element;
@@ -291,13 +159,8 @@ public sealed class AxamlVisualVocabularyTests
                 child => child.Attribute("Value")!.Value,
                 StringComparer.Ordinal);
 
-    private static (string ViewRoot, string DesignerRoot) GetSourceRoots([CallerFilePath] string thisFilePath = "")
-    {
-        string repositoryRoot = GetRepositoryRoot(thisFilePath);
-        return (
-            Path.Combine(repositoryRoot, "src", "app", "GitUI.Avalonia"),
-            Path.Combine(repositoryRoot, "src", "app", "GitUI"));
-    }
+    private static string GetViewRoot([CallerFilePath] string thisFilePath = "")
+        => Path.Combine(GetRepositoryRoot(thisFilePath), "src", "app", "GitUI.Avalonia");
 
     private static string GetRepositoryRoot([CallerFilePath] string thisFilePath = "")
     {

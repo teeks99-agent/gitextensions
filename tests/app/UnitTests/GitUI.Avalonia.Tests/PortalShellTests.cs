@@ -105,7 +105,7 @@ public sealed class PortalShellTests
     private static string FindRepositoryRoot([CallerFilePath] string startPath = "")
     {
         DirectoryInfo? directory = new FileInfo(startPath).Directory;
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "GitExtensions.slnx")))
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "GitExtensions.Avalonia.slnx")))
         {
             directory = directory.Parent;
         }

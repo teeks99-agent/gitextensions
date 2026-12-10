@@ -55,8 +55,7 @@ public class CommitDataHeaderRendererTests
     [Test]
     public void GetFont_should_get_font_from_style_provider()
     {
-        using Control c = new();
-        using Graphics g = c.CreateGraphics();
+        GitExtensions.Shims.WinForms.Graphics g = new();
         _renderer.GetFont(g);
 
         _headerRendererStyleProvider.Received().GetFont(g);

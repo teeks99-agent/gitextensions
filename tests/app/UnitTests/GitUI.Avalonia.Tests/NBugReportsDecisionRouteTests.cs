@@ -225,7 +225,6 @@ public sealed class NBugReportsDecisionRouteTests
         };
         startInfo.ArgumentList.Add("test");
         startInfo.ArgumentList.Add("tests/app/UnitTests/GitUI.Avalonia.Tests/GitUI.Avalonia.Tests.csproj");
-        startInfo.ArgumentList.Add("-p:BuildAvalonia=true");
         startInfo.ArgumentList.Add("--no-build");
         startInfo.ArgumentList.Add("--no-restore");
         startInfo.ArgumentList.Add("--filter");

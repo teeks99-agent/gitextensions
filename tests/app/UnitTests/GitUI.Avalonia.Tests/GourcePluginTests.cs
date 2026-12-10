@@ -475,14 +475,12 @@ public sealed class GourcePluginTests
     [Test]
     public void Avalonia_build_graph_should_include_every_bundled_plugin_project()
     {
-        const string WinFormsBackgroundFetchProject = "src/plugins/BackgroundFetch/GitExtensions.Plugins.BackgroundFetch.csproj";
         string repositoryRoot = FindRepositoryRoot();
         string[] expected = Directory.GetFiles(
                 Path.Join(repositoryRoot, "src", "plugins"),
                 "*.csproj",
                 SearchOption.AllDirectories)
             .Select(path => NormalizeRelativePath(repositoryRoot, path))
-            .Where(path => path != WinFormsBackgroundFetchProject)
             .Order(StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
@@ -520,7 +518,7 @@ public sealed class GourcePluginTests
     private static string FindRepositoryRoot()
     {
         DirectoryInfo? directory = new(TestContext.CurrentContext.TestDirectory);
-        while (directory is not null && !Directory.Exists(Path.Join(directory.FullName, ".git")))
+        while (directory is not null && !Path.Exists(Path.Join(directory.FullName, ".git")))
         {
             directory = directory.Parent;
         }

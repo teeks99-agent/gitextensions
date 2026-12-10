@@ -131,7 +131,6 @@ run_tests()
 
     cd "$mirror_root"
     run_in_test_temp dotnet test tests/app/UnitTests/GitUI.Avalonia.Tests/GitUI.Avalonia.Tests.csproj \
-        -p:BuildAvalonia=true \
         --filter "$filter" \
         -m:1 \
         --no-restore \

@@ -1,11 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup Condition="'$(OS)' != 'Windows_NT' or '$(BuildAvalonia)' == 'true'">
-    <!-- Avalonia/Linux port: additionally build a cross-platform flavor
-         that compiles against GitExtensions.Shims.WinForms instead of real WinForms. -->
-    <TargetFramework></TargetFramework>
-    <TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>
-    <UseWindowsForms Condition="'$(TargetFramework)' == 'net10.0'">false</UseWindowsForms>
+  <PropertyGroup>
     <UseGitExtensionsShims>true</UseGitExtensionsShims>
   </PropertyGroup>
 
@@ -22,11 +17,6 @@
       <PrivateAssets>build;buildTransitive;compile</PrivateAssets>
       <Private>false</Private>
     </ProjectReference>
-    <ProjectReference Include="..\..\app\GitUI\GitUI.csproj"
-                      Condition="'$(TargetFramework)' == 'net10.0-windows'">
-      <PrivateAssets>build;buildTransitive;compile</PrivateAssets>
-      <Private>false</Private>
-    </ProjectReference>
     <ProjectReference Include="..\..\app\ResourceManager\ResourceManager.csproj">
       <PrivateAssets>build;buildTransitive;compile</PrivateAssets>
       <Private>false</Private>
@@ -38,41 +28,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Properties\DataSources\Branch.datasource" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\loadingpanel.gif" />
-    <None Include="Resources\IconDeleteUnusedBranches.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Update="Properties\Resources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Resources -->
-    <EmbeddedResource Update="Properties\Resources.resx" Generator="ResXFileCodeGenerator" LastGenOutput="Resources.Designer.cs" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <!-- The portable dialog is a native Avalonia window. Keep its UI dependency out of
-         the unchanged Windows flavor and do not copy the host assembly into the plugin. -->
-    <Compile Remove="$(RepoRoot)\CommonAssemblyInfo.cs" />
-    <Compile Remove="CheckBoxHeaderCellEventArgs.cs" />
-    <Compile Remove="DataGridViewCheckBoxHeaderCell.cs" />
-    <Compile Remove="DeleteUnusedBranchesForm.cs" />
-    <Compile Remove="DeleteUnusedBranchesForm.Designer.cs" />
-    <Compile Remove="SortableBranchesList.cs" />
-    <Compile Remove="Properties\Resources.Designer.cs" />
-    <EmbeddedResource Remove="DeleteUnusedBranchesForm.resx" />
-    <EmbeddedResource Remove="Properties\Resources.resx" />
-    <None Remove="Properties\DataSources\Branch.datasource" />
-    <None Remove="Resources\IconDeleteUnusedBranches.png" />
-    <None Remove="Resources\loadingpanel.gif" />
-    <Compile Include="..\..\app\GitUI.Avalonia\Properties\CommonAssemblyInfoAvalonia.cs" Link="Properties\CommonAssemblyInfoAvalonia.cs" />
+    <!-- The dialog is an Avalonia window; the host provides GitUI.Avalonia and Avalonia,
+         so neither is copied into the plugin folder. -->
     <EmbeddedResource Include="Resources\IconDeleteUnusedBranches.png"
                       LogicalName="GitExtensions.Plugins.DeleteUnusedBranches.IconDeleteUnusedBranches.png" />
     <PackageReference Include="Avalonia" ExcludeAssets="runtime" PrivateAssets="all" />
@@ -80,13 +37,6 @@
       <PrivateAssets>all</PrivateAssets>
       <Private>false</Private>
     </ProjectReference>
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
-    <Compile Remove="DeleteUnusedBranchesForm.axaml.cs" />
-    <Compile Remove="Properties\AssemblyInfo.NonWindows.cs" />
-    <Compile Remove="Properties\Resources.NonWindows.cs" />
-    <Compile Remove="SortableBranchesList.NonWindows.cs" />
   </ItemGroup>
 
 </Project>

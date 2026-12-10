@@ -1,9 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Cross-platform Avalonia tests; part of GitExtensions.Avalonia.slnx only, so the
-         Windows Forms solution and its pipelines are unaffected. -->
-    <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
     <UseWindowsForms>false</UseWindowsForms>
     <DefineConstants>$(DefineConstants);GITEXTENSIONS_AVALONIA</DefineConstants>
   </PropertyGroup>
@@ -14,63 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- CommonAssemblyInfo.cs declares SupportedOSPlatform("windows7.0"), which NUnit 4
-         translates into a Windows-only platform requirement for every test: on Linux the
-         whole assembly is silently discovered as empty. This project is cross-platform. -->
-    <Compile Remove="$(RepoRoot)\CommonAssemblyInfo.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Reuse the framework-neutral theme tests verbatim so the CSS implementation has one
-         behavioral specification across WinForms and Avalonia. -->
-    <Compile Include="..\GitUI.Tests\RepositoryCurrentBranchNameCacheTests.cs" Link="RepositoryCurrentBranchNameCacheTests.cs" />
-    <Compile Include="..\GitUI.Tests\Theming\CssUrlResolverTests.cs" Link="Theming\CssUrlResolverTests.cs" />
-    <Compile Include="..\GitUI.Tests\Theming\ThemeLoaderTests.cs" Link="Theming\ThemeLoaderTests.cs" />
-    <Compile Include="..\GitUI.Tests\Theming\ThemePersistenceTests.cs" Link="Theming\ThemePersistenceTests.cs" />
-    <Compile Include="..\GitUI.Tests\SpellChecker\WordAtCursorExtractorTests.cs"
-             Link="SpellChecker\WordAtCursorExtractorTests.cs" />
-    <Compile Include="..\GitUI.Tests\Script\ScriptOptionsParserTests.cs"
-             Link="Script\ScriptOptionsParserTests.cs" />
-    <Compile Include="..\GitUI.Tests\Script\ScriptsManagerScriptRunnerTests.cs"
-             Link="Script\ScriptsManagerScriptRunnerTests.cs" />
-    <Compile Include="..\GitUI.Tests\CommandsDialogs\SettingsDialog\Pages\ColorsPageSettingsPageControllerTests.cs"
-             Link="CommandsDialogs\SettingsDialog\Pages\ColorsPageSettingsPageControllerTests.cs" />
-    <Compile Include="..\GitUI.Tests\CommandsDialogs\Settings\GitHubExternalLinkDefinitionExtractorTests.cs"
-             Link="CommandsDialogs\Settings\GitHubExternalLinkDefinitionExtractorTests.cs" />
-    <Compile Include="..\GitUI.Tests\CommandsDialogs\Settings\AzureDevOpsExternalLinkDefinitionExtractorTests.cs"
-             Link="CommandsDialogs\Settings\AzureDevOpsExternalLinkDefinitionExtractorTests.cs" />
-    <Compile Include="..\GitUI.Tests\CommandsDialogs\FormAddSubmoduleTests.cs"
-             Link="CommandsDialogs\FormAddSubmoduleTests.cs" />
-    <Compile Include="..\GitUI.Tests\CommandsDialogs\BrowseDialog\ReleaseVersionTests.cs"
-             Link="CommandsDialogs\BrowseDialog\ReleaseVersionTests.cs" />
-    <Compile Include="..\GitUI.Tests\UserControls\FileStatusListTests.cs"
-             Link="UserControls\FileStatusListTests.cs" />
-    <Compile Include="..\GitUI.Tests\UserControls\FileStatusDiffCalculatorTests.cs"
-             Link="UserControls\FileStatusDiffCalculatorTests.cs" />
-    <Compile Include="..\GitUI.Tests\UserControls\CommitInfo\BranchComparerTests.cs"
-             Link="UserControls\CommitInfo\BranchComparerTests.cs" />
-    <Compile Include="..\GitUI.Tests\UserControls\CommitInfo\RefsFormatterTests.cs"
-             Link="UserControls\CommitInfo\RefsFormatterTests.cs" />
-    <Compile Include="..\GitUI.Tests\NBugReports\BugReportInvokerTests.cs"
-             Link="NBugReports\BugReportInvokerTests.cs" />
-    <Compile Include="..\GitUI.Tests\NBugReports\UIReporterTests.cs"
-             Link="NBugReports\UIReporterTests.cs" />
-    <Compile Include="..\GitUI.Tests\Infrastructure\PlinkTests.cs"
-             Link="Infrastructure\PlinkTests.cs" />
     <Compile Include="..\..\..\plugins\UnitTests\DeleteUnusedBranches.Tests\SessionRefsTests.cs"
              Link="Plugins\DeleteUnusedBranches\SessionRefsTests.cs" />
-    <Compile Include="..\..\..\..\eng\tools\WinFormsInputParityToAvalonia\InputMetadataGenerator.cs"
-             Link="Parity\InputMetadataGenerator.cs" />
-    <Compile Include="..\..\..\..\eng\tools\WinFormsParityCapture\CaptureFixtureClock.cs"
-             Link="Parity\CaptureFixtureClock.cs" />
-    <Compile Include="..\..\..\..\eng\tools\WinFormsParityCapture\CaptureConstructionClock.cs"
-             Link="Parity\CaptureConstructionClock.cs" />
-    <!-- The shared schema has no Windows dependency; run its exact contract cases
-         on both desktop test targets without referencing the Windows capture tool. -->
-    <Compile Include="..\..\..\..\eng\tools\WinFormsParityCapture.Tests\CaptureDocumentTests.cs"
-             Link="Parity\CaptureDocumentTests.cs" />
-    <Compile Include="..\..\..\..\eng\tools\WinFormsParityCapture.Tests\CaptureConstructionObservationContractTests.cs"
-             Link="Parity\CaptureConstructionObservationContractTests.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -114,27 +57,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\..\..\eng\tools\WinFormsParityCapture\Profiles\reference.settings.json"
-          Link="Profiles\reference.settings.json"
-          CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\..\..\eng\tools\WinFormsParityCapture\Themes\parity-custom.css"
-          Link="Themes\parity-custom.css"
-          CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Profiles\reference.settings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Themes\parity-custom.css" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Editor\Diff\*.diff" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\..\..\src\app\GitUI\Translation\*.gif"
           Link="Translation\%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\GitUI.Tests\Editor\Diff\SampleDifftastic.diff"
-          Link="Editor\Diff\SampleDifftastic.diff"
-          CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\GitUI.Tests\Editor\Diff\diff_*_moved.diff"
-          Link="Editor\Diff\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Exercises the Avalonia-side fallback used by portable plugins whose headless Icon
          cannot carry a platform image. The production plugin embeds this same source PNG. -->
-    <EmbeddedResource Include="$(RepoRoot)src\plugins\BackgroundFetch\Resources\IconBackgroundFetch.png"
+    <EmbeddedResource Include="$(RepoRoot)src\plugins\BackgroundFetch.Avalonia\Resources\IconBackgroundFetch.png"
                       Link="PluginTestAssets\IconEmbedded.png"
                       LogicalName="GitUI.Avalonia.Tests.IconEmbedded.png" />
   </ItemGroup>

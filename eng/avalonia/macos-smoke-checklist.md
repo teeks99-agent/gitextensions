@@ -12,7 +12,6 @@ Apple Silicon, the supported macOS architecture, keeping evidence below
 
    ```sh
    dotnet test tests/app/UnitTests/GitUI.Avalonia.Tests/GitUI.Avalonia.Tests.csproj \
-     -p:BuildAvalonia=true \
      --filter TestCategory=P0_6 \
      -m:1 \
      --no-restore \

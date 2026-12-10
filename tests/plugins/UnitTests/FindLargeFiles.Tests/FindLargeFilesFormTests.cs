@@ -26,7 +26,7 @@ public class FindLargeFilesFormTests
         try
         {
             AppSettings.GitCommandValue = @"C:\Program Files\Git\bin\git.exe";
-            SortableObjectsList gitObjects =
+            List<GitObject> gitObjects =
                 [
                     new GitObject("sha1", "intune/packages/file.intunewin", 1, "commit") { Delete = true },
                     new GitObject("sha1", "intune/packages/file with spaces.intunewin", 1, "commit") { Delete = true },

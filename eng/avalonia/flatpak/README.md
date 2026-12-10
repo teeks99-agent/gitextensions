@@ -21,7 +21,7 @@ directory and pass it as prebuilt input:
 
 ```console
 dotnet publish src/app/GitExtensions.Avalonia/GitExtensions.Avalonia.csproj \
-  -c Release -p:BuildAvalonia=true -r linux-x64 --self-contained true -m:1 \
+  -c Release -r linux-x64 --self-contained true -m:1 \
   --output /tmp/gitextensions-flatpak-publish
 GITEXTENSIONS_FLATPAK_PREBUILT=/tmp/gitextensions-flatpak-publish \
   bash eng/avalonia/flatpak/build-and-smoke.sh /tmp/gitextensions-flatpak-smoke

@@ -689,7 +689,7 @@ public sealed class RevisionGridRowStateTests
             string repository = directory?.FullName ?? throw new AssertionException("The tracked theme source must be available.");
             string themes = Path.Combine(repository, "src", "app", "GitUI", "Themes");
             string path = theme == "custom"
-                ? Path.Combine(repository, "eng", "tools", "WinFormsParityCapture", "Themes", "parity-custom.css")
+                ? Path.Combine(repository, "tests", "app", "UnitTests", "GitUI.Avalonia.Tests", "Themes", "parity-custom.css")
                 : Path.Combine(themes, theme == "invariant" ? "invariant.css" : "dark.css");
             IThemeCssUrlResolver resolver = Substitute.For<IThemeCssUrlResolver>();
             resolver.ResolveCssUrl(Arg.Any<string>()).Returns(call => Path.Combine(themes, call.Arg<string>()));

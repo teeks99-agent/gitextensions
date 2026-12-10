@@ -128,7 +128,6 @@ if [[ -n "$prebuilt_publish" ]]; then
 else
     dotnet publish "$repo_root/src/app/GitExtensions.Avalonia/GitExtensions.Avalonia.csproj" \
         -c Release \
-        -p:BuildAvalonia=true \
         -r linux-x64 \
         --self-contained true \
         -m:1 \

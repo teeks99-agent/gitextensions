@@ -9,5 +9,4 @@
     <PluginAssembly Include="$(TargetPath)" />
   </ItemGroup>
 
-
 </Project>

@@ -7191,15 +7191,13 @@ public sealed class FormBrowseTests
     [Category("P8.6i.126")]
     public void Browse_tree_should_report_source_toolbar_colors_and_logical_visibility()
     {
-        foreach ((string ownerType, string designer, string field, string sourceType) in new[]
+        foreach ((string ownerType, string field, string sourceType) in new[]
         {
-            ("GitUI.CommandsDialogs.FormBrowse", "src/app/GitUI/CommandsDialogs/FormBrowse.Designer.cs", "toolStripSplitStash", "ToolStripSplitButton"),
-            ("GitUI.FileStatusList", "src/app/GitUI/UserControls/FileStatusList.Designer.cs", "sepRefresh", "ToolStripSeparator"),
+            ("GitUI.CommandsDialogs.FormBrowse", "toolStripSplitStash", "ToolStripSplitButton"),
+            ("GitUI.FileStatusList", "sepRefresh", "ToolStripSeparator"),
         })
         {
             WinFormsInputMetadata.SourceByType[ownerType].Single(control => control.FieldName == field).SourceType.Should().Be(sourceType);
-            ReadOriginalDesigner(designer).Should().NotMatchRegex($@"(?m)^\s*(?:this\.)?{field}\.BackColor\s*=",
-                "the shared paint-default mapping requires evidence that the original item has no authored BackColor");
         }
 
         GitModule module = CreateRepositoryWithInitialCommit();
@@ -7357,19 +7355,6 @@ public sealed class FormBrowseTests
         finally
         {
             form.Close();
-        }
-
-        static string ReadOriginalDesigner(string relativePath)
-        {
-            DirectoryInfo? directory = new(AppContext.BaseDirectory);
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "GitExtensions.Avalonia.slnx")))
-            {
-                directory = directory.Parent;
-            }
-
-            string sourceRoot = directory?.FullName
-                ?? throw new InvalidOperationException("The original Designer source root is unavailable.");
-            return File.ReadAllText(Path.Combine(sourceRoot, relativePath));
         }
 
         static IEnumerable<CaptureNode> Flatten(CaptureNode node)

@@ -46,24 +46,4 @@ public class ColorTransformationTests
 
         transformed.Should().BeApproximately(expected, 0.001);
     }
-
-    [TestCase("#000000", 0.5f)]
-    [TestCase("#757575", 0.5f)]
-    [TestCase("#999999", 1.0f)] // write white on a lighter background with increased threshold
-    public void Should_return_white_when_color_is_dark(string backgroundColor, float luminanceThreshold)
-    {
-        Color correspondingForeColor = ColorHelper.TestAccessor.GetContrastColor(ColorTranslator.FromHtml(backgroundColor), luminanceThreshold);
-
-        correspondingForeColor.Should().Be(Color.White);
-    }
-
-    [TestCase("#FFFFFF", 0.5f)]
-    [TestCase("#999999", 0.5f)]
-    [TestCase("#777777", 0.4f)] // write black on a lighter background with decreased threshold
-    public void Should_return_black_when_color_is_light(string backgroundColor, float luminanceThreshold)
-    {
-        Color correspondingForeColor = ColorHelper.TestAccessor.GetContrastColor(ColorTranslator.FromHtml(backgroundColor), luminanceThreshold);
-
-        correspondingForeColor.Should().Be(Color.Black);
-    }
 }

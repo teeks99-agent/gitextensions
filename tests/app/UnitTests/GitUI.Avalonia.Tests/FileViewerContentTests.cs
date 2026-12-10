@@ -3973,7 +3973,7 @@ public sealed class FileViewerContentTests
     private static string GetRepositoryRoot()
     {
         DirectoryInfo? directory = new(TestContext.CurrentContext.TestDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "GitExtensions.slnx")))
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "GitExtensions.Avalonia.slnx")))
         {
             directory = directory.Parent;
         }

@@ -1,11 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup Condition="'$(OS)' != 'Windows_NT' or '$(BuildAvalonia)' == 'true'">
-    <!-- Avalonia/Linux port: additionally build a cross-platform flavor
-         that compiles against GitExtensions.Shims.WinForms instead of real WinForms. -->
-    <TargetFramework></TargetFramework>
-    <TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>
-    <UseWindowsForms Condition="'$(TargetFramework)' == 'net10.0'">false</UseWindowsForms>
+  <PropertyGroup>
     <UseGitExtensionsShims>true</UseGitExtensionsShims>
   </PropertyGroup>
 
@@ -15,11 +10,6 @@
       <Private>false</Private>
     </ProjectReference>
     <ProjectReference Include="..\..\app\GitExtUtils\GitExtUtils.csproj">
-      <PrivateAssets>build;buildTransitive;compile</PrivateAssets>
-      <Private>false</Private>
-    </ProjectReference>
-    <ProjectReference Include="..\..\app\GitUI\GitUI.csproj"
-                      Condition="'$(TargetFramework)' == 'net10.0-windows'">
       <PrivateAssets>build;buildTransitive;compile</PrivateAssets>
       <Private>false</Private>
     </ProjectReference>
@@ -34,39 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Properties\DataSources\GitObject.datasource" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="Resources\IconFindLargeFiles.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Update="Properties\Resources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Resources -->
-    <EmbeddedResource Update="Properties\Resources.resx" Generator="ResXFileCodeGenerator" LastGenOutput="Resources.Designer.cs" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <!-- The portable dialog is a native Avalonia window. Keep its UI dependency out of
-         the unchanged Windows flavor and do not copy the host assembly into the plugin. -->
-    <Compile Remove="$(RepoRoot)\CommonAssemblyInfo.cs" />
-    <Compile Remove="FindLargeFilesForm.cs" />
-    <Compile Remove="FindLargeFilesForm.Designer.cs" />
-    <Compile Remove="SortableObjectsList.cs" />
-    <Compile Remove="Properties\Resources.Designer.cs" />
-    <EmbeddedResource Remove="FindLargeFilesForm.resx" />
-    <EmbeddedResource Remove="Properties\Resources.resx" />
-    <None Remove="Properties\DataSources\GitObject.datasource" />
-    <None Remove="Resources\IconFindLargeFiles.png" />
-    <Compile Include="..\..\app\GitUI.Avalonia\Properties\CommonAssemblyInfoAvalonia.cs" Link="Properties\CommonAssemblyInfoAvalonia.cs" />
+    <!-- The dialog is an Avalonia window; the host provides GitUI.Avalonia and Avalonia,
+         so neither is copied into the plugin folder. -->
     <EmbeddedResource Include="Resources\IconFindLargeFiles.png"
                       LogicalName="GitExtensions.Plugins.FindLargeFiles.IconFindLargeFiles.png" />
     <PackageReference Include="Avalonia" ExcludeAssets="runtime" PrivateAssets="all" />
@@ -74,12 +33,6 @@
       <PrivateAssets>all</PrivateAssets>
       <Private>false</Private>
     </ProjectReference>
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
-    <Compile Remove="FindLargeFilesForm.axaml.cs" />
-    <Compile Remove="Properties\AssemblyInfo.NonWindows.cs" />
-    <Compile Remove="Properties\Resources.NonWindows.cs" />
   </ItemGroup>
 
 </Project>

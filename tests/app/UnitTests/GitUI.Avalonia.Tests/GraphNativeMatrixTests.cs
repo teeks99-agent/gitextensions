@@ -760,7 +760,7 @@ public sealed class GraphNativeMatrixTests
             string repository = root?.FullName ?? throw new AssertionException("The tracked source theme inputs must be available.");
             string themes = Path.Combine(repository, "src", "app", "GitUI", "Themes");
             string path = name == "custom"
-                ? Path.Combine(repository, "eng", "tools", "WinFormsParityCapture", "Themes", "parity-custom.css")
+                ? Path.Combine(repository, "tests", "app", "UnitTests", "GitUI.Avalonia.Tests", "Themes", "parity-custom.css")
                 : Path.Combine(themes, "dark.css");
             IThemeCssUrlResolver resolver = Substitute.For<IThemeCssUrlResolver>();
             resolver.ResolveCssUrl(Arg.Any<string>()).Returns(call => Path.Combine(themes, call.Arg<string>()));

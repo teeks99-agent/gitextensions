@@ -293,7 +293,8 @@ public sealed class GitModuleWorktreeTests
 
         List<GitWorktree> worktrees = _gitModule.GetTestAccessor().ParseWorktrees(output, separator);
 
-        worktrees.Select(worktree => worktree.Path).Should().Equal("C:\\repos\\main", "C:\\repos\\usb", "C:\\repos\\gone");
+        worktrees.Select(worktree => worktree.Path).Should().Equal(
+            new[] { "C:/repos/main", "C:/repos/usb", "C:/repos/gone" }.Select(path => path.Replace('/', Path.DirectorySeparatorChar)));
         worktrees.Select(worktree => worktree.IsLocked).Should().Equal(false, true, false);
         worktrees[1].LockReason.Should().Be("on a removable drive");
         worktrees.Select(worktree => worktree.IsPrunable).Should().Equal(false, false, true);

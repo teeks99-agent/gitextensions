@@ -15,19 +15,6 @@
             }
         },
         {
-            "label": "build-vc",
-            "command": "dotnet",
-            "type": "process",
-            "args": [
-                "build",
-                ".\\src\\native\\build.proj"
-            ],
-            "problemMatcher": "$msCompile",
-            "group": {
-                "kind": "build",
-            }
-        },
-        {
             "label": "test",
             "command": "dotnet",
             "type": "process",
@@ -51,7 +38,7 @@
             "group": {
                 "kind": "build"
             },
-            "dependsOn": ["build", "build-vc"]
+            "dependsOn": ["build"]
         },
         {
             "label": "watch",
@@ -61,23 +48,9 @@
                 "watch",
                 "run",
                 "--project",
-                "${workspaceFolder}/GitExtensions.slnx"
+                "${workspaceFolder}/src/app/GitExtensions.Avalonia/GitExtensions.Avalonia.csproj"
             ],
             "problemMatcher": "$msCompile"
-        },
-        {
-            "label": "translate",
-            "command": "dotnet",
-            "type": "process",
-            "args": [
-                "build",
-                "/p:RunTranslationApp=true"
-            ],
-            "problemMatcher": "$msCompile",
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            }
         }
     ]
 }

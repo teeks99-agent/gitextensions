@@ -8,8 +8,8 @@ import xml.etree.ElementTree as ET
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    parser.add_argument("--reference", type=Path, default=Path(__file__).resolve().parent.parent
-                        / "tools/WinFormsParityCapture/Profiles/reference.settings.json")
+    parser.add_argument("--reference", type=Path, default=Path(__file__).resolve().parents[2]
+                        / "tests/app/UnitTests/GitUI.Avalonia.Tests/Profiles/reference.settings.json")
     parser.add_argument("--theme", choices=("light", "dark"), default="light")
     parser.add_argument("--merge-lanes", choices=("true", "false"), default="true")
     parser.add_argument("--gray-text", choices=("true", "false"), default="false")

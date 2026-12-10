@@ -20,7 +20,6 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using NSubstitute;
-using WinFormsInputParityToAvalonia;
 using WinFormsKeys = GitExtensions.Shims.WinForms.Keys;
 
 namespace GitExtensionsTests;
@@ -29,59 +28,6 @@ namespace GitExtensionsTests;
 [Category("P1_5")]
 public sealed class InputAccessibilityTests
 {
-    [Test]
-    public void Generated_input_metadata_should_match_the_WinForms_Designers()
-    {
-        string repositoryRoot = FindRepositoryRoot();
-        string generatedPath = Path.Combine(
-            repositoryRoot,
-            "src",
-            "app",
-            "GitUI.Avalonia",
-            "Compat",
-            "WinFormsInputMetadata.g.cs");
-
-        File.ReadAllText(generatedPath).ReplaceLineEndings("\n").Should().Be(InputMetadataGenerator.Generate(
-        [
-            (
-                Path.Combine(repositoryRoot, "src", "app", "GitUI"),
-                Path.Combine(repositoryRoot, "src", "app", "GitUI.Avalonia")),
-            (
-                Path.Combine(repositoryRoot, "src", "plugins", "Gource"),
-                Path.Combine(repositoryRoot, "src", "plugins", "Gource")),
-        ]));
-        WinFormsInputMetadata.ByType.Should().HaveCount(143);
-        WinFormsInputMetadata.ByType.Values.Sum(controls => controls.Count).Should().Be(1547);
-        WinFormsInputMetadata.ByType["GitUI.CommandsDialogs.FormSettings"]
-            .Single(control => control.FieldName == "label10")
-            .TabIndex.Should().Be(19);
-        WinFormsInputMetadata.ByType["GitUI.ScriptsEngine.FormFilePrompt"]
-            .Single(control => control.FieldName == "tableLayoutPanel1")
-            .TabIndex.Should().Be(0);
-        WinFormsInputMetadata.ByType["GitUI.UserControls.PasswordInput"]
-            .Single(control => control.FieldName == "TableLayoutPanel")
-            .TabIndex.Should().Be(1);
-        WinFormsInputMetadata.ByType["GitUI.HelperDialogs.FormResetCurrentBranch"]
-            .Single(control => control.FieldName == "gbResetType")
-            .IsTabStop.Should().BeFalse();
-        WinFormsInputMetadata.ByType["GitUI.CommandsDialogs.SettingsDialog.Pages.RevisionLinksSettingsPage"]
-            .Select(control => control.FieldName).Should().Contain(["panel1", "tableLayoutPanel1", "tableLayoutPanel3"]);
-        WinFormsInputMetadata.SourceByType.Should().ContainKey("GitUI.CommandsDialogs.FormBrowse");
-        WinFormsInputMetadata.SourceByType["GitUI.CommandsDialogs.FormBrowse"]
-            .Single(item => item.FieldName == "toolStripButtonPull")
-            .SourceType.Should().Be("ToolStripSplitButton");
-        WinFormsInputMetadata.SourceByType["GitUI.CommandsDialogs.RevisionDiffControl"]
-            .Single(item => item.FieldName == "LeftSplitContainer")
-            .SourceType.Should().Be("SplitContainer");
-        IReadOnlyList<SourceControlMetadata> diffViewerFields =
-            WinFormsInputMetadata.SourceByType["GitUI.CommandsDialogs.SettingsDialog.Pages.DiffViewerSettingsPage"];
-        diffViewerFields.Single(item => item.FieldName == "MaxDiffFileSize").SourceType.Should().Be("NumericUpDown");
-        diffViewerFields.Single(item => item.FieldName == "label2").SourceType.Should().Be("Label");
-        WinFormsInputMetadata.AutoSizeRootTypes.Should().Contain("GitUI.CommandsDialogs.FormCompareToBranch");
-        WinFormsInputMetadata.DesignerDpiByType["GitUI.CommandsDialogs.FormFormatPatch"]
-            .Should().Be(new DesignerDpiMetadata(120, 120));
-    }
-
     [Test]
     public void Generated_dashboard_metadata_should_include_named_native_layout_and_menu_fields()
     {

@@ -39,9 +39,6 @@ public sealed partial class ThemeCapabilityTests
             .Should().Be(System.Drawing.Color.FromArgb(red, green, blue));
     }
 
-    [GeneratedRegex(@"\bSystemColors\.(?<name>[A-Za-z_][A-Za-z0-9_]*)\b")]
-    private static partial Regex SystemColorRegex();
-
     [GeneratedRegex(@"\.(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*\{\s*color:\s*#(?<hex>[0-9A-Fa-f]{6})")]
     private static partial Regex CssColorRegex();
 
@@ -53,27 +50,6 @@ public sealed partial class ThemeCapabilityTests
     {
         AvaloniaThemeResources.MappedAppColors.Should().Equal(Enum.GetValues<AppColor>());
         AvaloniaThemeResources.MappedAppColors.Should().OnlyHaveUniqueItems();
-    }
-
-    [Test]
-    public void System_color_resource_mapping_should_match_the_WinForms_source_inventory()
-    {
-        string repositoryRoot = FindRepositoryRoot();
-        string originalRoot = Path.Combine(repositoryRoot, "src", "app", "GitUI");
-        System.Drawing.KnownColor[] consumedColors = Directory
-            .EnumerateFiles(originalRoot, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !IsBuildOutput(path))
-            .SelectMany(path => SystemColorRegex().Matches(File.ReadAllText(path)).Cast<Match>())
-            .Select(match => Enum.Parse<System.Drawing.KnownColor>(match.Groups["name"].Value))
-            .Distinct()
-            .OrderBy(name => name.ToString(), StringComparer.Ordinal)
-            .ToArray();
-
-        AvaloniaThemeResources.MappedSystemColors
-            .OrderBy(name => name.ToString(), StringComparer.Ordinal)
-            .Should()
-            .Equal(consumedColors);
-        AvaloniaThemeResources.MappedSystemColors.Should().OnlyHaveUniqueItems();
     }
 
     [Test]

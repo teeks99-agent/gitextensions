@@ -20,12 +20,6 @@
     <!-- Reporter twins compile in the UI assembly to avoid a circular reference from UIReporter. -->
     <Compile Include="..\BugReporter.Avalonia\**\*.cs" Exclude="..\BugReporter.Avalonia\Program.cs" Link="BugReporter\%(RecursiveDir)%(Filename)%(Extension)" />
     <AvaloniaXaml Include="..\BugReporter.Avalonia\**\*.axaml" Link="BugReporter\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="..\BugReporter\ErrorReportUrlBuilder.cs" Link="BugReporter\ErrorReportUrlBuilder.cs" />
-    <Compile Include="..\BugReporter\GitHubUrlBuilder.cs" Link="BugReporter\GitHubUrlBuilder.cs" />
-    <Compile Include="..\BugReporter\Info\Report.cs" Link="BugReporter\Info\Report.cs" />
-    <Compile Include="..\BugReporter\Info\GeneralInfo.cs" Link="BugReporter\Info\GeneralInfo.cs" />
-    <Compile Include="..\BugReporter\Serialization\SerializableException.cs" Link="BugReporter\Serialization\SerializableException.cs" />
-    <Compile Include="..\BugReporter\Serialization\SerializableDictionary.cs" Link="BugReporter\Serialization\SerializableDictionary.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -198,8 +192,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\externals\NetSpell.SpellChecker\SpellChecker.csproj"
-                      AdditionalProperties="BuildAvalonia=true" />
+    <ProjectReference Include="..\..\..\externals\NetSpell.SpellChecker\SpellChecker.csproj" />
     <!-- The language files are shared with the WinForms application; translation keys are
          identical, so all existing translations apply to the Avalonia controls unchanged. -->
     <None Include="..\GitUI\Translation\*.xlf" Link="Translation\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
@@ -248,12 +241,6 @@
     <ProjectReference Include="..\GitExtUtils\GitExtUtils.csproj" />
     <ProjectReference Include="..\ResourceManager\ResourceManager.csproj" />
     <ProjectReference Include="..\..\plugins\GitUIPluginInterfaces\GitUIPluginInterfaces.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Cross-platform assemblies must not carry the SupportedOSPlatform("windows7.0")
-         attribute from CommonAssemblyInfo.cs; use the platform-neutral variant. -->
-    <Compile Remove="$(RepoRoot)\CommonAssemblyInfo.cs" />
   </ItemGroup>
 
   <ItemGroup>

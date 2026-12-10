@@ -3,7 +3,6 @@
 The Avalonia test project renders ported AXAML windows and controls with headless Skia.
 It discovers views in `src/app/GitUI.Avalonia` and captures them through the configured plan.
 Build one representative fixture with Python 3 and Git before capturing a full window.
-Pass the same repository to WinForms and Avalonia on Windows.
 
 From the repository root on Windows:
 
@@ -13,7 +12,7 @@ python eng/avalonia/build-representative-repository.py $fixture
 $env:GITEXT_CAPTURE_PARITY_REPOSITORY = Join-Path $fixture "repository"
 $env:GITEXT_CAPTURE_PARITY_SHOTS = "1"
 $env:GITEXT_CAPTURE_PARITY_SCALE = "100"
-dotnet test tests/app/UnitTests/GitUI.Avalonia.Tests/GitUI.Avalonia.Tests.csproj -p:BuildAvalonia=true --filter 'Category=VisualParityCapture'
+dotnet test tests/app/UnitTests/GitUI.Avalonia.Tests/GitUI.Avalonia.Tests.csproj --filter 'Category=VisualParityCapture'
 ```
 
 On Linux, use `python3 eng/avalonia/build-representative-repository.py "$(mktemp -d)/fixture"`
@@ -40,66 +39,12 @@ diff, commit, and dialog captures during a visual-parity review. Relevant run-ti
 use the seeded repository and real constructors; standalone controls receive representative
 refs, revisions, changes, patches, and text without opening external programs.
 
-## Proof ledger and baseline
+## Runtime smokes and conformance
 
-`portmap.json` records source twins plus every known `unported` and `windowsOnly` GitUI C#
-source. Non-twin entries carry their owning tranche or a justification and named substitute,
-and the P0.7 tests fail when a new source has no classification. The inventory and ledger tools
-ignore those non-twin entries. `parity-ledger.json` records what has actually been proven for
-each mapping on the structural, functional, visual, theming/color, behavioral/state, and
-platform axes. Its versioned contract is
-`parity-ledger.schema.json`. A portmap entry may say `parity` only when its ledger entry is
-complete and every applicable axis is `verified`.
 
-Regenerate the deterministic functional baseline and ledger from the repository root:
-
-```powershell
-dotnet run --project eng/tools/ParityInventory -- sweep `
-  --portmap eng/avalonia/portmap.json `
-  --original-root src/app/GitUI `
-  --twin-root src/app/GitUI.Avalonia `
-  --translations src/app/GitUI/Translation/English.xlf `
-  --analyzed-commit (git rev-parse HEAD) `
-  --output eng/avalonia/parity-evidence/P0.5/functional-findings.json
-
-dotnet run --project eng/tools/ParityInventory -- ledger `
-  --portmap eng/avalonia/portmap.json `
-  --functional eng/avalonia/parity-evidence/P0.5/functional-findings.json `
-  --visual eng/avalonia/parity-evidence/P0.3/findings.json `
-  --reference eng/avalonia/parity-evidence/P0.1/winforms/manifest.json `
-  --analyzed-commit (git rev-parse HEAD) `
-  --verified-on 2026-07-29 `
-  --ledger-output eng/avalonia/parity-ledger.json `
-  --baseline-output eng/avalonia/parity-evidence/P0.5/baseline-report.json
-```
-
-The evidence folder is local and excluded from Git. The ledger is committed so stale or
-missing proof cannot be mistaken for parity.
-
-## Cross-platform development gate
-
-`gate.ps1` is the single entry point for routine verification. It runs its legs one at a time,
-reuses a leg when nothing it depends on has changed, and writes one receipt per run under the
-local evidence folder. `parity-dashboard.ps1` summarizes the latest inventory and proof ledger.
-
-```powershell
-pwsh eng/avalonia/gate.ps1 -Level Edit -Filter 'FullyQualifiedName~FormBrowseTests'
-pwsh eng/avalonia/gate.ps1 -Level Batch -Filter 'FullyQualifiedName~FormBrowseTests'
-pwsh eng/avalonia/gate.ps1 -PlanOnly -Level Batch -Filter 'FullyQualifiedName~FormBrowseTests'
-pwsh eng/avalonia/gate.ps1 -Verify
-```
-
-`Edit` is for use while implementing. `Batch` is what a commit needs: the Avalonia solution,
-focused and construction tests, inventory tests and sweep, and the Linux build and focused tests,
-plus the WinForms solution only when a changed path can affect it. `Exit` forces everything and
-adds the whole test assembly, the Linux inventory comparison and the runtime smokes. A receipt
-names what it did not cover, such as native captures, Flatpak and macOS.
-
-The commands below are the underlying steps, useful when one leg needs direct attention.
-
-P0.6 keeps the Windows checkout authoritative while building and testing from a native-ext4
-WSL mirror. Invoke the committed helper through Ubuntu, not from the mirror and not through a
-container:
+On Windows, the WSL helper builds and tests from a native-ext4 WSL mirror of the Windows
+checkout. Invoke it through Ubuntu, not from the mirror and not through a container. On Linux,
+run `linux-runtime-smoke.sh` and the conformance scripts directly. The WSL and Ubuntu packages:
 
 ```console
 sudo apt-get update

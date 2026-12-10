@@ -49,8 +49,6 @@ for (int i = 0; i < Math.Min(versionParts.Length, 4); i++)
 }
 
 string numericVersion = string.Join('.', verData);
-string commaVersion = string.Join(',', verData);
-string dottedVersion = string.Join('.', versionParts);
 
 // Paths are relative to the working directory (eng/)
 string repoRoot = Path.GetFullPath(Path.Combine(Environment.CurrentDirectory, ".."));
@@ -98,10 +96,6 @@ foreach (string file in assemblyInfoFiles)
     File.WriteAllText(file, string.Join('\n', lines) + '\n', DetectEncoding(file));
 }
 
-// Update native resource files
-UpdateResourceFile(Path.Combine(repoRoot, "src", "native", "GitExtensionsShellEx", "GitExtensionsShellEx.rc"));
-UpdateResourceFile(Path.Combine(repoRoot, "src", "native", "GitExtSshAskPass", "SshAskPass.rc2"));
-
 return 0;
 
 static System.Text.Encoding DetectEncoding(string filePath)
@@ -114,40 +108,4 @@ static System.Text.Encoding DetectEncoding(string filePath)
 
     bool hasBom = header[0] == 0xEF && header[1] == 0xBB && header[2] == 0xBF;
     return new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: hasBom);
-}
-
-void UpdateResourceFile(string filePath)
-{
-    Console.WriteLine(filePath);
-    string[] lines = File.ReadAllLines(filePath);
-
-    for (int i = 0; i < lines.Length; i++)
-    {
-        if (lines[i].Contains("FILEVERSION"))
-        {
-            string[] parts = lines[i].Split(' ');
-            parts[2] = commaVersion;
-            lines[i] = string.Join(' ', parts);
-        }
-        else if (lines[i].Contains("PRODUCTVERSION"))
-        {
-            string[] parts = lines[i].Split(' ');
-            parts[2] = commaVersion;
-            lines[i] = string.Join(' ', parts);
-        }
-        else if (lines[i].Contains("\"FileVersion\""))
-        {
-            string[] parts = lines[i].Split(", ", 2);
-            parts[1] = $"\"{dottedVersion}\"";
-            lines[i] = string.Join(", ", parts);
-        }
-        else if (lines[i].Contains("\"ProductVersion\""))
-        {
-            string[] parts = lines[i].Split(", ", 2);
-            parts[1] = $"\"{textVersion}\"";
-            lines[i] = string.Join(", ", parts);
-        }
-    }
-
-    File.WriteAllText(filePath, string.Join('\n', lines) + '\n', DetectEncoding(filePath));
 }
