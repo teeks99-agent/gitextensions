@@ -618,11 +618,6 @@ Grenar kommer att tas bort på fjärren ’{0}’. Detta kan inte ångras.
         <target>Du har redan en personlig åtkomsttoken. För att få en ny måste du först ta bort den gamla under Tillägg &gt; Tilläggsinställningar.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Visa i {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="sv">

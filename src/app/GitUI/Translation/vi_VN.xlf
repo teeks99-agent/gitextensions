@@ -336,6 +336,10 @@ Bấm vào biểu tượng thông tin này để biết thêm chi tiết.</targe
         <target>&amp;Blame bản sửa đổi trước hiển thị</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Toàn bộ thông tin cam kết</target>

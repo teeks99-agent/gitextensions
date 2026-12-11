@@ -19,30 +19,6 @@ public static class ControlThreadingExtensions
     }
 
 #pragma warning disable VSTHRD004 // Await SwitchToMainThreadAsync
-    public static ControlMainThreadAwaitable SwitchToMainThreadAsync(this ToolStripItem control, CancellationToken cancellationToken = default)
-    {
-        if (cancellationToken.IsCancellationRequested)
-        {
-            return new ControlMainThreadAwaitable(ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken), disposable: null);
-        }
-
-        if (control.IsDisposed)
-        {
-            return new ControlMainThreadAwaitable(ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(_preCancelledToken), disposable: null);
-        }
-
-        CancellationToken disposedCancellationToken = ToolStripItemDisposedCancellationFactory.Instance.GetOrCreateCancellationToken(control);
-        CancellationTokenSource? cancellationTokenSource = null;
-        if (cancellationToken.CanBeCanceled)
-        {
-            cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(disposedCancellationToken, cancellationToken);
-            disposedCancellationToken = cancellationTokenSource.Token;
-        }
-
-        JoinableTaskFactory.MainThreadAwaitable mainThreadAwaiter = ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(disposedCancellationToken);
-        return new ControlMainThreadAwaitable(mainThreadAwaiter, cancellationTokenSource);
-    }
-
     public static ControlMainThreadAwaitable SwitchToMainThreadAsync(this Control control, CancellationToken cancellationToken = default)
     {
         if (cancellationToken.IsCancellationRequested)
@@ -118,13 +94,6 @@ public static class ControlThreadingExtensions
         public static readonly ControlIsDisposedCancellationFactory Instance = new();
 
         protected override bool IsDisposed(Control component) => component.IsDisposed;
-    }
-
-    private sealed class ToolStripItemDisposedCancellationFactory : IsDisposedCancellationFactory<ToolStripItem>
-    {
-        public static readonly ToolStripItemDisposedCancellationFactory Instance = new();
-
-        protected override bool IsDisposed(ToolStripItem component) => component.IsDisposed;
     }
 
     private abstract class IsDisposedCancellationFactory<T>

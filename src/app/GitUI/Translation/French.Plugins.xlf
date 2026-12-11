@@ -618,11 +618,6 @@ Les branches distantes seront supprimées &apos;{0}&apos;. On ne peut pas annule
         <target>Vous avez déjà un jeton d&apos;accès personnel. Pour en obtenir un nouveau, effacez d&apos;abord l&apos;ancien depuis &quot;Extensions &gt; Paramètres des extensions&quot;</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Voir dans {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="fr">

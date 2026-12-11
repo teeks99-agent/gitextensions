@@ -618,11 +618,6 @@ Are you sure you want to continue?</source>
         <target>உங்களிடம் ஏற்கனவே தனிப்பட்ட அணுகல் அடையாளம் உள்ளது. புதிய ஒன்றைப் பெற, உங்கள் பழையதை முதலில் நீக்கு செருகுநிரல்கள்&gt;  செருகுநிரல் அமைப்புகள்.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>{0}இல் காண்க</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="ta">

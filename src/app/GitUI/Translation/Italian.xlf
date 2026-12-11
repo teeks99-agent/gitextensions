@@ -350,6 +350,11 @@ Fare clic su questa icona informazioni per ulteriori dettagli.</target>
         <target>&amp;Blame revisione visibile precedente</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Visualizza in {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Tutte le info del commit</target>

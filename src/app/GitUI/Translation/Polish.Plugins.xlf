@@ -618,11 +618,6 @@ Na pewno chcesz kontynuować?</target>
         <target>Masz już osobisty token dostępu. Aby uzyskać nowy, najpierw usuń stary w Wtyczki &gt; Ustawienia wtyczki.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Zobacz na {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="pl">

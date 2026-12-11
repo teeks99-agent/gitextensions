@@ -618,11 +618,6 @@ Er du sikker på at du vil fortsette?</target>
         <target>Du har allerede en personlig tilgangstoken. For å få en ny, må du først slette den gamle under Programtillegg &gt; Innstillinger for programtillegg.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Vis i {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="no">

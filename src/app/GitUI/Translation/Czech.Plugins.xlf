@@ -618,11 +618,6 @@ Opravdu chcete pokračovat?</target>
         <target>Již máte nastavený osobní přístupový token. Pro nastavení nového, smažte nejdříve ten starý v Zásuvné moduly &gt; Nastavení zásuvných modulů.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Zobrazit v {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="cs">

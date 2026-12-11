@@ -618,11 +618,6 @@ Vai tiešām vēlaties turpināt?</target>
         <target>Jums jau ir personiskais piekļuves marķieris. Lai iegūtu jaunu, vispirms izdzēsiet veco sadaļā Spraudņi &gt; Spraudņu iestatījumi.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Skatīt {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="lv">

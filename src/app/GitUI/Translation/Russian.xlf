@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>Авторство предыдущей види&amp;мой ревизии</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Просмотр в {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Вся информация о коммите</target>

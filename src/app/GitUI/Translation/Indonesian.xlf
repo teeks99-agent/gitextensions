@@ -355,6 +355,11 @@ Klik ikon info ini untuk detail lebih lanjut.</target>
         <target>&amp;Blame revisi terlihat sebelumnya</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Lihat di {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Semua info komit</target>

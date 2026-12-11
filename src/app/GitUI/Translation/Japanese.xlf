@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>直前の可視のリビジョンを追及(&amp;B)</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>{0} で閲覧</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>すべてのコミット情報(&amp;A)</target>

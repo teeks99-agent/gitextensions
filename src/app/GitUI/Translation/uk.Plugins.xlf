@@ -618,11 +618,6 @@ Are you sure you want to continue?</source>
         <target>У вас уже є особистий жетон доступу. Щоб отримати новий, видаліть старий у додатках &gt; Спочатку налаштування плагіна.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Переглянути в {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="uk">

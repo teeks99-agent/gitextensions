@@ -618,11 +618,6 @@ Are you sure you want to continue?</source>
         <target>您已經擁有個人存取權杖。若要取得新的權杖，請先在「外掛」&gt;「外掛設定」中刪除舊的權杖。</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>在 {0} 中檢視</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="zh-Hant">

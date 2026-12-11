@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>ייחוס לגרסה הגלויה ה&amp;קודמת</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>הצגה ב-{0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;כל פרטי ההגשה</target>

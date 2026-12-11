@@ -355,6 +355,11 @@ Kattintson erre az info ikonra a részletekért.</target>
         <target>&amp;Blame előző látható revízió</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Megtekintés itt: {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Minden kommit info</target>

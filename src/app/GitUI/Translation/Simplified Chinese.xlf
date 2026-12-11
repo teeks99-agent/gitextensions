@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>追溯以前可见版本(&amp;B)</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>在 {0} 中查看</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>所有提交信息(&amp;A)</target>

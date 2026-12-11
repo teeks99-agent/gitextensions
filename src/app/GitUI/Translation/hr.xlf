@@ -355,6 +355,11 @@ Kliknite ovu ikonu za više informacija.</target>
         <target>&amp;Blame prethodnu vidljivu reviziju</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Pogledaj u {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Sve informacije o podnesku</target>

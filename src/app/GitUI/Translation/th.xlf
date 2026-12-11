@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>Blame revision ก่อนหน้าที่มองเห็น(&amp;B)</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>ดูใน {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>ข้อมูล commit ทั้งหมด(&amp;A)</target>

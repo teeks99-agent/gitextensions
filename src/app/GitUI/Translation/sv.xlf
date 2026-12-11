@@ -355,6 +355,11 @@ Klicka på informationsikonen för mer information.</target>
         <target>Bl&amp;ame föregående synliga revision</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Visa i {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;All incheckningsinfo</target>

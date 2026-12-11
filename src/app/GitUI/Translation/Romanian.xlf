@@ -355,6 +355,11 @@ Apasă pe această pictogramă de informații pentru mai multe detalii.</target>
         <target>&amp;Blame revizia vizibilă anterioară</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Vizualizează în {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Toate informațiile comitului</target>

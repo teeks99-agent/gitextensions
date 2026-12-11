@@ -618,11 +618,6 @@ Are you sure you want to continue?</source>
         <target>لديك بالفعل رمز وصول شخصي. للحصول على رمز جديد، احذف رمزك القديم أولًا من الإضافات &gt; إعدادات الإضافة.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>اعرض في {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="ar">

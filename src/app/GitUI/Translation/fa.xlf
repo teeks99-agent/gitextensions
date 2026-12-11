@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>&amp;Blame نسخه قابل‌مشاهده قبلی</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>مشاهده در {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;همه اطلاعات commit</target>

@@ -618,11 +618,6 @@ Are you sure you want to continue?</source>
         <target>شما از قبل یک personal access token دارید. برای دریافت یک token جدید، ابتدا token قدیمی خود را در Plugins &gt; Plugin Settings حذف کنید.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>مشاهده در {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="fa">

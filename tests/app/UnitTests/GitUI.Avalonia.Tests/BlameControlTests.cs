@@ -21,7 +21,6 @@ using GitUI.Avatars;
 using GitUI.Blame;
 using GitUI.Editor;
 using GitUIPluginInterfaces;
-using GitUIPluginInterfaces.RepositoryHosts;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using Media = Avalonia.Media;
@@ -289,46 +288,75 @@ public sealed class BlameControlTests
     }
 
     [AvaloniaTest]
-    public void BlameControl_should_materialize_and_forward_the_repository_host_context_menu()
+    public void BlameControl_should_link_the_blamed_line_to_the_repository_host_remotes()
     {
-        object? clickedContext = null;
-        IRepositoryHostPlugin host = Substitute.For<IRepositoryHostPlugin>();
-        host.When(plugin => plugin.ConfigureContextMenu(Arg.Any<WinFormsShims.ContextMenuStrip>()))
-            .Do(call =>
-            {
-                WinFormsShims.ContextMenuStrip sourceMenu =
-                    call.Arg<WinFormsShims.ContextMenuStrip>();
-                WinFormsShims.ToolStripMenuItem root = new("View in TestHost", image: null);
-                WinFormsShims.ToolStripItem child = root.DropDownItems.Add("owner/repository");
-                child.Click += (_, _) => clickedContext = sourceMenu.Tag;
-                sourceMenu.Items.Add(root);
-            });
-        BlameControl control = new();
-        control.ConfigureRepositoryHostPlugin(host);
-        BlameControlTestSupport.Accessor accessor = control.GetBlameTestAccessor();
-        MenuItem rootItem = accessor.RepositoryHostMenuItems.Should().ContainSingle().Subject;
-        MenuItem childItem = rootItem.Items.OfType<MenuItem>().Should().ContainSingle().Subject;
         ObjectId blameId = ObjectId.Random();
+        IHostedRemote upstream = CreateHostedRemote("upstream/repository", "https://host.invalid/upstream");
+        IHostedRemote origin = CreateHostedRemote("owner/repository", "https://host.invalid/origin");
+        IRepositoryHostPlugin host = Substitute.For<IRepositoryHostPlugin>();
+        host.Name.Returns("TestHost");
+        host.GetHostedRemotesForModule().Returns([upstream, origin]);
+        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>()).Returns(true);
+        WinFormsShims.IOsShell? previousShell = TryGetOsShell();
+        WinFormsShims.ShimHost.OsShell = shell;
+        try
+        {
+            BlameControl control = new();
+            control.ConfigureRepositoryHostPlugin(host);
+            BlameControlTestSupport.Accessor accessor = control.GetBlameTestAccessor();
+            MenuItem rootItem = accessor.RepositoryHostMenuItems.Should().ContainSingle().Subject;
+            MenuItem[] remoteItems = rootItem.Items.OfType<MenuItem>().ToArray();
 
-        accessor.OpenContextMenu(
-            "src/file.cs",
-            lineIndex: 0,
-            blameId,
-            new GitBlame([_gitBlameLine]));
-        childItem.RaiseEvent(
-            new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+            accessor.OpenContextMenu(
+                "src/file.cs",
+                lineIndex: 0,
+                blameId,
+                new GitBlame([_gitBlameLine]));
+            remoteItems[1].RaiseEvent(
+                new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
 
-        rootItem.Header.Should().Be("View in TestHost");
-        childItem.Header.Should().Be("owner/repository");
-        GitBlameContext context = clickedContext.Should().BeOfType<GitBlameContext>().Subject;
-        context.FileName.Should().Be("src/file.cs");
-        context.LineIndex.Should().Be(0);
-        context.BlameLine.Should().Be(0);
-        context.BlameId.Should().Be(blameId);
+            rootItem.Header.Should().Be("View in TestHost");
+            remoteItems.Select(item => item.Header).Should().Equal("owner/repository", "upstream/repository");
+            upstream.Received(1).GetBlameUrl(blameId.ToString(), "src/file.cs", 1);
+            origin.DidNotReceiveWithAnyArgs().GetBlameUrl(default!, default!, default);
+            shell.Received(1).TryLaunch("https://host.invalid/upstream", WinFormsShims.OsShellLaunchKind.OpenUri);
 
-        control.ConfigureRepositoryHostPlugin(null);
+            host.GetHostedRemotesForModule().Returns([]);
+            control.ConfigureRepositoryHostPlugin(host);
+            accessor.RepositoryHostMenuItems.Should().BeEmpty();
 
-        accessor.RepositoryHostMenuItems.Should().BeEmpty();
+            control.ConfigureRepositoryHostPlugin(null);
+            accessor.RepositoryHostMenuItems.Should().BeEmpty();
+        }
+        finally
+        {
+            if (previousShell is not null)
+            {
+                WinFormsShims.ShimHost.OsShell = previousShell;
+            }
+        }
+
+        static IHostedRemote CreateHostedRemote(string data, string blameUrl)
+        {
+            IHostedRemote remote = Substitute.For<IHostedRemote>();
+            remote.Data.Returns(data);
+            remote.DisplayData.Returns(data);
+            remote.GetBlameUrl(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>()).Returns(blameUrl);
+            return remote;
+        }
+
+        static WinFormsShims.IOsShell? TryGetOsShell()
+        {
+            try
+            {
+                return WinFormsShims.ShimHost.OsShell;
+            }
+            catch (InvalidOperationException)
+            {
+                return null;
+            }
+        }
     }
 
     [AvaloniaTest]

@@ -618,11 +618,6 @@ Weet u zeker dat u door wilt gaan?</target>
         <target>U hebt al een Persoonlijke Toegangstoken. Om een nieuwe te verkrijgen dient u eerst de oude te verwijderen via Plugins &gt; Plugin Instellingen.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Bekijken in {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="nl">

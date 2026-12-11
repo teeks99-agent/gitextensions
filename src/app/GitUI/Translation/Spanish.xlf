@@ -354,6 +354,11 @@ Click en este icono para más información.</target>
         <target>&amp;Culpar revisión visible anterior</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Ver en {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Toda la información del commit</target>

@@ -355,6 +355,11 @@ Kliknij tę ikonę informacji, aby uzyskać więcej szczegółów.</target>
         <target>&amp;Oznacz poprzednią widoczną rewizję</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Zobacz na {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Wszystkie informacje o zatwierdzeniu</target>

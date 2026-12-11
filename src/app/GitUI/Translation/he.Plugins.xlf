@@ -618,11 +618,6 @@ Are you sure you want to continue?</source>
         <target>כבר יש לך אסימון גישה אישי. כדי לקבל אחד חדש, יש למחוק תחילה את הישן בתפריט תוספים &gt; הגדרות תוסף.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>הצגה ב-{0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="he">

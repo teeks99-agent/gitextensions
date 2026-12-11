@@ -618,11 +618,6 @@ Are you sure you want to continue?</source>
         <target>آپ کے پاس پہلے سے ایک پرسنل ایکسیس ٹوکن موجود ہے۔ نیا حاصل کرنے کے لیے، پہلے Plugins &gt; Plugin Settings میں اپنا پرانا ٹوکن حذف کریں۔</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>{0} میں دیکھیں</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="ur">

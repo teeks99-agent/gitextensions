@@ -355,6 +355,11 @@ Daha fazla ayrıntı için bu bilgi simgesine tıkla.</target>
         <target>Önceki &amp;görünür revizyonu izle (suçla)</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>{0} içerisinde görüntüle</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Tüm teslim bilgisi</target>

@@ -352,6 +352,11 @@ Cliquez sur cette icône d&apos;information pour plus de détails.</target>
         <target>&amp;Blâmer la révision visible précédente</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Voir dans {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Toutes les informations du commit</target>

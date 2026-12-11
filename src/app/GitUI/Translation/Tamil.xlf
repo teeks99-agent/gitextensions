@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>முந்தைய தெரியும் திருத்தத்தைக் பழி கூறு</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>{0}இல் காண்க</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>அனைத்து உறுதிமொழி தகவல்</target>

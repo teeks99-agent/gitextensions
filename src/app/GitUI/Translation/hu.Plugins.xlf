@@ -619,11 +619,6 @@ Delete branches fully merged into branch</target>
         <target>Már van személyes hozzáférési tokenje. Új igényléséhez előbb törölje a régit itt: Pluginok &gt; Plugin beállítások.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Megtekintés itt: {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="hu">

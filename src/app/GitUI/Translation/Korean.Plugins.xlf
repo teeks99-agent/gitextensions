@@ -618,11 +618,6 @@ Are you sure you want to continue?</source>
         <target>이미 개인 액세스 토큰이 있습니다. 새로 만들려면, &quot;플러그인 &gt; 플러그인 설정&quot;에서 이전 것을 삭제하세요.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>{0}에서 보기</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="ko">

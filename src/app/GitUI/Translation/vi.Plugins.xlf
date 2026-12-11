@@ -618,11 +618,6 @@ Bạn có chắc chắn muốn tiếp tục không?</target>
         <target>Bạn đã có mã thông báo truy cập cá nhân. Để lấy mã mới, hãy xóa mã cũ trong Plugins &gt; Plugin Settings trước.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Xem trong {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="vi">

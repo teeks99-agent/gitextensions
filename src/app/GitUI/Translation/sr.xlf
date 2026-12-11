@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>Означи претходну &amp;видљиву ревизију</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Прикажи на {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Све информације о комиту</target>

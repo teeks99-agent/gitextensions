@@ -356,6 +356,11 @@ Pro další podrobnosti klikněte na tuto informační ikonu.</target>
         <target>Obvinit předchozí viditelnou revizi (&amp;B)</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Zobrazit v {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>Všechny informace o odevzdání (&amp;A)</target>

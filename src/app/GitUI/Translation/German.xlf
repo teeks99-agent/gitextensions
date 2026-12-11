@@ -355,6 +355,11 @@ Klicken Sie auf dieses Info-Symbol für weitere Details.</target>
         <target>&amp;Blame der vorherigen sichtbaren Revision</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Anzeigen in {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Alle Commit-Informationen</target>

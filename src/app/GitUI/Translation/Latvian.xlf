@@ -354,6 +354,11 @@ Noklikšķiniet uz šīs informācijas ikonas, lai uzzinātu vairāk.</target>
         <target>&amp;Vainot iepriekšējo redzamo versiju</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Skatīt {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Visa izpildes informācija</target>

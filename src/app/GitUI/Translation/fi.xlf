@@ -355,6 +355,11 @@ Napsauta tätä infokuvaketta saadaksesi lisätietoja.</target>
         <target>&amp;Blame edellinen näkyvä revisio</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Näytä kohteessa {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Kaikki kommitin tiedot</target>

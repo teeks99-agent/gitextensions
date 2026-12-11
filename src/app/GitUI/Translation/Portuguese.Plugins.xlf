@@ -618,11 +618,6 @@ Tem a certeza de que quer continuar?</target>
         <target>Já tem um token de acesso pessoal. Para obter um novo, elimine primeiro o antigo em Plugins &gt; Definições do Plugin.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Ver em {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="pt">

@@ -618,11 +618,6 @@ Branch จะถูกลบที่ remote &apos;{0}&apos; การกระ�
         <target>มี personal access token อยู่แล้ว หากต้องการอันใหม่ ให้ลบอันเก่าที่ Plugins &gt; Plugin Settings ก่อน</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>ดูใน {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="th">

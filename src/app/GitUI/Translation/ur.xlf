@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>&amp;پچھلا نظر آنے والا ریویژن بلیم کریں</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>{0} میں دیکھیں</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;تمام کمٹ کی معلومات</target>

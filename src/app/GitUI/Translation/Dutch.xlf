@@ -354,6 +354,11 @@ Klik op dit info-pictogram voor meer details.</target>
         <target>Blame vorige &amp;zichtbare revisie</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>Bekijken in {0}</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>&amp;Alle commit-info</target>

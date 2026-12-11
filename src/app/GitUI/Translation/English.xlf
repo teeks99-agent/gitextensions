@@ -280,6 +280,10 @@ Click this info icon for more details.</source>
         <source>&amp;Blame previous visible revision</source>
         <target />
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target />
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target />

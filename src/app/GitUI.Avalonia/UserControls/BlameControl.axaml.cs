@@ -16,7 +16,6 @@ using GitUI.HelperDialogs;
 using GitUI.Properties;
 using GitUI.UserControls;
 using GitUIPluginInterfaces;
-using GitUIPluginInterfaces.RepositoryHosts;
 using Microsoft;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
@@ -41,7 +40,7 @@ public sealed partial class BlameControl : GitModuleControl
     private GitBlameLine? _clickedBlameLine;
     private GitBlameCommit? _highlightedCommit;
     private GitBlame? _blame;
-    private WinFormsShims.ContextMenuStrip? _repositoryHostContextMenu;
+    private (string FileName, int LineIndex, ObjectId BlameId)? _repositoryHostBlameLocation;
     private readonly List<MenuItem> _repositoryHostMenuItems = [];
     private IRevisionGridInfo? _revisionGridInfo;
     private IRevisionGridFileUpdate? _revisionGridFileUpdate;
@@ -58,6 +57,7 @@ public sealed partial class BlameControl : GitModuleControl
     private bool _changingScrollPosition;
     private static readonly TranslationString _blameActualPreviousRevision = new("&Blame previous revision");
     private static readonly TranslationString _blameVisiblePreviousRevision = new("&Blame previous visible revision");
+    private static readonly TranslationString _viewInWebSite = new("View in {0}");
     private readonly IGitRevisionSummaryBuilder _gitRevisionSummaryBuilder;
     private readonly IGitBlameParser _gitBlameParser;
     private bool _loading;
@@ -153,47 +153,20 @@ public sealed partial class BlameControl : GitModuleControl
         }
 
         _repositoryHostMenuItems.Clear();
-        _repositoryHostContextMenu?.Dispose();
-        _repositoryHostContextMenu = null;
-        if (gitHoster is null)
+        IReadOnlyList<IHostedRemote> hostedRemotes = gitHoster?.GetHostedRemotesForModule() ?? [];
+        if (gitHoster is null || hostedRemotes.Count == 0)
         {
             return;
         }
 
-        // IRepositoryHostPlugin deliberately retains its WinForms-shaped headless menu
-        // contract. Materialize only that bounded model here so providers remain UI-neutral.
-        WinFormsShims.ContextMenuStrip sourceMenu = new();
-        gitHoster.ConfigureContextMenu(sourceMenu);
-        _repositoryHostContextMenu = sourceMenu;
-        foreach (WinFormsShims.ToolStripItem sourceItem in sourceMenu.Items)
+        // Link the blamed line to its page on each of the host's remotes.
+        MenuItem viewInWebSite = new()
         {
-            MenuItem menuItem = MaterializeRepositoryHostMenuItem(
-                sourceItem,
-                PluginIconProvider.GetIcon(gitHoster));
-            _repositoryHostMenuItems.Add(menuItem);
-            contextMenu.Items.Add(menuItem);
-        }
-    }
-
-    private static MenuItem MaterializeRepositoryHostMenuItem(
-        WinFormsShims.ToolStripItem sourceItem,
-        Avalonia.Media.IImage? fallbackIcon = null)
-    {
-        MenuItem menuItem = new()
-        {
-            Header = AvaloniaTranslationUtils.ToAvaloniaMnemonics(sourceItem.Text),
-            Tag = sourceItem,
+            Header = AvaloniaTranslationUtils.ToAvaloniaMnemonics(string.Format(_viewInWebSite.Text, gitHoster.Name)),
         };
-        if (!string.IsNullOrEmpty(sourceItem.Name))
+        if (PluginIconProvider.GetIcon(gitHoster) is { } icon)
         {
-            menuItem.Name = sourceItem.Name;
-        }
-
-        Avalonia.Media.IImage? icon = sourceItem.Image?.PlatformImage as Avalonia.Media.IImage
-            ?? fallbackIcon;
-        if (icon is not null)
-        {
-            menuItem.Icon = new Image
+            viewInWebSite.Icon = new Image
             {
                 Width = 16,
                 Height = 16,
@@ -201,16 +174,25 @@ public sealed partial class BlameControl : GitModuleControl
             };
         }
 
-        if (sourceItem is WinFormsShims.ToolStripMenuItem sourceMenuItem)
+        foreach (IHostedRemote hostedRemote in hostedRemotes.OrderBy(remote => remote.Data))
         {
-            foreach (WinFormsShims.ToolStripItem child in sourceMenuItem.DropDownItems)
+            MenuItem remoteMenuItem = new()
             {
-                menuItem.Items.Add(MaterializeRepositoryHostMenuItem(child));
-            }
+                Header = AvaloniaTranslationUtils.ToAvaloniaMnemonics(hostedRemote.DisplayData),
+            };
+            remoteMenuItem.Click += (_, _) =>
+            {
+                if (_repositoryHostBlameLocation is { } location)
+                {
+                    OsShellUtil.OpenUrlInDefaultBrowser(
+                        hostedRemote.GetBlameUrl(location.BlameId.ToString(), location.FileName, location.LineIndex + 1));
+                }
+            };
+            viewInWebSite.Items.Add(remoteMenuItem);
         }
 
-        menuItem.Click += (_, _) => sourceItem.PerformClick();
-        return menuItem;
+        _repositoryHostMenuItems.Add(viewInWebSite);
+        contextMenu.Items.Add(viewInWebSite);
     }
 
     public void UpdateShowLineNumbers()
@@ -800,14 +782,12 @@ public sealed partial class BlameControl : GitModuleControl
 
     private void contextMenu_Opened(object sender, EventArgs e)
     {
-        if (_repositoryHostContextMenu is not null)
-        {
-            _repositoryHostContextMenu.Tag = _fileName is not null
-                && _blame is not null
-                && _blameId is { IsZero: false }
-                ? new GitBlameContext(_fileName, _lineIndex, GetBlameLine(), _blameId.Value)
-                : null;
-        }
+        // Keep the line that the menu opened on: the pointer moves on to the menu.
+        _repositoryHostBlameLocation = _fileName is not null
+            && _blame is not null
+            && _blameId is { IsZero: false } blameId
+            ? (_fileName, _lineIndex, blameId)
+            : null;
 
         // Unlike WinForms, the menu can open before a blame is loaded; disable instead
         // of asserting.

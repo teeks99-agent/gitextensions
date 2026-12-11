@@ -618,11 +618,6 @@ Sigur vrei să continui?</target>
         <target>Ai deja un token de acces personal. Pentru a obține unul nou, șterge mai întâi vechiul token în Plugins &gt; Plugin Settings.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Vizualizează în {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="ro">

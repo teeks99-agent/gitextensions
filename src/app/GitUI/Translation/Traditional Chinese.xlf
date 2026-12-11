@@ -355,6 +355,11 @@ Click this info icon for more details.</source>
         <target>究責 (Blame) 上一個可見的修訂版本(&amp;B)</target>
         
       </trans-unit>
+      <trans-unit id="_viewInWebSite.Text">
+        <source>View in {0}</source>
+        <target>在 {0} 中檢視</target>
+        
+      </trans-unit>
       <trans-unit id="allCommitInfoToolStripMenuItem.Text">
         <source>&amp;All commit info</source>
         <target>所有提交資訊(&amp;A)</target>

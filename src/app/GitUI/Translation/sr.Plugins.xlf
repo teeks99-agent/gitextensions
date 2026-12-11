@@ -618,11 +618,6 @@ Are you sure you want to continue?</source>
         <target>Већ имате лични приступни токен. Да бисте добили нови, прво обришите стари у Додаци &gt; Подешавања додатка.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Прикажи на {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="sr">

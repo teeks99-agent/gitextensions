@@ -618,11 +618,6 @@ Jeste li sigurni da želite nastaviti?</target>
         <target>Već imate osobni pristupni token. Da biste dobili novi, prvo izbrišite stari u Dodaci &gt; Postavke dodatka.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Pogledaj u {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="hr">

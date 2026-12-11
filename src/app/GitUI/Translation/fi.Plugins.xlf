@@ -618,11 +618,6 @@ Haluatko varmasti jatkaa?</target>
         <target>Sinulla on jo henkilökohtainen käyttöoikeustunnus. Saadaksesi uuden, poista vanha ensin kohdasta Liitännäiset &gt; Liitännäisen asetukset.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Näytä kohteessa {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="fi">

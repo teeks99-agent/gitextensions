@@ -618,11 +618,6 @@ Lanjutkan?</target>
         <target>Personal access token sudah ada. Untuk membuat yang baru, hapus dahulu yang lama di Plugins &gt; Plugin Settings.</target>
         
       </trans-unit>
-      <trans-unit id="_viewInWebSite.Text">
-        <source>View in {0}</source>
-        <target>Lihat di {0}</target>
-        
-      </trans-unit>
     </body>
   </file>
   <file datatype="plaintext" original="GitHubActionsSettingsUserControl" source-language="en" target-language="id">
