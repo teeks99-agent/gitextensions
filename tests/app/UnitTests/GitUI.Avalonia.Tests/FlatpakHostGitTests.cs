@@ -88,7 +88,7 @@ public sealed class FlatpakHostGitTests
         using TranslationTestScope language = new("");
         PathUtil.TryFindFullPath(OperatingSystem.IsWindows() ? "git.exe" : "git", out string? bundled).Should().BeTrue();
         string host = OperatingSystem.IsWindows()
-            ? Path.GetFullPath(Path.Combine(Path.GetDirectoryName(bundled)!, "..", "mingw64", "bin", "git.exe"))
+            ? FindAnotherGitForWindowsExecutable(bundled!)
             : Path.Combine(_root, "host-git");
         if (!OperatingSystem.IsWindows())
         {
@@ -243,5 +243,26 @@ public sealed class FlatpakHostGitTests
         Environment.GetEnvironmentVariable("GITEXTENSIONS_HOST_GIT_MISSING_MESSAGE").Should().Be("Translated " + messages.Missing);
         Environment.GetEnvironmentVariable("GITEXTENSIONS_HOST_GIT_OLD_MESSAGE").Should().Be("Translated " + messages.Old);
         Environment.GetEnvironmentVariable("GITEXTENSIONS_HOST_GIT_UNAVAILABLE_MESSAGE").Should().Be("Translated " + messages.Unavailable);
+    }
+
+    /// <summary>
+    ///  Finds a git.exe of the same Git for Windows installation other than <paramref name="git"/>,
+    ///  which may be any of them, depending on the order of PATH.
+    /// </summary>
+    private static string FindAnotherGitForWindowsExecutable(string git)
+    {
+        string[] executables = [Path.Combine("mingw64", "bin", "git.exe"), Path.Combine("cmd", "git.exe"), Path.Combine("bin", "git.exe")];
+        for (DirectoryInfo? directory = new FileInfo(git).Directory; directory is not null; directory = directory.Parent)
+        {
+            string? other = executables
+                .Select(executable => Path.Combine(directory.FullName, executable))
+                .FirstOrDefault(path => File.Exists(path) && !string.Equals(Path.GetFullPath(path), Path.GetFullPath(git), StringComparison.OrdinalIgnoreCase));
+            if (other is not null)
+            {
+                return other;
+            }
+        }
+
+        throw new InconclusiveException($"No other git.exe was found in the Git for Windows installation of {git}.");
     }
 }
