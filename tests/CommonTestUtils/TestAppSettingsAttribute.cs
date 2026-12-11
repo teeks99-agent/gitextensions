@@ -7,32 +7,20 @@ namespace CommonTestUtils;
 [AttributeUsage(AttributeTargets.Assembly)]
 public sealed class TestAppSettingsAttribute : Attribute, ITestAction
 {
-    private readonly Semaphore? _windowsSemaphore = OperatingSystem.IsWindows()
-        ? new(initialCount: 1, maximumCount: 1, "GitExtensionsTestAssemblySerializer")
-        : null;
-    private readonly Mutex? _portableMutex = OperatingSystem.IsWindows()
-        ? null
-        : new(
-            initiallyOwned: false,
-            name: "GitExtensionsTestAssemblySerializer",
-            new NamedWaitHandleOptions
-            {
-                CurrentUserOnly = true,
-                CurrentSessionOnly = false
-            });
+    // The test assemblies share the settings file, so they take turns, each holding this file open.
+    // Unlike a named mutex, an open file has no owning thread, which NUnit may change between
+    // BeforeTest and AfterTest, and the system closes it when a test host dies.
+    private static readonly string _lockFilePath = Path.Combine(
+        Path.GetTempPath(),
+        $"GitExtensionsTestAssemblySerializer-{Environment.UserName}.lock");
+
+    private FileStream? _lock;
 
     public ActionTargets Targets => ActionTargets.Suite;
 
     public void BeforeTest(ITest test)
     {
-        if (_windowsSemaphore is not null)
-        {
-            _windowsSemaphore.WaitOne();
-        }
-        else
-        {
-            _portableMutex!.WaitOne();
-        }
+        _lock = AcquireLock();
 
         // A test host may run under the shared dotnet runtime rather than a native testhost.exe apphost (e.g. on the
         // arm64 CI runner, which has no native testhost.exe). In that case Application.ExecutablePath — and therefore
@@ -59,14 +47,23 @@ public sealed class TestAppSettingsAttribute : Attribute, ITestAction
     public void AfterTest(ITest test)
     {
         AppSettings.SettingsContainer.SettingsCache.Dispose();
+        _lock?.Dispose();
+        _lock = null;
+    }
 
-        if (_windowsSemaphore is not null)
+    private static FileStream AcquireLock()
+    {
+        while (true)
         {
-            _windowsSemaphore.Release();
-        }
-        else
-        {
-            _portableMutex!.ReleaseMutex();
+            try
+            {
+                return new FileStream(_lockFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            }
+            catch (IOException)
+            {
+                // Another test assembly holds the file.
+                Thread.Sleep(50);
+            }
         }
     }
 }
