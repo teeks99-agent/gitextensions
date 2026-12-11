@@ -22,10 +22,22 @@ public static class Translator
             string translationsDir = GetTranslationDir();
             if (Directory.Exists(translationsDir))
             {
-                IEnumerable<string> result = Directory.EnumerateFiles(translationsDir, translationName + "*.xlf");
+                // Callers apply every file in turn, and a file without an item hands back the neutral text,
+                // so the main file (e.g. German.xlf) must come after the plugin file (German.Plugins.xlf) to
+                // win. Windows happened to list it last; other file systems do not order the listing.
+                IEnumerable<string> result = Directory.EnumerateFiles(translationsDir, translationName + "*.xlf")
+                    .OrderBy(file => Path.GetFileNameWithoutExtension(file).Length == translationName.Length)
+                    .ThenBy(file => file, StringComparer.Ordinal);
                 foreach (string file in result)
                 {
                     string name = Path.GetFileNameWithoutExtension(file)[translationName.Length..];
+                    if (name.Length > 0 && name[0] != '.')
+                    {
+                        // Another translation whose name starts with this one, such as "Spanish (Argentina)"
+                        // for "Spanish" or "th_TH" for "th". Which one won depended on the file system's order.
+                        continue;
+                    }
+
                     TranslationFile t = TranslationSerializer.Deserialize(file) ??
                             new TranslationFile();
                     t.SourceLanguage = t.TranslationCategories.FirstOrDefault()?.SourceLanguage;

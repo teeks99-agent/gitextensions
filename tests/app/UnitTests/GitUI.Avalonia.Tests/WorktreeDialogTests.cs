@@ -409,7 +409,12 @@ public sealed class WorktreeDialogTests
         translation.Received(1).AddTranslationItem(nameof(FormCreateWorktree), "gbxWhatToCheckout", "Text", "What to checkout:");
         translation.Received(1).AddTranslationItem(nameof(FormCreateWorktree), "lblNewWorktreeFolder", "Text", "New worktree &directory:");
         translation.Received(1).AddTranslationItem(nameof(FormCreateWorktree), "rbCheckoutExistingBranch", "Text", "Checkout an &existing branch:");
-        translation.Received(1).AddTranslationItem(nameof(FormCreateWorktree), "rbCreateNewBranch", "Text", "Create a &new branch:\r\n(from current commit)");
+        // The line break the view emits differs between platforms; the catalog stores LF.
+        translation.Received(1).AddTranslationItem(
+            nameof(FormCreateWorktree),
+            "rbCreateNewBranch",
+            "Text",
+            Arg.Is<string>(text => text.ReplaceLineEndings("\n") == "Create a &new branch:\n(from current commit)"));
     }
 
     [AvaloniaTest]
