@@ -26,14 +26,23 @@ public sealed class GitTestIsolationTests
         using GitModuleTestHelper repository = new();
         GitModule module = repository.Module;
 
-        module.GitExecutable.GetOutput("config --global --get core.editor").Trim().Should().Be("true");
-        module.GitExecutable.GetOutput("config --get diff.guitool").Trim().Should().Be("gitextensions-tests");
-        module.GitExecutable.GetOutput("config --get merge.guitool").Trim().Should().Be("gitextensions-tests");
+        GetConfig("--global --get core.editor").Should().Be("true");
+        GetConfig("--get diff.guitool").Should().Be("gitextensions-tests");
+        GetConfig("--get merge.guitool").Should().Be("gitextensions-tests");
         ExecutionResult credentialHelper = module.GitExecutable.Execute("config --get-all credential.helper", throwOnErrorExit: false);
         credentialHelper.ExitCode.Should().Be(1);
         credentialHelper.StandardOutput.Should().BeEmpty();
         Environment.GetEnvironmentVariable("GIT_CONFIG_NOSYSTEM").Should().Be("1");
         Environment.GetEnvironmentVariable("GIT_TERMINAL_PROMPT").Should().Be("0");
+
+        string GetConfig(string arguments)
+        {
+            ExecutionResult result = module.GitExecutable.Execute($"config {arguments}", throwOnErrorExit: false);
+            string? globalConfig = Environment.GetEnvironmentVariable("GIT_CONFIG_GLOBAL");
+            result.ExitCode.Should().Be(0,
+                $"'git config {arguments}' should read the test config {globalConfig} (exists: {File.Exists(globalConfig)}); its error output was: {result.StandardError}");
+            return result.StandardOutput.Trim();
+        }
     }
 
     [Test]
