@@ -408,8 +408,14 @@ public sealed class RevisionGridContextSourceActionTests
             using GitModuleTestHelper repository = new(nameof(RevisionGridContextSourceActionTests));
             repository.Module.SetSetting("commit.gpgsign", "false");
             repository.Module.SetSetting("core.editor", "true");
-            repository.Module.GitExecutable.RunCommand("commit --allow-empty -qm parent").Should().BeTrue();
-            repository.Module.GitExecutable.RunCommand("commit --allow-empty -qm selected").Should().BeTrue();
+            // Commit real changes: older Git, such as 2.43, stops the rebase when rewording an empty commit,
+            // and the process dialog then stays open.
+            repository.CreateRepoFile("parent.txt", "parent");
+            repository.Module.GitExecutable.RunCommand("add parent.txt").Should().BeTrue();
+            repository.Module.GitExecutable.RunCommand("commit -qm parent").Should().BeTrue();
+            repository.CreateRepoFile("selected.txt", "selected");
+            repository.Module.GitExecutable.RunCommand("add selected.txt").Should().BeTrue();
+            repository.Module.GitExecutable.RunCommand("commit -qm selected").Should().BeTrue();
             using ServiceContainer services = new();
             GitExtensions.ServiceContainerRegistry.RegisterServices(services);
             using GridFixture fixture = new(bare: false, revisions: [repository.Module.GetRevision()], module: repository.Module);

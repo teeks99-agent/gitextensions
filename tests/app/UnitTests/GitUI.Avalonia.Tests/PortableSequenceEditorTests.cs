@@ -46,9 +46,14 @@ public sealed class PortableSequenceEditorTests
             using GitModuleTestHelper repository = new(nameof(PortableSequenceEditorTests));
             GitModule module = repository.Module;
             module.SetSetting("commit.gpgsign", "false");
-            module.GitExecutable.RunCommand("commit --allow-empty -qm first").Should().BeTrue();
+            // Commit real changes: older Git, such as 2.43, stops the rebase when rewording an empty commit.
+            repository.CreateRepoFile("first.txt", "first");
+            module.GitExecutable.RunCommand("add first.txt").Should().BeTrue();
+            module.GitExecutable.RunCommand("commit -qm first").Should().BeTrue();
             string first = module.GitExecutable.GetOutput("rev-parse HEAD").Trim();
-            module.GitExecutable.RunCommand("commit --allow-empty -qm second").Should().BeTrue();
+            repository.CreateRepoFile("second.txt", "second");
+            module.GitExecutable.RunCommand("add second.txt").Should().BeTrue();
+            module.GitExecutable.RunCommand("commit -qm second").Should().BeTrue();
             string second = module.GitExecutable.GetOutput("rev-parse HEAD").Trim();
 
             ExecutionResult result = await module.GitExecutable.ExecuteAsync("rebase --interactive --root", throwOnErrorExit: false);
