@@ -29,7 +29,6 @@ using ResourceManager;
 using ResourceManager.CommitDataRenders;
 using Point = Avalonia.Point;
 using Size = Avalonia.Size;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommitInfo;
 
@@ -150,7 +149,7 @@ public partial class CommitInfo : GitModuleControl
                     h => richTextBox.ContentsResized -= h)
                 .Throttle(TimeSpan.FromMilliseconds(100))
                 .ObserveOn(MainThreadScheduler.Instance)
-                .Subscribe(contentsHeight => TaskManager.HandleExceptions(() => handler(contentsHeight), WinFormsShims.Application.OnThreadException));
+                .Subscribe(contentsHeight => TaskManager.HandleExceptions(() => handler(contentsHeight), UnhandledExceptions.Report));
 
         // WinForms AutoSize raises parent layout after the header's client size changes.
         // A Grid with an explicit total height cannot propagate that change through its
@@ -276,7 +275,7 @@ public partial class CommitInfo : GitModuleControl
     protected override Size MeasureOverride(Size availableSize)
     {
         // Avalonia applies the measured rows here. Preserve the source resize error boundary.
-        TaskManager.HandleExceptions(() => OnLayout(availableSize), WinFormsShims.Application.OnThreadException);
+        TaskManager.HandleExceptions(() => OnLayout(availableSize), UnhandledExceptions.Report);
         return base.MeasureOverride(availableSize);
     }
 
@@ -285,7 +284,7 @@ public partial class CommitInfo : GitModuleControl
         // Avalonia can arrange at a different constraint. Reuse the measured rows when it agrees.
         if (_layoutSize != finalSize)
         {
-            TaskManager.HandleExceptions(() => OnLayout(finalSize), WinFormsShims.Application.OnThreadException);
+            TaskManager.HandleExceptions(() => OnLayout(finalSize), UnhandledExceptions.Report);
         }
 
         return base.ArrangeOverride(finalSize);

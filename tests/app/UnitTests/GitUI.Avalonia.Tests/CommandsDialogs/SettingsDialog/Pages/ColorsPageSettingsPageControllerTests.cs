@@ -5,8 +5,6 @@ using GitUI.Theming;
 using NSubstitute;
 #if GITEXTENSIONS_AVALONIA
 using System.Drawing;
-using Application = GitExtensions.Shims.WinForms.Application;
-using SystemColorMode = GitExtensions.Shims.WinForms.SystemColorMode;
 #endif
 
 namespace GitUITests.CommandsDialogs.SettingsDialog.Pages;
@@ -166,7 +164,7 @@ public class ColorsPageSettingsPageControllerTests
         _context.Controller.HandleSelectedThemeChanged();
         if (themeId == ThemeId.WindowsAppColorModeId)
         {
-            _context.Page.UseSystemVisualStyle.Should().Be(Application.SystemColorMode == SystemColorMode.Classic);
+            _context.Page.UseSystemVisualStyle.Should().Be(ApplicationColorMode.Current == SystemColorMode.Classic);
         }
         else if (useSystemVisualStyle is not null)
         {
@@ -185,7 +183,7 @@ public class ColorsPageSettingsPageControllerTests
         _context.Page.SelectedThemeId.Should().Be(ThemeId.WindowsAppColorModeId);
 
         // The ThemeId is set from current Windows settings
-        ThemeId id = Application.SystemColorMode == SystemColorMode.Dark
+        ThemeId id = ApplicationColorMode.Current == SystemColorMode.Dark
             ? ThemeId.DefaultDark
             : ThemeId.DefaultLight;
         ThemeModule.Settings.Theme.Id.Should().Be(id);
@@ -211,7 +209,7 @@ public class ColorsPageSettingsPageControllerTests
         {
             ThemeId.WindowsAppColorModeId,
             new[] { ThemeVariations.Colorblind },
-            null! // useSystemVisualStyle, depends on Application.SystemColorMode
+            null! // useSystemVisualStyle, depends on ApplicationColorMode.Current
         };
 
         yield return new object[]

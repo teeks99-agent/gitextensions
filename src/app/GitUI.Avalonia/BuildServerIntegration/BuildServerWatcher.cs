@@ -21,7 +21,6 @@ using GitUI.UserControls.RevisionGrid.Columns;
 using GitUIPluginInterfaces;
 using GitUIPluginInterfaces.BuildServerIntegration;
 using Microsoft.VisualStudio.Threading;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.BuildServerIntegration;
 
@@ -153,7 +152,7 @@ public sealed class BuildServerWatcher : IBuildServerWatcher, IDisposable
         {
             if (watcher.IsCurrent)
             {
-                TaskManager.HandleExceptions(() => OnBuildInfoUpdate(buildInfo), WinFormsShims.Application.OnThreadException);
+                TaskManager.HandleExceptions(() => OnBuildInfoUpdate(buildInfo), UnhandledExceptions.Report);
             }
         }
     }

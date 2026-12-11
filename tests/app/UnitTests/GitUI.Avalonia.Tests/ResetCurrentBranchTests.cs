@@ -22,7 +22,6 @@ using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -90,11 +89,11 @@ public sealed class ResetCurrentBranchTests
             (FormResetCurrentBranch.ResetType.Hard, ResetMode.Hard, "--hard"),
         ];
 
-        FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo shellField = typeof(DesktopServices).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
         try
         {
             foreach ((FormResetCurrentBranch.ResetType type, ResetMode mode, string helpSection) in cases)
@@ -106,7 +105,7 @@ public sealed class ResetCurrentBranchTests
                 accessor.Help.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 shell.Received(1).TryLaunch(
                     $"https://git-scm.com/docs/git-reset#Documentation/git-reset.txt-{helpSection}",
-                    WinFormsShims.OsShellLaunchKind.OpenUri);
+                    OsShellLaunchKind.OpenUri);
             }
         }
         finally

@@ -8,9 +8,9 @@ using Avalonia.Media.Imaging;
 using GitCommands;
 using GitCommands.UserRepositoryHistory;
 using GitExtensions.Platform.Desktop;
+using GitExtUtils;
 using GitUI.Compat;
 using Microsoft;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
@@ -48,7 +48,7 @@ public sealed class WindowsJumpListManager : IWindowsJumpListManager
             // Coexistence constraint: the WinForms application ships side by side and keeps the original taskbar identity.
             string id = $"{AppSettings.ApplicationId}.Avalonia";
             TaskbarManager.Instance.ApplicationId = AppSettings.IsPortable()
-                ? $"{id}.{Convert.ToBase64String(SHA1.HashData(Encoding.UTF8.GetBytes(WinFormsShims.Application.ExecutablePath)))}"
+                ? $"{id}.{Convert.ToBase64String(SHA1.HashData(Encoding.UTF8.GetBytes(ApplicationInfo.ExecutablePath)))}"
                 : id;
         }
     }

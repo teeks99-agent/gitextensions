@@ -20,10 +20,10 @@ public readonly struct ThemeId
     public bool IsBuiltin { get; }
 
     /// <summary>
-    /// Get the default ThemeId for the current Windows SystemColorMode
+    /// Gets the built-in theme that matches <see cref="ApplicationColorMode.Current"/>.
     /// </summary>
     public static ThemeId ColorModeThemeId
-        => Application.SystemColorMode == SystemColorMode.Dark
+        => ApplicationColorMode.Current == SystemColorMode.Dark
             ? ThemeId.DefaultDark
             : ThemeId.DefaultLight;
 

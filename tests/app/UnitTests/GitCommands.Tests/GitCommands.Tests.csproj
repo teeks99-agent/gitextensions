@@ -3,10 +3,6 @@
     <DefineConstants>UNIT_TEST</DefineConstants>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <UseGitExtensionsShims>true</UseGitExtensionsShims>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="JetBrains.Annotations" />
     <PackageReference Include="System.IO.Packaging" />

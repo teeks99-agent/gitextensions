@@ -620,7 +620,7 @@ public sealed class ModalDialogTests
             using GitModuleTestHelper repository = new("close-with-picker");
             using ServiceContainer services = new();
             GitExtensions.ServiceContainerRegistry.RegisterServices(services);
-            ShimServices.Install(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+            AvaloniaDesktopServices.Install(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
             using FormBrowse browse = new(new GitUICommands(services, repository.Module), new BrowseArguments());
             using FormOpenDirectory modal = new(services.GetRequiredService<IGitExecutorProvider>(), currentModule: null);
             IStorageProvider storage = Substitute.For<IStorageProvider>();

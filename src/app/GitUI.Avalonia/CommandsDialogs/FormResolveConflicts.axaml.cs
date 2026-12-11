@@ -19,7 +19,6 @@ using GitUI.HelperDialogs;
 using Microsoft;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -482,7 +481,7 @@ public partial class FormResolveConflicts : GitModuleForm
     {
         try
         {
-            if (PlatformToolLocator.FindWindowsMergeScript(fileName, _mergeScripts, () => WinFormsShims.Application.ExecutablePath) is { } script
+            if (PlatformToolLocator.FindWindowsMergeScript(fileName, _mergeScripts, () => ApplicationInfo.ExecutablePath) is { } script
                 && MessageBoxes.Show(this, string.Format(_uskUseCustomMergeScript.Text, Path.GetFileName(script)),
                                 _uskUseCustomMergeScriptCaption.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) ==
                     DialogResult.Yes)

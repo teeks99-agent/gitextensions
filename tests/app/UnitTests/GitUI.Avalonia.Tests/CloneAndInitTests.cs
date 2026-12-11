@@ -22,7 +22,6 @@ using GitUI.HelperDialogs;
 using GitUI.UserControls;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -598,11 +597,11 @@ public sealed class CloneAndInitTests
             module.GitExecutable.RunCommand("remote add origin https://example.invalid/lower.git").Should().BeTrue();
         }
 
-        FieldInfo clipboardField = typeof(WinFormsShims.ShimHost).GetField("_clipboard", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo clipboardField = typeof(DesktopServices).GetField("_clipboard", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousClipboard = clipboardField.GetValue(null);
         try
         {
-            WinFormsShims.ShimHost.Clipboard = Substitute.For<WinFormsShims.IClipboard>();
+            DesktopServices.Clipboard = Substitute.For<ITextClipboard>();
             using FormClone form = new(new GitUICommands(_serviceContainer, module), url: null, openedFromProtocolHandler: false, gitModuleChanged: null);
             form.Show();
 

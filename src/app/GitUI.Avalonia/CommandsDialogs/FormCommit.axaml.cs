@@ -33,7 +33,6 @@ using ResourceManager;
 using ResourceManager.Hotkey;
 using ContextMenuStrip = GitUI.Compat.WinFormsControls.ContextMenuStrip;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -236,7 +235,7 @@ public sealed partial class FormCommit : GitModuleForm
         toolStripStatusBranchIcon.Source = Properties.Images.Branch.AdaptLightness();
 
         _currentFilesList = Unstaged;
-        _unstagedLoader.LoadingError += (_, args) => WinFormsShims.Application.OnThreadException(args.Exception);
+        _unstagedLoader.LoadingError += (_, args) => UnhandledExceptions.Report(args.Exception);
         Unstaged.SelectionMode = SelectionMode.Multiple;
         Staged.SelectionMode = SelectionMode.Multiple;
         Unstaged.BindContextMenu(() => ReloadChanges(), canAutoRefresh: true, StageSelected, unstage: null);
@@ -331,7 +330,7 @@ public sealed partial class FormCommit : GitModuleForm
             .ObserveOn(SynchronizationContext.Current!)
             .Subscribe(filterText => TaskManager.HandleExceptions(
                 () => ApplySelectionFilter(filterText),
-                WinFormsShims.Application.OnThreadException));
+                UnhandledExceptions.Report));
 
         bool closeAfterCommit = AppSettings.CloseCommitDialogAfterCommit;
         bool closeAfterLastCommit = AppSettings.CloseCommitDialogAfterLastCommit;

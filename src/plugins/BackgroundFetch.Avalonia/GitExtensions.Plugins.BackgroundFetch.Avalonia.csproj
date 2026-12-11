@@ -3,7 +3,6 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <UseWindowsForms>false</UseWindowsForms>
-    <UseGitExtensionsShims>true</UseGitExtensionsShims>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <RootNamespace>GitExtensions.Plugins.BackgroundFetch</RootNamespace>
     <AssemblyName>GitExtensions.Plugins.BackgroundFetch</AssemblyName>

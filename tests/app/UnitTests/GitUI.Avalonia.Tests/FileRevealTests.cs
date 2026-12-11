@@ -21,7 +21,6 @@ using GitUI.CommandsDialogs.BrowseDialog;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -49,14 +48,14 @@ public sealed class FileRevealTests
         bool useWindowsArguments = OperatingSystem.IsWindows() && !quote;
         string target = useWindowsArguments ? $"/select, {path.Quote()}" : path;
         IExecutable executable = Substitute.For<IExecutable>();
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>()).Returns(true);
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), Arg.Any<OsShellLaunchKind>()).Returns(true);
         IExecutable? previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
-        FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo shellField = typeof(DesktopServices).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
         try
         {
-            WinFormsShims.ShimHost.OsShell = shell;
+            DesktopServices.OsShell = shell;
             OsShellUtil.TestAccessor.MockExecutable = useWindowsArguments ? executable : null;
 
             OsShellUtil.OpenWithFileExplorer(target, quote);
@@ -68,7 +67,7 @@ public sealed class FileRevealTests
             }
             else
             {
-                shell.Received(1).TryLaunch(path, WinFormsShims.OsShellLaunchKind.OpenDirectory);
+                shell.Received(1).TryLaunch(path, OsShellLaunchKind.OpenDirectory);
             }
         }
         finally
@@ -99,7 +98,7 @@ public sealed class FileRevealTests
                 return Task.FromResult(accepted);
             };
 
-            bool launched = await shell.TryLaunchAsync(path, WinFormsShims.OsShellLaunchKind.OpenDirectory);
+            bool launched = await shell.TryLaunchAsync(path, OsShellLaunchKind.OpenDirectory);
 
             launched.Should().Be(accepted);
             request.Should().NotBeNull();
@@ -161,9 +160,9 @@ public sealed class FileRevealTests
     }
 
     [AvaloniaTest]
-    [TestCase("openFolderToolStripMenuItem", WinFormsShims.OsShellLaunchKind.ShowInDirectory)]
-    [TestCase("openWithToolStripMenuItem", WinFormsShims.OsShellLaunchKind.OpenAs)]
-    public async Task Conflict_actions_should_pass_the_real_selected_path_to_the_installed_shell(string actionName, WinFormsShims.OsShellLaunchKind kind)
+    [TestCase("openFolderToolStripMenuItem", OsShellLaunchKind.ShowInDirectory)]
+    [TestCase("openWithToolStripMenuItem", OsShellLaunchKind.OpenAs)]
+    public async Task Conflict_actions_should_pass_the_real_selected_path_to_the_installed_shell(string actionName, OsShellLaunchKind kind)
     {
         AvaloniaSynchronizationContext.InstallIfNeeded();
         ThreadHelper.JoinableTaskContext = new JoinableTaskContext();
@@ -174,10 +173,7 @@ public sealed class FileRevealTests
         Directory.CreateDirectory(directory);
         string name = "chosen file ž.txt";
         string target = Path.Combine(directory, name);
-        FieldInfo[] fields = [
-            .. typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-            .. typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-        ];
+        FieldInfo[] fields = typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
         object?[] previousServices = fields.Select(field => field.GetValue(null)).ToArray();
         var previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
         FormResolveConflicts? form = null;
@@ -202,7 +198,7 @@ public sealed class FileRevealTests
                 popupAtLaunch = form?.ConflictedFiles.ContextMenu?.IsOpen;
                 return true;
             });
-            ShimServices.Install(desktop, portal, () => true);
+            AvaloniaDesktopServices.Install(desktop, portal, () => true);
             DesktopServices.MessageBoxHost = Substitute.For<IMessageBoxHost>();
             GitUICommands commands = new(services, module);
             form = new FormResolveConflicts(commands, offerCommit: false);
@@ -220,7 +216,7 @@ public sealed class FileRevealTests
             Dispatcher.UIThread.RunJobs();
 
             await portal.Received(1).TryLaunchAsync(target, kind);
-            if (kind == WinFormsShims.OsShellLaunchKind.OpenAs)
+            if (kind == OsShellLaunchKind.OpenAs)
             {
                 popupAtLaunch.Should().BeFalse("the external chooser must not run behind its still-open menu");
             }
@@ -268,10 +264,7 @@ public sealed class FileRevealTests
         string name = "chosen file ž.txt";
         string target = Path.Combine(directory, name);
         IClassicDesktopStyleApplicationLifetime desktop = TestAppBuilder.DesktopLifetime;
-        FieldInfo[] fields = [
-            .. typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-            .. typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-        ];
+        FieldInfo[] fields = typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
         object?[] previousServices = fields.Select(field => field.GetValue(null)).ToArray();
         Func<ProcessStartInfo, bool, Task<bool>> previousReveal = NativeFileReveal.TestAccessor.StartProcess;
         var previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
@@ -287,8 +280,8 @@ public sealed class FileRevealTests
             module.GitExecutable.RunCommand(new GitArgumentBuilder("add") { "--", name.Quote() }).Should().BeTrue();
             module.GitExecutable.RunCommand(new GitArgumentBuilder("commit") { "--quiet", "-m", "initial" }).Should().BeTrue();
             IXdgDesktopPortal portal = Substitute.For<IXdgDesktopPortal>();
-            portal.TryLaunchAsync(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.ShowInDirectory).Returns(true);
-            ShimServices.Install(desktop, portal);
+            portal.TryLaunchAsync(Arg.Any<string>(), OsShellLaunchKind.ShowInDirectory).Returns(true);
+            AvaloniaDesktopServices.Install(desktop, portal);
             IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
             DesktopServices.MessageBoxHost = messages;
             IStorageProvider storage = Substitute.For<IStorageProvider>();
@@ -300,7 +293,7 @@ public sealed class FileRevealTests
             GitUICommands commands = new(services, module);
             commands.StartBrowseDialog(owner: null).Should().BeTrue();
             browse = desktop.MainWindow.Should().BeOfType<FormBrowse>().Subject;
-            WinFormsShims.ShimHost.OsShell.Should().BeOfType<AvaloniaOsShell>();
+            DesktopServices.OsShell.Should().BeOfType<AvaloniaOsShell>();
             await WaitUntilAsync(() => browse.RevisionGrid.SelectedRevision?.ObjectId == module.GetCurrentCheckout()
                 && browse.RevisionGrid.FindControl<TextBlock>("lblLoadingStatus")!.Text!.EndsWith(" revisions", StringComparison.Ordinal));
             browse.CommitInfoTabControl.SelectedItem = browse.TreeTabPage;
@@ -340,7 +333,7 @@ public sealed class FileRevealTests
 
             if (OperatingSystem.IsLinux())
             {
-                await portal.Received(1).TryLaunchAsync(target, WinFormsShims.OsShellLaunchKind.ShowInDirectory);
+                await portal.Received(1).TryLaunchAsync(target, OsShellLaunchKind.ShowInDirectory);
                 reveal.Should().BeNull();
             }
             else

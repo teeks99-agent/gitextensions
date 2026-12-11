@@ -15,7 +15,6 @@ using GitExtUtils.GitUI.Theming;
 using GitUI.CommandsDialogs.SettingsDialog.ShellExtension;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 
@@ -229,7 +228,7 @@ public sealed partial class ChecklistSettingsPage : SettingsPageWithHeader
     private static System.Drawing.Color GetStatusColor(int red, int green, int blue)
     {
         System.Drawing.Color color = System.Drawing.Color.FromArgb(red, green, blue);
-        return WinFormsShims.Application.SystemColorMode == WinFormsShims.SystemColorMode.Dark
+        return ApplicationColorMode.Current == SystemColorMode.Dark
             ? color.DimColor()
             : color;
     }

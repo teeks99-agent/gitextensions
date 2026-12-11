@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using GitExtUtils.GitUI.Theming;
 using GitUI.Theming;
 using SkiaSharp;
 using Color = Avalonia.Media.Color;
@@ -12,7 +13,6 @@ using DrawingColor = System.Drawing.Color;
 using KnownColor = System.Drawing.KnownColor;
 using Point = Avalonia.Point;
 using Rect = Avalonia.Rect;
-using SystemColorMode = GitExtensions.Shims.WinForms.SystemColorMode;
 
 namespace GitUI.Compat;
 

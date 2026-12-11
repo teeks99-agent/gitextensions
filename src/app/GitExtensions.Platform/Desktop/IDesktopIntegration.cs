@@ -1,4 +1,4 @@
-using GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitExtensions.Platform.Desktop;
 

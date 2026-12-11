@@ -14,6 +14,7 @@ using GitCommands.Settings;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Settings;
+using GitExtUtils;
 using GitUI.AutoCompletion;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
@@ -23,7 +24,6 @@ using ResourceManager;
 using ContextMenuStrip = GitUI.Compat.WinFormsControls.ContextMenuStrip;
 using DrawingColor = System.Drawing.Color;
 using Point = Avalonia.Point;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.SpellChecker;
 
@@ -315,7 +315,7 @@ public partial class EditNetSpell : GitModuleControl
             }
 
             // Use the bundled copy when the configured installation has no dictionary directory.
-            return Path.Join(WinFormsShims.Application.StartupPath, "Dictionaries");
+            return Path.Join(ApplicationInfo.StartupPath, "Dictionaries");
         }
     }
 
@@ -765,13 +765,13 @@ public partial class EditNetSpell : GitModuleControl
 
     private void PasteTextFromClipboard()
     {
-        if (!WinFormsShims.Clipboard.ContainsText())
+        if (!DesktopServices.Clipboard.ContainsText())
         {
             return;
         }
 
         // insert only text with replace vertical tab to line feed
-        TextBox.SelectedText = WinFormsShims.Clipboard.GetText().Replace('\v', '\n');
+        TextBox.SelectedText = DesktopServices.Clipboard.GetText().Replace('\v', '\n');
     }
 
     private void TextBox_KeyPress(object? sender, TextInputEventArgs e)
@@ -861,7 +861,7 @@ public partial class EditNetSpell : GitModuleControl
 
     private void PasteMenuItemClick(object? sender, RoutedEventArgs e)
     {
-        if (!WinFormsShims.Clipboard.ContainsText())
+        if (!DesktopServices.Clipboard.ContainsText())
         {
             return;
         }

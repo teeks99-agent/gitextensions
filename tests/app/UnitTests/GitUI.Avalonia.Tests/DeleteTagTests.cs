@@ -23,7 +23,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -119,11 +118,11 @@ public sealed class DeleteTagTests
             "_documentationBaseUrl", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? priorUrl = urlField.GetValue(null);
         urlField.SetValue(null, "https://example.invalid/docs/");
-        WinFormsShims.IOsShell originalShell = WinFormsShims.ShimHost.OsShell;
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell originalShell = DesktopServices.OsShell;
+        IOsShell shell = Substitute.For<IOsShell>();
         const string targetUrl = "https://example.invalid/docs/tags.html#create";
-        shell.TryLaunch(targetUrl, WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        shell.TryLaunch(targetUrl, OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
         Window? window = null;
         try
         {
@@ -145,12 +144,12 @@ public sealed class DeleteTagTests
 
             window.ClickControl(help);
 
-            shell.Received(1).TryLaunch(targetUrl, WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch(targetUrl, OsShellLaunchKind.OpenUri);
         }
         finally
         {
             window?.Close();
-            WinFormsShims.ShimHost.OsShell = originalShell;
+            DesktopServices.OsShell = originalShell;
             urlField.SetValue(null, priorUrl);
         }
     }

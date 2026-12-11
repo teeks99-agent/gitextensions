@@ -118,9 +118,9 @@ public partial class TeamCitySettingsUserControl : GitExtensionsControl, IBuildS
 
     private void lnkExtractDataFromBuildUrlCopiedInTheClipboard_LinkClicked(object? sender, EventArgs e)
     {
-        if (Clipboard.ContainsText() && Clipboard.GetText().Contains("buildTypeId="))
+        if (DesktopServices.Clipboard.ContainsText() && DesktopServices.Clipboard.GetText().Contains("buildTypeId="))
         {
-            Uri buildUri = new(Clipboard.GetText());
+            Uri buildUri = new(DesktopServices.Clipboard.GetText());
             string teamCityServerUrl = buildUri.Scheme + "://" + buildUri.Authority;
             TeamCityServerUrl.Text = teamCityServerUrl;
             _teamCityAdapter.InitializeHttpClient(teamCityServerUrl);

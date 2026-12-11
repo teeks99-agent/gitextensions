@@ -37,7 +37,6 @@ using NSubstitute;
 using TeamCityIntegration;
 using TeamCityIntegration.Settings;
 using AzureDevOpsSettingsUserControl = AzureDevOpsIntegration.Settings.SettingsUserControl;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -247,9 +246,9 @@ public sealed class BuildServerIntegrationTests
 
         StubClipboard clipboard = new("https://dev.azure.com/copied/project/_build/results?buildId=42&view=results");
         StubMessageBoxHost messageBoxes = new();
-        WinFormsShims.IClipboard? originalClipboard = TryGetClipboard();
+        ITextClipboard? originalClipboard = TryGetClipboard();
         IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        DesktopServices.Clipboard = clipboard;
         DesktopServices.MessageBoxHost = messageBoxes;
         apiToken.Text = string.Empty;
         try
@@ -263,17 +262,17 @@ public sealed class BuildServerIntegrationTests
         }
         finally
         {
-            WinFormsShims.ShimHost.Clipboard = originalClipboard ?? new StubClipboard(string.Empty);
+            DesktopServices.Clipboard = originalClipboard ?? new StubClipboard(string.Empty);
             DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
 
         return;
 
-        static WinFormsShims.IClipboard? TryGetClipboard()
+        static ITextClipboard? TryGetClipboard()
         {
             try
             {
-                return WinFormsShims.ShimHost.Clipboard;
+                return DesktopServices.Clipboard;
             }
             catch (InvalidOperationException)
             {
@@ -403,18 +402,18 @@ public sealed class BuildServerIntegrationTests
             "/guestAuth/app/rest/buildTypes/id:BuildA",
             """<buildType id="BuildA" name="Build A" projectId="ProjectA" />""");
 
-        WinFormsShims.IClipboard? originalClipboard = TryGetClipboard();
+        ITextClipboard? originalClipboard = TryGetClipboard();
         IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
         StubMessageBoxHost messageBoxes = new();
         DesktopServices.MessageBoxHost = messageBoxes;
         try
         {
-            WinFormsShims.ShimHost.Clipboard = new StubClipboard("not a TeamCity build URL");
+            DesktopServices.Clipboard = new StubClipboard("not a TeamCity build URL");
             extract.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             messageBoxes.Messages.Should().ContainSingle()
                 .Which.Should().StartWith("The clipboard doesn't contain a valid build url.");
 
-            WinFormsShims.ShimHost.Clipboard = new StubClipboard(
+            DesktopServices.Clipboard = new StubClipboard(
                 $"{httpServer.BaseUrl}/viewLog.html?buildTypeId=BuildA&buildId=42");
             extract.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             serverUrl.Text.Should().Be(httpServer.BaseUrl);
@@ -424,17 +423,17 @@ public sealed class BuildServerIntegrationTests
         }
         finally
         {
-            WinFormsShims.ShimHost.Clipboard = originalClipboard ?? new StubClipboard(string.Empty);
+            DesktopServices.Clipboard = originalClipboard ?? new StubClipboard(string.Empty);
             DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
 
         return;
 
-        static WinFormsShims.IClipboard? TryGetClipboard()
+        static ITextClipboard? TryGetClipboard()
         {
             try
             {
-                return WinFormsShims.ShimHost.Clipboard;
+                return DesktopServices.Clipboard;
             }
             catch (InvalidOperationException)
             {
@@ -926,12 +925,12 @@ public sealed class BuildServerIntegrationTests
         BuildReportTabPageExtension extension = new(() => module, tabs, "Build Report");
         BuildReportTabPageExtension.TestAccessor accessor = extension.GetTestAccessor();
         GitRevision revision = new(ObjectId.Parse("1234567890abcdef1234567890abcdef12345678"));
-        System.Reflection.FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField(
+        System.Reflection.FieldInfo shellField = typeof(DesktopServices).GetField(
             "_osShell", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>()).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), Arg.Any<OsShellLaunchKind>()).Returns(true);
+        DesktopServices.OsShell = shell;
         try
         {
             accessor.BuildReportTabPage.Should().BeNull();
@@ -955,7 +954,7 @@ public sealed class BuildServerIntegrationTests
             link.Content.Should().Be(GitUI.TranslatedStrings.OpenReport);
             shell.ReceivedCalls().Should().BeEmpty();
             link.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            shell.Received(1).TryLaunch("https://example.test/build/1", WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch("https://example.test/build/1", OsShellLaunchKind.OpenUri);
 
             settings.GetValue(BuildServerSettings.ShowBuildResultPage.Name).Returns("false");
             extension.FillBuildReport(revision);
@@ -976,7 +975,7 @@ public sealed class BuildServerIntegrationTests
             Dispatcher.UIThread.RunJobs();
             tabs.Items.Should().HaveCount(2);
             link.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            shell.Received(1).TryLaunch("https://example.test/build/2", WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch("https://example.test/build/2", OsShellLaunchKind.OpenUri);
 
             revision.BuildStatus = null;
             Dispatcher.UIThread.RunJobs();
@@ -998,7 +997,7 @@ public sealed class BuildServerIntegrationTests
         }
     }
 
-    private sealed class StubClipboard(string text) : WinFormsShims.IClipboard
+    private sealed class StubClipboard(string text) : ITextClipboard
     {
         public bool ContainsText() => text.Length > 0;
 

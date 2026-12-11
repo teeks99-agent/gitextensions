@@ -1,6 +1,6 @@
+using GitExtensions.Extensibility;
 using GitExtensions.Platform.Host;
 using GitExtensions.Platform.Terminal;
-using GitExtensions.Shims.WinForms;
 using GitUI.Compat;
 
 internal static class GitTestIsolation
@@ -48,7 +48,7 @@ internal static class GitTestIsolation
         Environment.SetEnvironmentVariable("GIT_SSH_COMMAND", "ssh -F none -o BatchMode=yes");
         Environment.SetEnvironmentVariable("BROWSER", "true");
 
-        ShimHost.OsShell = DesktopShell;
+        DesktopServices.OsShell = DesktopShell;
         TerminalLauncher.TestAccessor.StartDefaultProcess = start => throw BlockedLaunch(start.FileName);
         ExternalToolLauncher.TestAccessor.Current = new ExternalToolLauncher(
             () => false,

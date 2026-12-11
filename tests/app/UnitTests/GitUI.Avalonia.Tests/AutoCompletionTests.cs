@@ -5,11 +5,11 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitUI;
 using GitUI.AutoCompletion;
 using GitUI.SpellChecker;
 using Microsoft.VisualStudio.Threading;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -24,7 +24,7 @@ public sealed class AutoCompletionTests
     {
         AvaloniaSynchronizationContext.InstallIfNeeded();
         ThreadHelper.JoinableTaskContext = new JoinableTaskContext();
-        WinFormsShims.ShimHost.Clipboard = new StubClipboard(string.Empty);
+        DesktopServices.Clipboard = new StubClipboard(string.Empty);
         AppSettings.TestAccessor settingsAccessor = AppSettings.GetTestAccessor();
         _originalApplicationExecutablePath = settingsAccessor.ApplicationExecutablePath;
         settingsAccessor.ApplicationExecutablePath = Path.Combine(TestContext.CurrentContext.WorkDirectory, "GitExtensions.Avalonia.exe");
@@ -273,7 +273,7 @@ public sealed class AutoCompletionTests
     [AvaloniaTest]
     public void EditNetSpell_should_preserve_the_original_paste_and_shift_enter_routes()
     {
-        WinFormsShims.ShimHost.Clipboard = new StubClipboard("first\vsecond");
+        DesktopServices.Clipboard = new StubClipboard("first\vsecond");
         EditNetSpell control = new()
         {
             Text = "prefix ",
@@ -299,7 +299,7 @@ public sealed class AutoCompletionTests
             accessor.KeyDown(Key.Enter, KeyModifiers.Shift).Should().BeTrue();
             control.Text.Should().Be("prefix first\nsecond\n");
 
-            WinFormsShims.ShimHost.Clipboard = new StubClipboard("third\vfourth");
+            DesktopServices.Clipboard = new StubClipboard("third\vfourth");
             control.CaretIndex = control.Text.Length;
             accessor.OpenContextMenu();
             MenuItem paste = accessor.ContextMenu.Items
@@ -380,7 +380,7 @@ public sealed class AutoCompletionTests
         }
     }
 
-    private sealed class StubClipboard(string text) : WinFormsShims.IClipboard
+    private sealed class StubClipboard(string text) : ITextClipboard
     {
         private string _text = text;
 

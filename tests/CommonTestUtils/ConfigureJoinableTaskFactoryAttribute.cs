@@ -22,7 +22,7 @@ public sealed class ConfigureJoinableTaskFactoryAttribute : Attribute, ITestActi
 
     public ConfigureJoinableTaskFactoryAttribute()
     {
-        Application.ThreadException += HandleApplicationThreadException;
+        UnhandledExceptions.Reported += HandleApplicationThreadException;
     }
 
     public void BeforeTest(ITest test)

@@ -1,15 +1,13 @@
 ﻿using Avalonia.Controls.ApplicationLifetimes;
 using GitExtensions.Extensibility;
 using GitExtensions.Platform.Desktop;
-using GitExtensions.Shims.WinForms;
 
 namespace GitUI.Compat;
 
 /// <summary>
-///  Installs the Avalonia implementations of the desktop services
-///  (see <see cref="DesktopServices"/> and <see cref="ShimHost"/>).
+///  Installs the Avalonia implementations of the <see cref="DesktopServices"/>.
 /// </summary>
-public static class ShimServices
+public static class AvaloniaDesktopServices
 {
     public static void Install(IClassicDesktopStyleApplicationLifetime desktop)
         => Install(desktop, new XdgDesktopPortal());
@@ -19,7 +17,7 @@ public static class ShimServices
     {
         DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(desktop);
         DesktopServices.FolderPicker = new AvaloniaFolderPicker(desktop);
-        ShimHost.Clipboard = new AvaloniaClipboard(desktop);
-        ShimHost.OsShell = new AvaloniaOsShell(desktop, portal, isLinux);
+        DesktopServices.Clipboard = new AvaloniaClipboard(desktop);
+        DesktopServices.OsShell = new AvaloniaOsShell(desktop, portal, isLinux);
     }
 }

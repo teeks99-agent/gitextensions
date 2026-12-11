@@ -23,7 +23,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -946,10 +945,10 @@ public sealed class RebaseTests
             opened = dialog;
             Dispatcher.UIThread.Post(() => dialog.Close());
         });
-        WinFormsShims.IClipboard? previousClipboard = GetInstalledClipboard();
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
+        ITextClipboard? previousClipboard = GetInstalledClipboard();
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
         clipboard.GetText().Returns(string.Empty);
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        DesktopServices.Clipboard = clipboard;
         form.Show();
         try
         {
@@ -968,14 +967,14 @@ public sealed class RebaseTests
         finally
         {
             form.Close();
-            WinFormsShims.ShimHost.Clipboard = previousClipboard!;
+            DesktopServices.Clipboard = previousClipboard!;
         }
 
-        static WinFormsShims.IClipboard? GetInstalledClipboard()
+        static ITextClipboard? GetInstalledClipboard()
         {
             try
             {
-                return WinFormsShims.ShimHost.Clipboard;
+                return DesktopServices.Clipboard;
             }
             catch (InvalidOperationException)
             {

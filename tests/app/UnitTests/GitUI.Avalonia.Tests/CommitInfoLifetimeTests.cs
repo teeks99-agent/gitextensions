@@ -18,7 +18,6 @@ using GitUI.Compat;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -373,7 +372,7 @@ public sealed class CommitInfoLifetimeTests
             await WaitUntilAsync(owner, () => IsSettled(control, "First revision message"));
             RowDefinition row = control.GetNativeTestSupport().TableLayout.RowDefinitions[1];
             row.PropertyChanged += RejectHeight;
-            WinFormsShims.Application.ThreadException += Report;
+            UnhandledExceptions.Reported += Report;
             Dispatcher.UIThread.UnhandledException += ReportUnhandled;
             try
             {
@@ -388,7 +387,7 @@ public sealed class CommitInfoLifetimeTests
             finally
             {
                 row.PropertyChanged -= RejectHeight;
-                WinFormsShims.Application.ThreadException -= Report;
+                UnhandledExceptions.Reported -= Report;
                 Dispatcher.UIThread.UnhandledException -= ReportUnhandled;
             }
         }

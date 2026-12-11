@@ -8,7 +8,6 @@ using GitUI;
 using GitUI.Compat;
 using GitUI.NBugReports;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUITests.NBugReports;
 
@@ -100,7 +99,7 @@ public sealed class NBugReportsDecisionRouteTests
             CurrentObservation.RepositoryCount++;
             CurrentObservation.RepositoryWorkingDirectory = workingDirectory;
         };
-        WinFormsShims.ShimHost.OsShell = new RecordingOsShell();
+        DesktopServices.OsShell = new RecordingOsShell();
         BugReportInvoker.ExecutorProvider = CreateGitExecutorProvider();
         CurrentObservation = new ProbeObservation { Scenario = scenario };
 
@@ -292,11 +291,11 @@ public sealed class NBugReportsDecisionRouteTests
                 break;
             case "dubious-ownership-help":
                 observation.ShellCount.Should().Be(1);
-                observation.ShellKind.Should().Be(WinFormsShims.OsShellLaunchKind.OpenUri.ToString());
+                observation.ShellKind.Should().Be(OsShellLaunchKind.OpenUri.ToString());
                 break;
             case "dubious-ownership-open":
                 observation.ShellCount.Should().Be(1);
-                observation.ShellKind.Should().Be(WinFormsShims.OsShellLaunchKind.OpenDirectory.ToString());
+                observation.ShellKind.Should().Be(OsShellLaunchKind.OpenDirectory.ToString());
                 observation.ShellTarget.Should().Be(
                     OperatingSystem.IsWindows() ? @"\tmp\parity-repository" : "/tmp/parity-repository");
                 break;
@@ -337,9 +336,9 @@ public sealed class NBugReportsDecisionRouteTests
         }
     }
 
-    private sealed class RecordingOsShell : WinFormsShims.IOsShell
+    private sealed class RecordingOsShell : IOsShell
     {
-        public bool TryLaunch(string target, WinFormsShims.OsShellLaunchKind kind)
+        public bool TryLaunch(string target, OsShellLaunchKind kind)
         {
             CurrentObservation.ShellCount++;
             CurrentObservation.ShellTarget = target;

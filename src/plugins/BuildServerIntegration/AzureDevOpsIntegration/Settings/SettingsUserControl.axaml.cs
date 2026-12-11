@@ -143,7 +143,7 @@ public partial class SettingsUserControl : GitExtensionsControl, IBuildServerSet
     {
         this.InvokeAndForget(async () =>
         {
-            string buildUrl = Clipboard.ContainsText() ? Clipboard.GetText() : "";
+            string buildUrl = DesktopServices.Clipboard.ContainsText() ? DesktopServices.Clipboard.GetText() : "";
             (bool success, string? projectUrl, int buildId) = ProjectUrlHelper.TryParseBuildUrl(buildUrl);
             if (success)
             {

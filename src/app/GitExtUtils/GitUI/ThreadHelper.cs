@@ -72,25 +72,25 @@ public static class ThreadHelper
     }
 
     /// <summary>
-    /// Asynchronously run <paramref name="asyncAction"/> on a background thread and forward all exceptions to <see cref="Application.OnThreadException"/> except for <see cref="OperationCanceledException"/>, which is ignored.
+    /// Asynchronously run <paramref name="asyncAction"/> on a background thread and forward all exceptions to <see cref="UnhandledExceptions.Report"/> except for <see cref="OperationCanceledException"/>, which is ignored.
     /// </summary>
     public static void FileAndForget(Func<Task> asyncAction)
         => TaskManager.FileAndForget(asyncAction);
 
     /// <summary>
-    /// Asynchronously run <paramref name="action"/> on a background thread and forward all exceptions to <see cref="Application.OnThreadException"/> except for <see cref="OperationCanceledException"/>, which is ignored.
+    /// Asynchronously run <paramref name="action"/> on a background thread and forward all exceptions to <see cref="UnhandledExceptions.Report"/> except for <see cref="OperationCanceledException"/>, which is ignored.
     /// </summary>
     public static void FileAndForget(Action action)
         => TaskManager.FileAndForget(action);
 
     /// <summary>
-    /// Asynchronously run <paramref name="joinableTask"/> on a background thread and forward all exceptions to <see cref="Application.OnThreadException"/> except for <see cref="OperationCanceledException"/>, which is ignored.
+    /// Asynchronously run <paramref name="joinableTask"/> on a background thread and forward all exceptions to <see cref="UnhandledExceptions.Report"/> except for <see cref="OperationCanceledException"/>, which is ignored.
     /// </summary>
     public static void FileAndForget(this JoinableTask joinableTask)
         => TaskManager.FileAndForget(joinableTask.Task);
 
     /// <summary>
-    /// Asynchronously run <paramref name="task"/> on a background thread and forward all exceptions to <see cref="Application.OnThreadException"/> except for <see cref="OperationCanceledException"/>, which is ignored.
+    /// Asynchronously run <paramref name="task"/> on a background thread and forward all exceptions to <see cref="UnhandledExceptions.Report"/> except for <see cref="OperationCanceledException"/>, which is ignored.
     /// </summary>
     public static void FileAndForget(this Task task)
         => TaskManager.FileAndForget(task);

@@ -25,7 +25,6 @@ using GitUI.CommandsDialogs;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -614,20 +613,20 @@ public sealed class ResolveConflictsTests
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
         List<string> opened = [];
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenAs).Returns(call =>
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), OsShellLaunchKind.OpenAs).Returns(call =>
         {
             opened.Add(call.Arg<string>());
             return true;
         });
-        FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo shellField = typeof(DesktopServices).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
         IExecutable? previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
         string previousDirectory = Environment.CurrentDirectory;
         using FormResolveConflicts form = new(commands, offerCommit: false);
         try
         {
-            WinFormsShims.ShimHost.OsShell = shell;
+            DesktopServices.OsShell = shell;
             OsShellUtil.TestAccessor.MockExecutable = null;
             form.Show();
             form.ConflictedFiles.ItemCount.Should().Be(1);
@@ -690,20 +689,20 @@ public sealed class ResolveConflictsTests
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
         List<string> opened = [];
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenAs).Returns(call =>
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), OsShellLaunchKind.OpenAs).Returns(call =>
         {
             opened.Add(call.Arg<string>());
             return true;
         });
-        FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo shellField = typeof(DesktopServices).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
         IExecutable? previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
         string previousDirectory = Environment.CurrentDirectory;
         using FormResolveConflicts form = new(commands, offerCommit: false);
         try
         {
-            WinFormsShims.ShimHost.OsShell = shell;
+            DesktopServices.OsShell = shell;
             OsShellUtil.TestAccessor.MockExecutable = null;
             form.Show();
             form.ConflictedFiles.ItemCount.Should().Be(1);

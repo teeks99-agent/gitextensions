@@ -75,7 +75,7 @@ public class TaskManager
     }
 
     /// <summary>
-    /// Asynchronously run <paramref name="asyncAction"/> on a background thread and forward all exceptions to <see cref="Application.OnThreadException"/> except for <see cref="OperationCanceledException"/>, which is ignored.
+    /// Asynchronously run <paramref name="asyncAction"/> on a background thread and forward all exceptions to <see cref="UnhandledExceptions.Report"/> except for <see cref="OperationCanceledException"/>, which is ignored.
     /// </summary>
     public void FileAndForget(Func<Task> asyncAction)
     {
@@ -87,7 +87,7 @@ public class TaskManager
     }
 
     /// <summary>
-    /// Asynchronously run <paramref name="action"/> on a background thread and forward all exceptions to <see cref="Application.OnThreadException"/> except for <see cref="OperationCanceledException"/>, which is ignored.
+    /// Asynchronously run <paramref name="action"/> on a background thread and forward all exceptions to <see cref="UnhandledExceptions.Report"/> except for <see cref="OperationCanceledException"/>, which is ignored.
     /// </summary>
     public void FileAndForget(Action action)
     {
@@ -95,7 +95,7 @@ public class TaskManager
     }
 
     /// <summary>
-    /// Asynchronously run <paramref name="task"/> on a background thread and forward all exceptions to <see cref="Application.OnThreadException"/> except for <see cref="OperationCanceledException"/>, which is ignored.
+    /// Asynchronously run <paramref name="task"/> on a background thread and forward all exceptions to <see cref="UnhandledExceptions.Report"/> except for <see cref="OperationCanceledException"/>, which is ignored.
     /// </summary>
     public void FileAndForget(Task task)
     {
@@ -126,7 +126,7 @@ public class TaskManager
     }
 
     /// <summary>
-    /// Forward the exception <paramref name="ex"/> to <see cref="Application.OnThreadException"/> on the main thread.
+    /// Forward the exception <paramref name="ex"/> to <see cref="UnhandledExceptions.Report"/> on the main thread.
     /// </summary>
     /// The readability of the callstack is improved by calling <c>ExceptionExtensions.Demystify</c>.
     internal async Task ReportExceptionOnMainThreadAsync(Exception ex)
@@ -138,7 +138,7 @@ public class TaskManager
                 await JoinableTaskFactory.SwitchToMainThreadAsync(_switchToMainThreadCancellationToken);
             }
 
-            Application.OnThreadException(ex.Demystify());
+            UnhandledExceptions.Report(ex.Demystify());
         }
         catch (Exception exceptionWhileReporting)
         {

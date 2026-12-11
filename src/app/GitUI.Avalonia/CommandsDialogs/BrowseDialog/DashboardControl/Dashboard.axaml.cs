@@ -73,7 +73,7 @@ public partial class Dashboard : GitModuleControl
 
     public void RefreshContent()
     {
-        DashboardTheme selectedTheme = ThemeModule.Settings.Theme.SystemColorMode == GitExtensions.Shims.WinForms.SystemColorMode.Dark
+        DashboardTheme selectedTheme = ThemeModule.Settings.Theme.SystemColorMode == SystemColorMode.Dark
             ? DashboardTheme.Dark : DashboardTheme.Light;
 
         InitDashboardLayout();

@@ -16,7 +16,6 @@ using GitUI.Compat;
 using GitUI.NBugReports;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -76,7 +75,7 @@ public sealed class BugReportFormTests
     {
         using AppSettingsTestScope settings = new();
         using TranslationTestScope translation = new();
-        FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo shellField = typeof(DesktopServices).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
         FieldInfo messageField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? oldShell = shellField.GetValue(null);
         object? oldMessages = messageField.GetValue(null);
@@ -91,13 +90,13 @@ public sealed class BugReportFormTests
         var oldPresenter = GitExtensionsTests.BugReportTestSupport.TaskDialogPresenter;
         var oldEnvironment = GitExtensionsTests.BugReportTestSupport.EnvironmentInformationProvider;
         var oldExit = GitExtensionsTests.BugReportTestSupport.ExitApplication;
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell shell = Substitute.For<IOsShell>();
         IClipboard? reportClipboard = null;
         string? oldClipboardText = null;
         BugReportForm? activeReport = null;
         int detailCount = 0;
         IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
-        shell.TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
+        shell.TryLaunch(Arg.Any<string>(), OsShellLaunchKind.OpenUri).Returns(true);
         messages.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string>(), Arg.Any<string>(),
             Arg.Any<MessageBoxButtons>(), Arg.Any<MessageBoxIcon>(),
             Arg.Any<MessageBoxDefaultButton>()).Returns(DialogResult.Yes);
@@ -171,7 +170,7 @@ public sealed class BugReportFormTests
                         if (action == "send")
                         {
                             Click(form, form.FindControl<Button>("sendAndQuitButton")!);
-                            shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>());
+                            shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<OsShellLaunchKind>());
                             messages.Received(1).Show(form, Arg.Is<string>(text => text.Contains("Please provide")), Arg.Any<string>(),
                                 MessageBoxButtons.OK, MessageBoxIcon.Error, Arg.Any<MessageBoxDefaultButton>());
                             form.IsVisible.Should().BeTrue();
@@ -187,7 +186,7 @@ public sealed class BugReportFormTests
                                 MessageBoxButtons.YesNo, Arg.Any<MessageBoxIcon>(),
                                 Arg.Any<MessageBoxDefaultButton>()).Returns(DialogResult.No, DialogResult.Yes);
                             Click(form, form.FindControl<Button>("sendAndQuitButton")!);
-                            shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>());
+                            shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<OsShellLaunchKind>());
                             form.IsVisible.Should().BeTrue();
                             Click(form, form.FindControl<Button>("sendAndQuitButton")!);
                         }
@@ -244,7 +243,7 @@ public sealed class BugReportFormTests
         });
         try
         {
-            WinFormsShims.ShimHost.OsShell = shell;
+            DesktopServices.OsShell = shell;
             DesktopServices.MessageBoxHost = messages;
             GitExtensionsTests.BugReportTestSupport.TaskDialogPresenter = TaskDialog.ShowDialog;
             GitExtensionsTests.BugReportTestSupport.EnvironmentInformationProvider = () => "OS: test";
@@ -267,7 +266,7 @@ public sealed class BugReportFormTests
             {
                 shell.Received(1).TryLaunch(Arg.Is<string>(url =>
                     url.StartsWith("https://github.com/begota98/gitextensions/issues/new?")
-                    && Uri.UnescapeDataString(url).Contains("Open the repository, then click Refresh.")), WinFormsShims.OsShellLaunchKind.OpenUri);
+                    && Uri.UnescapeDataString(url).Contains("Open the repository, then click Refresh.")), OsShellLaunchKind.OpenUri);
             }
         }
         finally

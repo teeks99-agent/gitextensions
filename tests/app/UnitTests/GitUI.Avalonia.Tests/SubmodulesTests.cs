@@ -677,7 +677,7 @@ public sealed class SubmodulesTests
         using FormSubmodules form = new(new GitUICommands(services, module));
         FormSubmodulesTestSupport.Accessor accessor = form.GetTestAccessor();
         FieldInfo host = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)
-            ?? throw new AssertionException("The shim message host is required for the actual confirmation.");
+            ?? throw new AssertionException("The message box host is required for the actual confirmation.");
         object? previousHost = host.GetValue(null);
         int confirmations = 0;
         List<string> warnings = [];

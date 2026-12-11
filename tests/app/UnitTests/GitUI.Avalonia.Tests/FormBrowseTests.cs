@@ -87,7 +87,6 @@ using ResourceManager;
 using ResourceManager.Hotkey;
 using SkiaSharp;
 using SourceControls = GitUI.Compat.WinFormsControls;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -1363,10 +1362,10 @@ public sealed class FormBrowseTests
         AppSettings.ThemeId = ThemeId.DefaultLight;
         AppSettings.ThemeVariations = [];
         AvaloniaThemeSettings.ApplyAppSettings();
-        WinFormsShims.IOsShell previousShell = WinFormsShims.ShimHost.OsShell;
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>()).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        IOsShell previousShell = DesktopServices.OsShell;
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), Arg.Any<OsShellLaunchKind>()).Returns(true);
+        DesktopServices.OsShell = shell;
         string[] names =
         [
             "MulticolorBranches", "chkDrawAlternateBackColor", "DrawNonRelativesGray",
@@ -1410,9 +1409,9 @@ public sealed class FormBrowseTests
                     await ClickFolderAsync("tsmiApplicationFolder");
                     await ClickFolderAsync("tsmiUserFolder");
                     ThemePathProvider paths = new();
-                    shell.Received(1).TryLaunch(paths.AppThemesDirectory, WinFormsShims.OsShellLaunchKind.ShowInDirectory);
+                    shell.Received(1).TryLaunch(paths.AppThemesDirectory, OsShellLaunchKind.ShowInDirectory);
                     paths.UserThemesDirectory.Should().NotBeNull();
-                    shell.Received(1).TryLaunch(paths.UserThemesDirectory!, WinFormsShims.OsShellLaunchKind.ShowInDirectory);
+                    shell.Received(1).TryLaunch(paths.UserThemesDirectory!, OsShellLaunchKind.ShowInDirectory);
                     paths.AppThemesDirectory.Should().NotBe(paths.UserThemesDirectory);
                     Click(form, form.FindControl<Button>("buttonOk")!, MouseButton.Left);
                     await WaitUntilAsync(() => !form.IsVisible);
@@ -1453,7 +1452,7 @@ public sealed class FormBrowseTests
         }
         finally
         {
-            WinFormsShims.ShimHost.OsShell = previousShell;
+            DesktopServices.OsShell = previousShell;
             AppSettings.ThemeId = originalTheme;
             AppSettings.ThemeVariations = originalVariations;
             AvaloniaThemeSettings.ApplyAppSettings();
@@ -1502,10 +1501,10 @@ public sealed class FormBrowseTests
             return Task.CompletedTask;
         });
         _serviceContainer.AddService<IAvatarCacheCleaner>(cleaner);
-        WinFormsShims.IOsShell previousShell = WinFormsShims.ShimHost.OsShell;
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        IOsShell previousShell = DesktopServices.OsShell;
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
         using TcpListener avatarServer = new(IPAddress.Loopback, 0);
         avatarServer.Start();
         int avatarPort = ((IPEndPoint)avatarServer.LocalEndpoint).Port;
@@ -1564,7 +1563,7 @@ public sealed class FormBrowseTests
                         Click(form, page.FindControl<HyperlinkButton>(name)!, MouseButton.Left);
                     }
 
-                    shell.Received(2).TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri);
+                    shell.Received(2).TryLaunch(Arg.Any<string>(), OsShellLaunchKind.OpenUri);
                     Click(form, page.FindControl<Button>("ClearImageCache")!, MouseButton.Left);
                     await WaitUntilAsync(() => !File.Exists(canary));
                     Click(form, form.FindControl<Button>("buttonOk")!, MouseButton.Left);
@@ -1618,7 +1617,7 @@ public sealed class FormBrowseTests
         }
         finally
         {
-            WinFormsShims.ShimHost.OsShell = previousShell;
+            DesktopServices.OsShell = previousShell;
             AppSettings.Translation.Value = "English";
             ResourceManager.TranslatedStrings.Reinitialize();
             GitUI.TranslatedStrings.Reinitialize();
@@ -3607,10 +3606,10 @@ public sealed class FormBrowseTests
         string path = Path.Combine(module.WorkingDir, ".gitignore");
         File.WriteAllText(path, "# existing ignore");
         using FormBrowse browse = new(new GitUICommands(_serviceContainer, module), new BrowseArguments());
-        WinFormsShims.IOsShell originalShell = WinFormsShims.ShimHost.OsShell;
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        IOsShell originalShell = DesktopServices.OsShell;
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
         browse.Show();
         try
         {
@@ -3624,8 +3623,8 @@ public sealed class FormBrowseTests
                 ignore.PressKey(Key.Tab, PhysicalKey.Tab);
                 generate.IsFocused.Should().BeTrue();
                 ignore.PressKey(Key.Enter, PhysicalKey.Enter);
-                shell.Received(1).TryLaunch("https://www.gitignore.io/", WinFormsShims.OsShellLaunchKind.OpenUri);
-                shell.Received(1).TryLaunch("https://github.com/github/gitignore", WinFormsShims.OsShellLaunchKind.OpenUri);
+                shell.Received(1).TryLaunch("https://www.gitignore.io/", OsShellLaunchKind.OpenUri);
+                shell.Received(1).TryLaunch("https://github.com/github/gitignore", OsShellLaunchKind.OpenUri);
                 ignore.ClickControl(controls.AddDefault);
                 await WaitUntilAsync(() => controls.Editor.GetText().Contains("Thumbs.db", StringComparison.Ordinal));
 
@@ -3667,7 +3666,7 @@ public sealed class FormBrowseTests
         finally
         {
             browse.Close();
-            WinFormsShims.ShimHost.OsShell = originalShell;
+            DesktopServices.OsShell = originalShell;
         }
 
         return;
@@ -12819,9 +12818,9 @@ public sealed class FormBrowseTests
     public async Task FormBrowse_revision_copy_mnemonics_should_remain_visible_and_execute_after_reopening(bool english)
     {
         using TranslationTestScope translationScope = new(english ? "English" : "");
-        FieldInfo clipboardField = typeof(WinFormsShims.ShimHost).GetField("_clipboard", BindingFlags.NonPublic | BindingFlags.Static)!;
+        FieldInfo clipboardField = typeof(DesktopServices).GetField("_clipboard", BindingFlags.NonPublic | BindingFlags.Static)!;
         object? previousClipboard = clipboardField.GetValue(null);
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
         GitModule module = CreateRepositoryWithInitialCommit();
         ObjectId head = module.GetCurrentCheckout();
         string branch = module.GetSelectedBranch();
@@ -12829,7 +12828,7 @@ public sealed class FormBrowseTests
         ContextMenu? menu = null;
         try
         {
-            WinFormsShims.ShimHost.Clipboard = clipboard;
+            DesktopServices.Clipboard = clipboard;
             form.Show();
             RevisionGridControl grid = form.RevisionGrid;
             ListBox revisions = grid._gridView;
@@ -12886,7 +12885,7 @@ public sealed class FormBrowseTests
                 childPopup.KeyRelease(Key.D1, RawInputModifiers.None, PhysicalKey.Digit1, keySymbol: "1");
                 await WaitUntilAsync(() => !menu.IsOpen);
                 clipboard.Received(attempt).SetText(branch);
-                clipboard.ReceivedCalls().Count(call => call.GetMethodInfo().Name == nameof(WinFormsShims.IClipboard.SetText))
+                clipboard.ReceivedCalls().Count(call => call.GetMethodInfo().Name == nameof(ITextClipboard.SetText))
                     .Should().Be(attempt, "one numeric mnemonic must copy once and dismiss the menu");
                 grid.GetSelectedRevisions().Should().ContainSingle().Which.ObjectId.Should().Be(head);
             }
@@ -13460,10 +13459,10 @@ public sealed class FormBrowseTests
     [TestCase(true, true)]
     public async Task FormBrowse_Copy_paths_should_resolve_commands_through_the_owning_pane(bool fileTree, bool fullPath)
     {
-        FieldInfo clipboardField = typeof(WinFormsShims.ShimHost).GetField("_clipboard", BindingFlags.NonPublic | BindingFlags.Static)!;
+        FieldInfo clipboardField = typeof(DesktopServices).GetField("_clipboard", BindingFlags.NonPublic | BindingFlags.Static)!;
         object? previousClipboard = clipboardField.GetValue(null);
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
+        DesktopServices.Clipboard = clipboard;
         GitModule module = CreateRepositoryWithInitialCommit();
         using FormBrowse form = new(new GitUICommands(_serviceContainer, module), new BrowseArguments()) { Width = 1400, Height = 850 };
         FileStatusList files = fileTree ? form.fileTree.FileStatusList : form.revisionDiff.FileStatusList;

@@ -267,7 +267,7 @@ public sealed partial class FormGoToCommit : GitModuleForm
 
     private void SetCommitExpressionFromClipboard()
     {
-        string text = GitExtensions.Shims.WinForms.Clipboard.GetText().Trim();
+        string text = DesktopServices.Clipboard.GetText().Trim();
         if (string.IsNullOrEmpty(text))
         {
             return;

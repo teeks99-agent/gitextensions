@@ -80,7 +80,7 @@ public static class OsShellUtil
             return;
         }
 
-        if (ShimHost.OsShell.TryLaunch(target, kind))
+        if (DesktopServices.OsShell.TryLaunch(target, kind))
         {
             return;
         }

@@ -38,7 +38,6 @@ using ResourceManager.Hotkey;
 using Color = System.Drawing.Color;
 using PixelPoint = Avalonia.PixelPoint;
 using Rectangle = Avalonia.Rect;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
@@ -2416,7 +2415,7 @@ public partial class FileStatusList : GitModuleControl
                 {
                     AddToSelectionFilter(filterText);
                 }
-            }, WinFormsShims.Application.OnThreadException);
+            }, UnhandledExceptions.Report);
         }
 
         void AddToSelectionFilter(string filter)
@@ -2818,7 +2817,7 @@ public partial class FileStatusList : GitModuleControl
     private void SelectedIndexChangeTimer_Tick(object? sender, EventArgs e)
     {
         _selectedIndexChangeSubscription.Stop();
-        TaskManager.HandleExceptions(FileStatusListView_SelectedIndexChanged, WinFormsShims.Application.OnThreadException);
+        TaskManager.HandleExceptions(FileStatusListView_SelectedIndexChanged, UnhandledExceptions.Report);
     }
 
     private async Task StartFileDragAsync(PointerPressedEventArgs pressedEventArgs)

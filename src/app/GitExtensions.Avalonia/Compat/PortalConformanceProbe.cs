@@ -3,9 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform;
 using GitExtensions.Platform.Desktop;
-using GitExtensions.Shims.WinForms;
 using GitUI.Compat;
 using Tmds.DBus.Protocol;
 

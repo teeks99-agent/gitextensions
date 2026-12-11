@@ -9,13 +9,13 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using GitExtensions.Extensibility;
 using GitExtUtils;
 using GitUI;
 using GitUI.CommitInfo;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -92,9 +92,9 @@ public sealed class CommitInfoContextLinkTests
     [AvaloniaTest]
     public void Copy_link_click_should_copy_the_fresh_tag_without_activating_or_changing_the_context_selection()
     {
-        WinFormsShims.IClipboard? previousClipboard = GetInstalledClipboard();
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        ITextClipboard? previousClipboard = GetInstalledClipboard();
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
+        DesktopServices.Clipboard = clipboard;
         using CommitInfoTestSupport.UiContextScope uiContext = new();
         CommitInfo control = new();
         using IDisposable controlLifetime = control;
@@ -128,7 +128,7 @@ public sealed class CommitInfoContextLinkTests
             accessor.ContextMenu.Close();
             window.Close();
             // Restore even an absent test-host service; the public setter cannot express it.
-            WinFormsShims.ShimHost.Clipboard = previousClipboard!;
+            DesktopServices.Clipboard = previousClipboard!;
         }
     }
 
@@ -332,11 +332,11 @@ public sealed class CommitInfoContextLinkTests
             ?? throw new AssertionException("The XHTML surface must belong to the fixture window.");
     }
 
-    private static WinFormsShims.IClipboard? GetInstalledClipboard()
+    private static ITextClipboard? GetInstalledClipboard()
     {
         try
         {
-            return WinFormsShims.ShimHost.Clipboard;
+            return DesktopServices.Clipboard;
         }
         catch (InvalidOperationException)
         {

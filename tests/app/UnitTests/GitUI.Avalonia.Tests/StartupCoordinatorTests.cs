@@ -13,7 +13,6 @@ using GitUI.CommandsDialogs.SettingsDialog;
 using GitUI.CommandsDialogs.SettingsDialog.Pages;
 using GitUI.Compat;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -109,13 +108,13 @@ public sealed class StartupCoordinatorTests
     [TestCase(true)]
     public void Missing_git_should_offer_the_original_startup_actions(bool openInstructions)
     {
-        System.Reflection.FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField(
+        System.Reflection.FieldInfo shellField = typeof(DesktopServices).GetField(
             "_osShell", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell shell = Substitute.For<IOsShell>();
         const string instructions = "https://github.com/gitextensions/gitextensions/wiki/Application-Dependencies#git";
-        shell.TryLaunch(instructions, WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        shell.TryLaunch(instructions, OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
         try
         {
             using UpstreamTaskDialogObserver observer = new(window =>
@@ -145,7 +144,7 @@ public sealed class StartupCoordinatorTests
 
             observer.Count.Should().Be(1);
             observer.Failure.Should().BeNull();
-            shell.Received(openInstructions ? 1 : 0).TryLaunch(instructions, WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(openInstructions ? 1 : 0).TryLaunch(instructions, OsShellLaunchKind.OpenUri);
         }
         finally
         {

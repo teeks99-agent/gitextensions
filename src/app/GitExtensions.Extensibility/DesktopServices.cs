@@ -8,6 +8,8 @@ public static class DesktopServices
 {
     private static IMessageBoxHost? _messageBoxHost;
     private static IFolderPicker? _folderPicker;
+    private static ITextClipboard? _clipboard;
+    private static IOsShell? _osShell;
 
     /// <summary>
     ///  Gets or sets what shows the message boxes of <see cref="MessageBoxes"/>.
@@ -27,6 +29,26 @@ public static class DesktopServices
     {
         get => _folderPicker ?? throw NotSet(nameof(FolderPicker));
         set => _folderPicker = value;
+    }
+
+    /// <summary>
+    ///  Gets or sets the clipboard.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The application has not set it.</exception>
+    public static ITextClipboard Clipboard
+    {
+        get => _clipboard ?? throw NotSet(nameof(Clipboard));
+        set => _clipboard = value;
+    }
+
+    /// <summary>
+    ///  Gets or sets the desktop shell, which opens files, folders and URIs.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The application has not set it.</exception>
+    public static IOsShell OsShell
+    {
+        get => _osShell ?? throw NotSet(nameof(OsShell));
+        set => _osShell = value;
     }
 
     private static InvalidOperationException NotSet(string service)

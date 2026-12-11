@@ -25,7 +25,7 @@ internal static class Program
         // Framework constraint: the independent Avalonia application supplies its own native host and theme.
         if (Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            ShimServices.Install(desktop);
+            AvaloniaDesktopServices.Install(desktop);
         }
 
         AvaloniaFontSettings.InstallSystemDefaults();

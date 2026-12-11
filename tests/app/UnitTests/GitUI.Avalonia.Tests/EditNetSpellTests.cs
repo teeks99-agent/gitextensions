@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.ParityCapture;
 using GitExtUtils.GitUI.Theming;
@@ -15,7 +16,6 @@ using GitUI.CommandsDialogs;
 using GitUI.SpellChecker;
 using NetSpell.SpellChecker.Dictionary;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -171,10 +171,10 @@ public sealed class EditNetSpellTests
     [AvaloniaTest]
     public async Task EditNetSpell_should_execute_the_original_ignore_remove_and_edit_menu_actions()
     {
-        WinFormsShims.IClipboard? originalClipboard;
+        ITextClipboard? originalClipboard;
         try
         {
-            originalClipboard = WinFormsShims.ShimHost.Clipboard;
+            originalClipboard = DesktopServices.Clipboard;
         }
         catch (InvalidOperationException)
         {
@@ -182,7 +182,7 @@ public sealed class EditNetSpellTests
         }
 
         RecordingClipboard clipboard = new();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        DesktopServices.Clipboard = clipboard;
         EditNetSpell control = new();
         EditNetSpellTestSupport.Accessor accessor = control.GetSpellTestAccessor();
         Window window = new() { Content = control };
@@ -243,7 +243,7 @@ public sealed class EditNetSpellTests
         }
         finally
         {
-            WinFormsShims.ShimHost.Clipboard = originalClipboard!;
+            DesktopServices.Clipboard = originalClipboard!;
             window.Close();
         }
     }
@@ -674,7 +674,7 @@ public sealed class EditNetSpellTests
         item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
     }
 
-    private sealed class RecordingClipboard : WinFormsShims.IClipboard
+    private sealed class RecordingClipboard : ITextClipboard
     {
         public string Text { get; private set; } = string.Empty;
 

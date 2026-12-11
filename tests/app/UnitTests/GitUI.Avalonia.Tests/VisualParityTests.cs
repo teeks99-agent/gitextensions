@@ -30,7 +30,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -1462,7 +1461,7 @@ public sealed class VisualParityTests
             TextBlock body = row.GetVisualDescendants()
                 .OfType<TextBlock>()
                 .Single(control => control.Classes.Contains("revision-body"));
-            bool isDark = ThemeModule.Settings.Theme.SystemColorMode == WinFormsShims.SystemColorMode.Dark;
+            bool isDark = ThemeModule.Settings.Theme.SystemColorMode == SystemColorMode.Dark;
             System.Drawing.Color panelColor = AvaloniaThemeResources.ResolveAppColor(
                 ThemeModule.Settings,
                 AppColor.PanelBackground);
@@ -1551,7 +1550,7 @@ public sealed class VisualParityTests
                     .OfType<Grid>()
                     .Where(row => row.Classes.Contains("revision-row"))
                     .ToDictionary(row => ((GitRevision)row.DataContext!).Subject, StringComparer.Ordinal);
-                bool isDark = ThemeModule.Settings.Theme.SystemColorMode == WinFormsShims.SystemColorMode.Dark;
+                bool isDark = ThemeModule.Settings.Theme.SystemColorMode == SystemColorMode.Dark;
                 System.Drawing.Color panel = AvaloniaThemeResources.ResolveAppColor(
                     ThemeModule.Settings,
                     AppColor.PanelBackground);
@@ -1601,7 +1600,7 @@ public sealed class VisualParityTests
             AvaloniaThemeSettings.ApplyAppSettings();
             application.RequestedThemeVariant.Should().Be(ThemeVariant.Light);
             ThemeModule.Settings.Theme.Id.Should().Be(ThemeId.DefaultLight);
-            WinFormsShims.Application.SystemColorMode.Should().Be(WinFormsShims.SystemColorMode.Classic);
+            ApplicationColorMode.Current.Should().Be(SystemColorMode.Classic);
             GetResourceBrushColor(application, "GitExtensionsPanelBackgroundBrush", ThemeVariant.Light).Should().Be(Color.Parse("#FFFFFF"));
             GetResourceBrushColor(application, "GitExtensionsAppColorBranchBrush", ThemeVariant.Light).Should().Be(Color.Parse("#008000"));
             GetResourceBrushColor(application, "GitExtensionsKnownColorWindowTextBrush", ThemeVariant.Light).Should().Be(Colors.Black);
@@ -1615,7 +1614,7 @@ public sealed class VisualParityTests
             AvaloniaThemeSettings.ApplyAppSettings();
             application.RequestedThemeVariant.Should().Be(ThemeVariant.Dark);
             ThemeModule.Settings.Theme.Id.Should().Be(ThemeId.DefaultDark);
-            WinFormsShims.Application.SystemColorMode.Should().Be(WinFormsShims.SystemColorMode.Dark);
+            ApplicationColorMode.Current.Should().Be(SystemColorMode.Dark);
             ThemeModule.Settings.Theme.GetColor(AppColor.PanelBackground).IsEmpty.Should().BeFalse();
             AppColor.PanelBackground.GetThemeColor().Should().Be(
                 ThemeModule.Settings.Theme.GetColor(AppColor.PanelBackground));
@@ -1634,10 +1633,10 @@ public sealed class VisualParityTests
             AvaloniaThemeSettings.ApplyAppSettings();
             application.RequestedThemeVariant.Should().Be(ThemeVariant.Default);
             ThemeModule.Settings.Theme.Id.Should().Be(ThemeId.ColorModeThemeId);
-            WinFormsShims.Application.SystemColorMode.Should().Be(
+            ApplicationColorMode.Current.Should().Be(
                 application.ActualThemeVariant == ThemeVariant.Dark
-                    ? WinFormsShims.SystemColorMode.Dark
-                    : WinFormsShims.SystemColorMode.Classic);
+                    ? SystemColorMode.Dark
+                    : SystemColorMode.Classic);
 
             ThemeVariant simulatedPlatformVariant = application.ActualThemeVariant == ThemeVariant.Dark
                 ? ThemeVariant.Light
@@ -1646,8 +1645,8 @@ public sealed class VisualParityTests
             Dispatcher.UIThread.RunJobs();
             ThemeModule.Settings.Theme.SystemColorMode.Should().Be(
                 simulatedPlatformVariant == ThemeVariant.Dark
-                    ? WinFormsShims.SystemColorMode.Dark
-                    : WinFormsShims.SystemColorMode.Classic);
+                    ? SystemColorMode.Dark
+                    : SystemColorMode.Classic);
             GetResourceBrushColor(application, "GitExtensionsPanelBackgroundBrush", simulatedPlatformVariant).Should().Be(
                 simulatedPlatformVariant == ThemeVariant.Dark ? Color.Parse("#323232") : Colors.White);
         }
@@ -2082,7 +2081,7 @@ public sealed class VisualParityTests
     private static void AssertDerivedThemeColors(Application application, ThemeVariant themeVariant)
     {
         ThemeSettings settings = ThemeModule.Settings;
-        bool isDark = settings.Theme.SystemColorMode == WinFormsShims.SystemColorMode.Dark;
+        bool isDark = settings.Theme.SystemColorMode == SystemColorMode.Dark;
         System.Drawing.Color panel = AvaloniaThemeResources.ResolveAppColor(settings, AppColor.PanelBackground);
         System.Drawing.Color editor = AvaloniaThemeResources.ResolveAppColor(settings, AppColor.EditorBackground);
         System.Drawing.Color removed = AvaloniaThemeResources.ResolveAppColor(

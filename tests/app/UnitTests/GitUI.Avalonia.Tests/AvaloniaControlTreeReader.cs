@@ -15,6 +15,7 @@ using Avalonia.VisualTree;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Plugins;
 using GitExtensions.ParityCapture;
+using GitExtUtils.GitUI.Theming;
 using GitUI;
 using GitUI.AutoCompletion;
 using GitUI.CommandsDialogs;
@@ -2145,8 +2146,8 @@ internal sealed class AvaloniaControlTreeReader
                 Math.Max(0, (double)node.BoundsDip.Width - 21),
                 Math.Max(0, (double)node.BoundsDip.Height - 21)));
             CaptureColors colors = ReadColors(control);
-            string? background = GitExtensions.Shims.WinForms.Application.SystemColorMode
-                == GitExtensions.Shims.WinForms.SystemColorMode.Dark
+            string? background = ApplicationColorMode.Current
+                == SystemColorMode.Dark
                 ? colors.Background
                 : ResolveResourceArgb("GitExtensionsControlBackgroundBrush");
             return node with

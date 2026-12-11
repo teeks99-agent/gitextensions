@@ -156,7 +156,7 @@ public sealed class FileHistoryTests
         GitUICommands commands = new(_serviceContainer, module);
         IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
         FieldInfo host = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)
-            ?? throw new AssertionException("The shim message host is required for the real command error route.");
+            ?? throw new AssertionException("The message box host is required for the real command error route.");
         object? originalHost = host.GetValue(null);
         List<Window> windows = [];
         using IDisposable opened = Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => windows.Add(window));

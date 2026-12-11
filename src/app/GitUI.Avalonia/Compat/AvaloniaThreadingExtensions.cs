@@ -64,7 +64,7 @@ public static class AvaloniaThreadingExtensions
                     await control.SwitchToMainThreadAsync();
                 }
 
-                GitExtensions.Shims.WinForms.Application.OnThreadException(ex);
+                UnhandledExceptions.Report(ex);
             }
         });
 

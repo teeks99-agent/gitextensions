@@ -6,10 +6,6 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <UseGitExtensionsShims>true</UseGitExtensionsShims>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="StrongOf" />
   </ItemGroup>

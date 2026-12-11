@@ -80,7 +80,7 @@ public partial class App : Application
             // Store the shared JoinableTaskContext
             ThreadHelper.JoinableTaskContext = new JoinableTaskContext();
 
-            ShimServices.Install(desktop);
+            AvaloniaDesktopServices.Install(desktop);
             AssociatedFileIcons.Source = AssociatedFileIcons.CreateDesktopSource();
 
             // Cross-platform constraint: external tools need host-visible files, while their launch proxies stay private.

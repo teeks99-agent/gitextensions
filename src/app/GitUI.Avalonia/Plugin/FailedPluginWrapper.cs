@@ -4,7 +4,6 @@ using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Plugins;
 using GitExtensions.Extensibility.Settings;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
@@ -55,7 +54,7 @@ internal partial class FailedPluginWrapper : IGitPlugin
             MessageBoxIcon.Error);
         if (result == DialogResult.OK)
         {
-            WinFormsShims.Clipboard.SetText(_exception);
+            DesktopServices.Clipboard.SetText(_exception);
         }
 
         return false;

@@ -55,23 +55,20 @@ public sealed class ClipboardTests
         string directory = Path.Combine(Path.GetTempPath(), $"GitExtensions.Avalonia.Clipboard-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
         IClassicDesktopStyleApplicationLifetime desktop = TestAppBuilder.DesktopLifetime;
-        FieldInfo[] fields = [
-            .. typeof(GitExtensions.Shims.WinForms.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-            .. typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-        ];
+        FieldInfo[] fields = typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
         object?[] previousServices = fields.Select(field => field.GetValue(null)).ToArray();
         Window? mainWindow = null;
         FormAbout? about = null;
         try
         {
-            ShimServices.Install(desktop);
-            GitExtensions.Shims.WinForms.ShimHost.OsShell = GitTestIsolation.DesktopShell;
+            AvaloniaDesktopServices.Install(desktop);
+            DesktopServices.OsShell = GitTestIsolation.DesktopShell;
             desktop.MainWindow.Should().BeNull();
             GitUICommands commands = new(services, new GitModule(services.GetRequiredService<IGitExecutorProvider>(), directory));
             commands.StartBrowseDialog(owner: null).Should().BeTrue();
             mainWindow = desktop.MainWindow;
             mainWindow.Should().BeOfType<FormBrowse>();
-            GitExtensions.Shims.WinForms.ShimHost.Clipboard.Should().BeOfType<AvaloniaClipboard>();
+            DesktopServices.Clipboard.Should().BeOfType<AvaloniaClipboard>();
             about = new FormAbout();
             about.Show(mainWindow!);
             Dispatcher.UIThread.RunJobs();

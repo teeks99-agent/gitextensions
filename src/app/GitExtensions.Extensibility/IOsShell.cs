@@ -1,11 +1,9 @@
-namespace GitExtensions.Shims.WinForms;
+﻿namespace GitExtensions.Extensibility;
 
 /// <summary>
-///  Opens files, folders, and URIs through the desktop shell.
+///  Opens files, folders, and URIs through the desktop shell. The application implements it, and
+///  sets it as <see cref="DesktopServices.OsShell"/> at startup.
 /// </summary>
-/// <remarks>
-///  Consumed by the portable <c>GitCommands/Git/OsShellUtil.NonWindows.cs</c> substitute.
-/// </remarks>
 public interface IOsShell
 {
     /// <summary>
@@ -18,14 +16,14 @@ public interface IOsShell
 }
 
 /// <summary>
-///  Identifies the desktop-shell operation requested by portable shared code.
+///  The operation that <see cref="IOsShell.TryLaunch"/> asks the desktop shell to do.
 /// </summary>
 public enum OsShellLaunchKind
 {
     /// <summary>Open a local file or directory with its default application.</summary>
     Open,
 
-    /// <summary>Open a local file with its default application.</summary>
+    /// <summary>Ask the user which application opens a local file.</summary>
     OpenAs,
 
     /// <summary>Open a directory in the platform file manager.</summary>

@@ -21,7 +21,6 @@ using GitUI.CommandsDialogs.SettingsDialog.Pages;
 using GitUI.Compat;
 using GitUI.NBugReports;
 using GitUIPluginInterfaces;
-using Application = GitExtensions.Shims.WinForms.Application;
 
 namespace GitExtensions;
 
@@ -167,7 +166,7 @@ internal static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) => ReportUnhandledException(
             e.ExceptionObject as Exception ?? new InvalidOperationException($"Unhandled object: {e.ExceptionObject}"),
             e.IsTerminating);
-        Application.ThreadException += (_, e) => ReportUnhandledException(e.Exception, isTerminating: false);
+        UnhandledExceptions.Reported += (_, e) => ReportUnhandledException(e.Exception, isTerminating: false);
 
         AvaloniaFontSettings.InstallSystemDefaults();
 

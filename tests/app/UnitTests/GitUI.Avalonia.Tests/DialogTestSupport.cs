@@ -17,7 +17,6 @@ using GitUI.CommandsDialogs;
 using GitUI.Compat;
 using GitUI.Editor;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -37,11 +36,11 @@ internal static class DialogTestSupport
 
     public static IDisposable UseNativeClipboard(Window owner)
     {
-        FieldInfo clipboard = typeof(WinFormsShims.ShimHost).GetField("_clipboard", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo clipboard = typeof(DesktopServices).GetField("_clipboard", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previous = clipboard.GetValue(null);
         IClassicDesktopStyleApplicationLifetime desktop = Substitute.For<IClassicDesktopStyleApplicationLifetime>();
         desktop.MainWindow.Returns(owner);
-        WinFormsShims.ShimHost.Clipboard = new AvaloniaClipboard(desktop);
+        DesktopServices.Clipboard = new AvaloniaClipboard(desktop);
         return System.Reactive.Disposables.Disposable.Create(() => clipboard.SetValue(null, previous));
     }
 

@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+using GitExtensions.Extensibility;
 
 namespace GitExtUtils;
 
@@ -12,16 +13,9 @@ public static class ClipboardUtil
         {
             // Setting clipboard data can fail, as applications can lock the clipboard.
             // Such failures surface as ExternalException.
-            // Here we use an approach that retries to set the data periodically as required,
-            // and throws if it's unable to do so after a given number of attempts.
             //
             // See https://github.com/gitextensions/gitextensions/issues/4542
-
-            Clipboard.SetDataObject(
-                text,
-                copy: true, // keep the data on the clipboard, even after Git Extensions exits
-                retryTimes: 5,
-                retryDelay: 100);
+            DesktopServices.Clipboard.SetText(text);
 
             return true;
         }

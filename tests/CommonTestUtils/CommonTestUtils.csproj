@@ -13,10 +13,6 @@
     <DefineConstants>$(DefineConstants);CI_BUILD</DefineConstants>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <UseGitExtensionsShims>true</UseGitExtensionsShims>
-  </PropertyGroup>
-
   <ItemGroup>
     <PackageReference Include="LibGit2Sharp" />
     <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" />

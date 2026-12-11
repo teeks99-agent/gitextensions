@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 using Microsoft.Win32.SafeHandles;
 using Tmds.DBus.Protocol;
 

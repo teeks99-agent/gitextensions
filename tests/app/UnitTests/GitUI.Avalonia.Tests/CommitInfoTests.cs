@@ -12,6 +12,7 @@ using Avalonia.Media.TextFormatting;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.ParityCapture;
@@ -27,7 +28,6 @@ using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
 using SkiaSharp;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -129,9 +129,9 @@ public sealed class CommitInfoTests
     [TestCase(true)]
     public void XhtmlTextBlock_should_copy_source_text_through_the_real_keyboard_route(bool useHeader)
     {
-        WinFormsShims.IClipboard? previousClipboard = GetInstalledClipboard();
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        ITextClipboard? previousClipboard = GetInstalledClipboard();
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
+        DesktopServices.Clipboard = clipboard;
         CommitInfoHeader header = new();
         XhtmlTextBlock block = useHeader ? header.GetRevisionHeader() : new();
         block.SetTabStops([], [], defaultTabInterval: 48);
@@ -165,7 +165,7 @@ public sealed class CommitInfoTests
         {
             window.Close();
             // Restore even an absent test-host service; the public setter's annotation cannot express that state.
-            WinFormsShims.ShimHost.Clipboard = previousClipboard!;
+            DesktopServices.Clipboard = previousClipboard!;
         }
     }
 
@@ -173,9 +173,9 @@ public sealed class CommitInfoTests
     [Category("P8.6i.126")]
     public void XhtmlTextBlock_should_copy_source_text_through_the_framework_context_flyout_command()
     {
-        WinFormsShims.IClipboard? previousClipboard = GetInstalledClipboard();
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        ITextClipboard? previousClipboard = GetInstalledClipboard();
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
+        DesktopServices.Clipboard = clipboard;
         XhtmlTextBlock block = new();
         block.SetTabStops([48, 96]);
         block.SetXHTMLText("Author:\t\t<a href='gitext://author'>A &amp; B</a>");
@@ -207,7 +207,7 @@ public sealed class CommitInfoTests
         {
             window.Close();
             // Restore even an absent test-host service; the public setter's annotation cannot express that state.
-            WinFormsShims.ShimHost.Clipboard = previousClipboard!;
+            DesktopServices.Clipboard = previousClipboard!;
         }
     }
 
@@ -221,9 +221,9 @@ public sealed class CommitInfoTests
     [TestCase(25, 20, "\tnext")]
     public void Native_XHTML_links_should_copy_actual_partial_caption_characters_through_keyboard(int start, int end, string expected)
     {
-        WinFormsShims.IClipboard? previousClipboard = GetInstalledClipboard();
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        ITextClipboard? previousClipboard = GetInstalledClipboard();
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
+        DesktopServices.Clipboard = clipboard;
         XhtmlTextBlock block = new() { NativeContentOverhang = 2, NativeFormattingInset = 1 };
         block.SetTabStops([], [], 48);
         block.SetXHTMLText("head <a href='gitext://author'>office affinity</a>\t<a href='gitext://next'>next</a><br/>tail");
@@ -253,7 +253,7 @@ public sealed class CommitInfoTests
         {
             window.Close();
             // Restore even an absent test-host service; the public setter cannot express that state.
-            WinFormsShims.ShimHost.Clipboard = previousClipboard!;
+            DesktopServices.Clipboard = previousClipboard!;
         }
     }
 
@@ -261,9 +261,9 @@ public sealed class CommitInfoTests
     [Category("P8.6i.126")]
     public void Native_XHTML_links_should_copy_a_partial_caption_through_the_framework_context_command()
     {
-        WinFormsShims.IClipboard? previousClipboard = GetInstalledClipboard();
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        ITextClipboard? previousClipboard = GetInstalledClipboard();
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
+        DesktopServices.Clipboard = clipboard;
         XhtmlTextBlock block = new() { NativeContentOverhang = 2 };
         block.SetTabStops([], [], 48);
         block.SetXHTMLText("head <a href='gitext://author'>office affinity</a> tail");
@@ -295,7 +295,7 @@ public sealed class CommitInfoTests
         {
             window.Close();
             // Restore even an absent test-host service; the public setter cannot express that state.
-            WinFormsShims.ShimHost.Clipboard = previousClipboard!;
+            DesktopServices.Clipboard = previousClipboard!;
         }
     }
 
@@ -1451,11 +1451,11 @@ public sealed class CommitInfoTests
         translation.DidNotReceive().AddTranslationItem(nameof(CommitInfo), "rtbxCommitMessage", "Text", Arg.Any<string>());
     }
 
-    private static WinFormsShims.IClipboard? GetInstalledClipboard()
+    private static ITextClipboard? GetInstalledClipboard()
     {
         try
         {
-            return WinFormsShims.ShimHost.Clipboard;
+            return DesktopServices.Clipboard;
         }
         catch (InvalidOperationException)
         {

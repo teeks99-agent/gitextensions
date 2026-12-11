@@ -28,7 +28,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using IHotkeySettingsLoader = ResourceManager.IHotkeySettingsLoader;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -632,17 +631,17 @@ public sealed class RevisionGridSelectionTests
     [AvaloniaTest]
     public void Keyboard_copy_should_use_restoration_order_while_default_and_copy_menu_keep_latest_selection_first()
     {
-        WinFormsShims.IClipboard? previousClipboard = null;
+        ITextClipboard? previousClipboard = null;
         try
         {
-            previousClipboard = WinFormsShims.ShimHost.Clipboard;
+            previousClipboard = DesktopServices.Clipboard;
         }
         catch (InvalidOperationException)
         {
         }
 
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
+        DesktopServices.Clipboard = clipboard;
         try
         {
             GitRevision first = Revision(1);
@@ -671,7 +670,7 @@ public sealed class RevisionGridSelectionTests
         }
         finally
         {
-            WinFormsShims.ShimHost.Clipboard = previousClipboard ?? Substitute.For<WinFormsShims.IClipboard>();
+            DesktopServices.Clipboard = previousClipboard ?? Substitute.For<ITextClipboard>();
         }
     }
 

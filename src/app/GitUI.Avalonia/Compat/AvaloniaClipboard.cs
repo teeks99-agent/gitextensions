@@ -1,13 +1,13 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
-using IShimClipboard = GitExtensions.Shims.WinForms.IClipboard;
+using GitExtensions.Extensibility;
 
 namespace GitUI.Compat;
 
 /// <summary>
-///  Implements the shim <see cref="IShimClipboard"/> over the main window's Avalonia clipboard.
+///  Implements <see cref="ITextClipboard"/> over the main window's Avalonia clipboard.
 /// </summary>
-public sealed class AvaloniaClipboard(IClassicDesktopStyleApplicationLifetime desktop) : IShimClipboard
+public sealed class AvaloniaClipboard(IClassicDesktopStyleApplicationLifetime desktop) : ITextClipboard
 {
     private IClipboard? PlatformClipboard => desktop.MainWindow?.Clipboard;
 

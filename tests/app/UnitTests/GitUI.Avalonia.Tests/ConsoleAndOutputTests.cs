@@ -42,7 +42,6 @@ using ResourceManager;
 using ResourceManager.Hotkey;
 using XTerm.Common;
 using XTerm.Options;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -940,26 +939,26 @@ public sealed class ConsoleAndOutputTests
     public void Plain_text_command_output_should_send_link_activations_to_the_application_shell(bool launchThrows)
     {
         AppSettings.ConsoleEmulatorName.Value = "PlainText";
-        System.Reflection.FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField(
+        System.Reflection.FieldInfo shellField = typeof(DesktopServices).GetField(
             "_osShell", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         System.Reflection.FieldInfo messageBoxField = typeof(DesktopServices).GetField(
             "_messageBoxHost", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
         object? previousMessageBox = messageBoxField.GetValue(null);
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell shell = Substitute.For<IOsShell>();
         IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
         const string link = "https://example.invalid/path?q=value";
         const string error = "The desktop shell failed.";
         if (launchThrows)
         {
-            shell.TryLaunch(link, WinFormsShims.OsShellLaunchKind.OpenUri).Throws(new InvalidOperationException(error));
+            shell.TryLaunch(link, OsShellLaunchKind.OpenUri).Throws(new InvalidOperationException(error));
         }
         else
         {
-            shell.TryLaunch(link, WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
+            shell.TryLaunch(link, OsShellLaunchKind.OpenUri).Returns(true);
         }
 
-        WinFormsShims.ShimHost.OsShell = shell;
+        DesktopServices.OsShell = shell;
         DesktopServices.MessageBoxHost = messages;
         try
         {
@@ -972,7 +971,7 @@ public sealed class ConsoleAndOutputTests
 
             output.TextArea.TextView.RaiseEvent(args);
 
-            shell.Received(1).TryLaunch(link, WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch(link, OsShellLaunchKind.OpenUri);
             args.Handled.Should().BeTrue("the native link has already been forwarded to the application launcher");
             if (launchThrows)
             {
@@ -999,13 +998,13 @@ public sealed class ConsoleAndOutputTests
     [AvaloniaTest]
     public void Output_history_should_send_link_activations_to_the_application_shell()
     {
-        System.Reflection.FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField(
+        System.Reflection.FieldInfo shellField = typeof(DesktopServices).GetField(
             "_osShell", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell shell = Substitute.For<IOsShell>();
         const string link = "https://example.invalid/history";
-        shell.TryLaunch(link, WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        shell.TryLaunch(link, OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
         try
         {
             IOutputHistoryProvider provider = Substitute.For<IOutputHistoryProvider>();
@@ -1017,7 +1016,7 @@ public sealed class ConsoleAndOutputTests
             OpenUriRoutedEventArgs args = new(new Uri(link)) { RoutedEvent = VisualLineLinkText.OpenUriEvent };
             control.TextBox.TextArea.TextView.RaiseEvent(args);
 
-            shell.Received(1).TryLaunch(link, WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch(link, OsShellLaunchKind.OpenUri);
             args.Handled.Should().BeTrue();
         }
         finally

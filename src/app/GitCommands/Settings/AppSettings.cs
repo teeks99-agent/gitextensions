@@ -12,6 +12,7 @@ using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Configurations;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Settings;
+using GitExtUtils;
 using GitExtUtils.GitUI.Theming;
 using Microsoft;
 using Microsoft.Win32;
@@ -22,12 +23,12 @@ public static partial class AppSettings
 {
     // semi-constants
     public static Version AppVersion => Assembly.GetCallingAssembly().GetName().Version!;
-    public static string ProductVersion => Application.ProductVersion;
+    public static string ProductVersion => ApplicationInfo.ProductVersion;
     public static readonly string ApplicationName = "Git Extensions";
     public static readonly string ApplicationId = ApplicationName.Replace(" ", "");
     public static readonly string SettingsFileName = ApplicationId + ".settings";
     public static readonly string UserPluginsDirectoryName = "UserPlugins";
-    private static string _applicationExecutablePath = Application.ExecutablePath;
+    private static string _applicationExecutablePath = ApplicationInfo.ExecutablePath;
     private static string? _documentationBaseUrl;
 
     public static Lazy<string?> ApplicationDataPath { get; private set; }
@@ -55,7 +56,7 @@ public static partial class AppSettings
             }
 
             // Make ApplicationDataPath version independent
-            return Application.UserAppDataPath.Replace(Application.ProductVersion, string.Empty)
+            return ApplicationInfo.UserAppDataPath.Replace(ApplicationInfo.ProductVersion, string.Empty)
                                               .Replace(ApplicationName, ApplicationId); // 'GitExtensions' has been changed to 'Git Extensions' in v3.0
         });
 
@@ -817,9 +818,9 @@ public static partial class AppSettings
     {
 #if !WINDOWS
         // The portable target can run as a managed DLL or through an extensionless app host.
-        if (!OperatingSystem.IsWindows() || _applicationExecutablePath == Application.ExecutablePath)
+        if (!OperatingSystem.IsWindows() || _applicationExecutablePath == ApplicationInfo.ExecutablePath)
         {
-            return Application.StartupPath;
+            return ApplicationInfo.StartupPath;
         }
 #endif
 

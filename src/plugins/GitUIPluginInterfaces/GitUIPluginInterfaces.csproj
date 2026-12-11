@@ -4,10 +4,6 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <UseGitExtensionsShims>true</UseGitExtensionsShims>
-  </PropertyGroup>
-  
   <ItemGroup>
     <Compile Include="..\..\app\GitExtUtils\Validates.cs" Link="Validates.cs" />
   </ItemGroup>

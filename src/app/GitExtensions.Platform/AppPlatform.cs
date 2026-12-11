@@ -1,7 +1,7 @@
 using System.Runtime.Versioning;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform.Desktop;
 using GitExtensions.Platform.Host;
-using GitExtensions.Shims.WinForms;
 
 namespace GitExtensions.Platform;
 

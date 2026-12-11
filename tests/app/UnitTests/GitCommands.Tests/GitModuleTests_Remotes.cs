@@ -1,4 +1,5 @@
 ﻿using System.Collections.Frozen;
+using System.Drawing;
 using System.Text;
 using CommonTestUtils;
 using GitCommands;

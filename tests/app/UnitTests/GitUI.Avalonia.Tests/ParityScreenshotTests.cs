@@ -60,7 +60,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -1780,7 +1779,7 @@ public sealed partial class ParityScreenshotTests
             System.Drawing.Color color = valid
                 ? System.Drawing.Color.FromArgb(128, 255, 128)
                 : System.Drawing.Color.FromArgb(255, 128, 128);
-            return WinFormsShims.Application.SystemColorMode == WinFormsShims.SystemColorMode.Dark
+            return ApplicationColorMode.Current == SystemColorMode.Dark
                 ? color.DimColor()
                 : color;
         }
@@ -3150,7 +3149,7 @@ public sealed partial class ParityScreenshotTests
             };
     }
 
-    private sealed class CaptureClipboard : WinFormsShims.IClipboard
+    private sealed class CaptureClipboard : ITextClipboard
     {
         public bool ContainsText() => false;
 

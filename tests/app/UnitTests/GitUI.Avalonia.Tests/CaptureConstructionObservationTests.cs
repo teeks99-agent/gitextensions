@@ -19,7 +19,6 @@ using GitUI.Theming;
 using GitUI.UserControls.RevisionGrid.Columns;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -47,7 +46,7 @@ public sealed class CaptureConstructionObservationTests
     private ThemeSettings _theme = null!;
     private ThemeSettings _helperTheme = null!;
     private ThemeVariant? _variant;
-    private WinFormsShims.SystemColorMode _colorMode;
+    private SystemColorMode _colorMode;
     private JoinableTaskContext? _previousContext;
     private JoinableTaskContext _context = null!;
 
@@ -65,7 +64,7 @@ public sealed class CaptureConstructionObservationTests
         _theme = ThemeModule.Settings;
         _helperTheme = (ThemeSettings)HelperSettings.GetValue(null)!;
         _variant = Application.Current!.RequestedThemeVariant;
-        _colorMode = WinFormsShims.Application.SystemColorMode;
+        _colorMode = ApplicationColorMode.Current;
         _settingsDirectory = Path.Combine(Path.GetTempPath(), $"GitExtensions.ConstructionClock-{Guid.NewGuid():N}");
         _environment.Clear();
         try
@@ -312,7 +311,7 @@ public sealed class CaptureConstructionObservationTests
             // Restore theme notifications while the disposable settings container is still active.
             Application.Current!.RequestedThemeVariant = _variant;
             ModuleSettings.SetValue(null, _theme);
-            WinFormsShims.Application.SystemColorMode = _colorMode;
+            ApplicationColorMode.Current = _colorMode;
             AvaloniaThemeResources.Apply(Application.Current!, _theme);
             ColorHelper.ThemeSettings = _helperTheme;
         }

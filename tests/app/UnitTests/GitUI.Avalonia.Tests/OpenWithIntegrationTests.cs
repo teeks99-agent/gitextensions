@@ -23,7 +23,6 @@ using GitUI.Compat;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -58,10 +57,7 @@ public sealed class OpenWithIntegrationTests
         string name = "chosen file ž.txt";
         string target = Path.Combine(directory, name);
         IClassicDesktopStyleApplicationLifetime desktop = TestAppBuilder.DesktopLifetime;
-        FieldInfo[] fields = [
-            .. typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-            .. typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-        ];
+        FieldInfo[] fields = typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
         object?[] previousServices = fields.Select(field => field.GetValue(null)).ToArray();
         Func<nint, string, uint, int> previousWindows = NativeApplicationChooser.TestAccessor.ShowWindowsDialog;
         Func<TopLevel, string?> previousPicker = MacApplicationPicker.TestAccessor.ShowPanel;
@@ -79,8 +75,8 @@ public sealed class OpenWithIntegrationTests
             module.GitExecutable.RunCommand(new GitArgumentBuilder("add") { "--", name.Quote() }).Should().BeTrue();
             module.GitExecutable.RunCommand(new GitArgumentBuilder("commit") { "--quiet", "-m", "initial" }).Should().BeTrue();
             IXdgDesktopPortal portal = Substitute.For<IXdgDesktopPortal>();
-            portal.TryLaunchAsync(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenAs).Returns(true);
-            ShimServices.Install(desktop, portal);
+            portal.TryLaunchAsync(Arg.Any<string>(), OsShellLaunchKind.OpenAs).Returns(true);
+            AvaloniaDesktopServices.Install(desktop, portal);
             IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
             DesktopServices.MessageBoxHost = messages;
             IStorageProvider storage = Substitute.For<IStorageProvider>();
@@ -92,7 +88,7 @@ public sealed class OpenWithIntegrationTests
             GitUICommands commands = new(services, module);
             commands.StartBrowseDialog(owner: null).Should().BeTrue();
             browse = desktop.MainWindow.Should().BeOfType<FormBrowse>().Subject;
-            WinFormsShims.ShimHost.OsShell.Should().BeOfType<AvaloniaOsShell>();
+            DesktopServices.OsShell.Should().BeOfType<AvaloniaOsShell>();
             await WaitUntilAsync(() => browse.RevisionGrid.SelectedRevision?.ObjectId == module.GetCurrentCheckout()
                 && browse.RevisionGrid.FindControl<TextBlock>("lblLoadingStatus")!.Text!.EndsWith(" revisions", StringComparison.Ordinal));
             browse.CommitInfoTabControl.SelectedItem = browse.TreeTabPage;
@@ -162,7 +158,7 @@ public sealed class OpenWithIntegrationTests
             }
             else if (OperatingSystem.IsLinux())
             {
-                await portal.Received(1).TryLaunchAsync(target, WinFormsShims.OsShellLaunchKind.OpenAs);
+                await portal.Received(1).TryLaunchAsync(target, OsShellLaunchKind.OpenAs);
                 dialogs.Should().Be(0);
             }
 
@@ -221,20 +217,20 @@ public sealed class OpenWithIntegrationTests
         source.UICommands.Returns(new GitUICommands(services, module));
         using FileStatusList list = new() { UICommandsSource = source };
         Window host = new() { Content = list };
-        WinFormsShims.OsShellLaunchKind kind = chooseApplication ? WinFormsShims.OsShellLaunchKind.OpenAs : WinFormsShims.OsShellLaunchKind.Open;
+        OsShellLaunchKind kind = chooseApplication ? OsShellLaunchKind.OpenAs : OsShellLaunchKind.Open;
         List<string> opened = [];
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell shell = Substitute.For<IOsShell>();
         shell.TryLaunch(Arg.Any<string>(), kind).Returns(call =>
         {
             opened.Add(call.Arg<string>());
             return true;
         });
-        FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo shellField = typeof(DesktopServices).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
         IExecutable? previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
         try
         {
-            WinFormsShims.ShimHost.OsShell = shell;
+            DesktopServices.OsShell = shell;
             OsShellUtil.TestAccessor.MockExecutable = null;
             host.Show();
             MenuItem open = list.FindControl<MenuItem>(chooseApplication ? "tsmiOpenRevisionFileWith" : "tsmiOpenRevisionFile")!;

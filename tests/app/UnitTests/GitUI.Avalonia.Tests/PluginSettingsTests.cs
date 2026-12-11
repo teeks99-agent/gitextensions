@@ -24,7 +24,6 @@ using GitUI.Properties;
 using GitUIPluginInterfaces.BuildServerIntegration;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -45,17 +44,17 @@ public sealed class PluginSettingsTests
         InvalidOperationException exception = new("Unable to load \"GitExtensions.ExamplePlugin\".");
         FailedPluginWrapper plugin = new(exception);
         FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
-        FieldInfo clipboardField = typeof(WinFormsShims.ShimHost).GetField("_clipboard", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo clipboardField = typeof(DesktopServices).GetField("_clipboard", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? originalHost = hostField.GetValue(null);
         object? originalClipboard = clipboardField.GetValue(null);
         IMessageBoxHost host = Substitute.For<IMessageBoxHost>();
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
         string text = string.Format(TranslatedStrings.FailedToLoadPluginPopupText, exception);
         host.Show(null, text, TranslatedStrings.FailedToLoadPlugin, MessageBoxButtons.OKCancel,
             MessageBoxIcon.Error, MessageBoxDefaultButton.Button1)
             .Returns(accept ? DialogResult.OK : DialogResult.Cancel);
         DesktopServices.MessageBoxHost = host;
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        DesktopServices.Clipboard = clipboard;
         try
         {
             IGitUICommands commands = Substitute.For<IGitUICommands>();

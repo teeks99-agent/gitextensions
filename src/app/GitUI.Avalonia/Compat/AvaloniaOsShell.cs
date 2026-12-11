@@ -1,9 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform;
 using GitExtensions.Platform.Desktop;
-using GitExtensions.Shims.WinForms;
 
 namespace GitUI.Compat;
 

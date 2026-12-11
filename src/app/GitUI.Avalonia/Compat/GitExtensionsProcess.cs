@@ -1,6 +1,6 @@
 using GitCommands;
 using GitExtensions.Extensibility;
-using GitExtensions.Shims.WinForms;
+using GitExtUtils;
 
 namespace GitUI.Compat;
 
@@ -14,5 +14,5 @@ internal static class GitExtensionsProcess
 
     internal static IProcess Start(string arguments, string workingDirectory)
         => StartForTesting is { } start ? start(arguments, workingDirectory)
-            : new Executable(Application.ExecutablePath, workingDirectory).Start(arguments);
+            : new Executable(ApplicationInfo.ExecutablePath, workingDirectory).Start(arguments);
 }

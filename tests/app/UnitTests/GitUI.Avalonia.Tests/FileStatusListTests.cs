@@ -35,7 +35,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -381,7 +380,7 @@ public sealed class FileStatusListTests
                 control.SelectFileOrFolder(RelativePath.From(first.Name)).Should().BeTrue();
             }
 
-            WinFormsShims.Application.ThreadException += Report;
+            UnhandledExceptions.Reported += Report;
             Dispatcher.UIThread.UnhandledException += ReportUnhandled;
             if (useFilter)
             {
@@ -413,7 +412,7 @@ public sealed class FileStatusListTests
         {
             control.FilterChanged -= OnChanged;
             control.SelectedIndexChanged -= OnChanged;
-            WinFormsShims.Application.ThreadException -= Report;
+            UnhandledExceptions.Reported -= Report;
             Dispatcher.UIThread.UnhandledException -= ReportUnhandled;
             window.Close();
         }

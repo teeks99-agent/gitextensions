@@ -21,7 +21,6 @@ using GitUI.CommandsDialogs;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -71,13 +70,13 @@ public sealed class DialogContextHelpTests
             helpEvent.Should().NotBeNull();
             helpEvent.AddEventHandler(form, (EventHandler<CancelEventArgs>)((_, _) => helpEvents++));
             bool eventBeforeLaunch = false;
-            portal.When(instance => instance.TryLaunchAsync(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri))
+            portal.When(instance => instance.TryLaunchAsync(Arg.Any<string>(), OsShellLaunchKind.OpenUri))
                 .Do(_ => eventBeforeLaunch = helpEvents == 1);
             InvokeHelp(form, help, keyboard);
             Dispatcher.UIThread.RunJobs();
             helpEvents.Should().Be(1);
             eventBeforeLaunch.Should().BeTrue();
-            await portal.Received(1).TryLaunchAsync(AppSettings.DocumentationBaseUrl + section, WinFormsShims.OsShellLaunchKind.OpenUri);
+            await portal.Received(1).TryLaunchAsync(AppSettings.DocumentationBaseUrl + section, OsShellLaunchKind.OpenUri);
             form.IsVisible.Should().BeTrue();
         });
     }
@@ -144,10 +143,7 @@ public sealed class DialogContextHelpTests
         GitExtensions.ServiceContainerRegistry.RegisterServices(services);
         string directory = Path.Combine(Path.GetTempPath(), $"GitExtensions.ContextHelp-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
-        FieldInfo[] fields = [
-            .. typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-            .. typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
-        ];
+        FieldInfo[] fields = typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
         object?[] previousServices = fields.Select(field => field.GetValue(null)).ToArray();
         var previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
         GitExtensionsDialog? form = null;
@@ -164,9 +160,9 @@ public sealed class DialogContextHelpTests
             module.GitExecutable.RunCommand(new GitArgumentBuilder("remote") { "add", "origin", "https://example.invalid/repository.git" }).Should().BeTrue();
             module.GitExecutable.RunCommand(new GitArgumentBuilder("update-ref") { "refs/remotes/origin/main", "HEAD" }).Should().BeTrue();
             IXdgDesktopPortal portal = Substitute.For<IXdgDesktopPortal>();
-            portal.TryLaunchAsync(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-            ShimServices.Install(Substitute.For<IClassicDesktopStyleApplicationLifetime>(), portal, () => true);
-            WinFormsShims.ShimHost.OsShell.Should().BeOfType<AvaloniaOsShell>();
+            portal.TryLaunchAsync(Arg.Any<string>(), OsShellLaunchKind.OpenUri).Returns(true);
+            AvaloniaDesktopServices.Install(Substitute.For<IClassicDesktopStyleApplicationLifetime>(), portal, () => true);
+            DesktopServices.OsShell.Should().BeOfType<AvaloniaOsShell>();
             GitUICommands commands = new(services, module);
             var revision = module.GetRevision(module.GetCurrentCheckout(), shortFormat: true, loadRefs: false);
             form = name switch

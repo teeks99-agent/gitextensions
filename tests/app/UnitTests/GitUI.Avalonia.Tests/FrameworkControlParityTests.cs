@@ -15,7 +15,6 @@ using GitUI.Compat;
 using NSubstitute;
 using AvaloniaEllipse = Avalonia.Controls.Shapes.Ellipse;
 using AvaloniaPath = Avalonia.Controls.Shapes.Path;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -525,7 +524,7 @@ public sealed class FrameworkControlParityTests
     [AvaloniaTest]
     public void Bug_report_button_should_open_the_fork_issue_form_through_the_real_dialog()
     {
-        System.Reflection.FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField(
+        System.Reflection.FieldInfo shellField = typeof(DesktopServices).GetField(
             "_osShell", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
         System.Reflection.FieldInfo messageField = typeof(DesktopServices).GetField(
@@ -536,9 +535,9 @@ public sealed class FrameworkControlParityTests
             NSubstitute.Arg.Any<string>(), NSubstitute.Arg.Any<MessageBoxButtons>(),
             NSubstitute.Arg.Any<MessageBoxIcon>(), NSubstitute.Arg.Any<MessageBoxDefaultButton>())
             .Returns(DialogResult.Yes);
-        WinFormsShims.IOsShell shell = NSubstitute.Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell shell = NSubstitute.Substitute.For<IOsShell>();
         string? launchedUrl = null;
-        shell.TryLaunch(NSubstitute.Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri)
+        shell.TryLaunch(NSubstitute.Arg.Any<string>(), OsShellLaunchKind.OpenUri)
             .Returns(call =>
             {
                 launchedUrl = call.ArgAt<string>(0);
@@ -584,7 +583,7 @@ public sealed class FrameworkControlParityTests
         });
         try
         {
-            WinFormsShims.ShimHost.OsShell = shell;
+            DesktopServices.OsShell = shell;
             DesktopServices.MessageBoxHost = messages;
             owner.Show();
             DialogResult result = new AvaloniaBugReportLauncher().Show(
@@ -594,7 +593,7 @@ public sealed class FrameworkControlParityTests
             observationFailure.Should().BeNull();
             reports.Should().Be(1);
             result.Should().Be(DialogResult.Abort);
-            shell.Received(1).TryLaunch(NSubstitute.Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch(NSubstitute.Arg.Any<string>(), OsShellLaunchKind.OpenUri);
             launchedUrl.Should().NotBeNull();
             new Uri(launchedUrl!).GetLeftPart(UriPartial.Path).Should().Be("https://github.com/begota98/gitextensions/issues/new");
             Uri.UnescapeDataString(launchedUrl!).Should().Contain("failure details").And.Contain("Command: git").And.Contain("OS: test");

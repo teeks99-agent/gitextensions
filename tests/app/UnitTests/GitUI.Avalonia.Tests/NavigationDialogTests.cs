@@ -27,7 +27,6 @@ using GitUI.ScriptsEngine;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using DrawingColor = System.Drawing.Color;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -69,7 +68,7 @@ public sealed class NavigationDialogTests
     {
         SearchControl<string> control = new(_ => [], _ => { })
         {
-            SearchBoxBorderStyle = WinFormsShims.BorderStyle.FixedSingle,
+            SearchBoxBorderStyle = SearchBoxBorder.FixedSingle,
         };
         Window window = new() { Width = 300, Height = 23, Content = control };
         try
@@ -82,9 +81,9 @@ public sealed class NavigationDialogTests
             input.BorderThickness.Should().Be(default(Thickness));
             control.Margin.Should().Be(default(Thickness));
             ((Avalonia.Media.ISolidColorBrush)control.Background!).Color.Should().Be(Avalonia.Media.Colors.Transparent);
-            control.SearchBoxBorderStyle = WinFormsShims.BorderStyle.None;
+            control.SearchBoxBorderStyle = SearchBoxBorder.None;
             ((Border)input.Parent!).BorderThickness.Should().Be(default(Thickness));
-            control.SearchBoxBorderStyle = WinFormsShims.BorderStyle.FixedSingle;
+            control.SearchBoxBorderStyle = SearchBoxBorder.FixedSingle;
             ((Border)input.Parent!).BorderThickness.Should().Be(new Thickness(1));
         }
         finally
@@ -104,26 +103,26 @@ public sealed class NavigationDialogTests
             window.Show();
             window.UpdateLayout();
             TextBox input = search.FindControl<TextBox>("txtSearchBox")!;
-            search.SearchBoxBorderStyle.Should().Be(WinFormsShims.BorderStyle.Fixed3D);
+            search.SearchBoxBorderStyle.Should().Be(SearchBoxBorder.Fixed3D);
             search.SearchBoxBorderFocusedColor.Should().Be(System.Drawing.SystemColors.HotTrack);
-            foreach (WinFormsShims.BorderStyle style in new[]
+            foreach (SearchBoxBorder style in new[]
             {
-                WinFormsShims.BorderStyle.None,
-                WinFormsShims.BorderStyle.FixedSingle,
-                WinFormsShims.BorderStyle.Fixed3D,
+                SearchBoxBorder.None,
+                SearchBoxBorder.FixedSingle,
+                SearchBoxBorder.Fixed3D,
             })
             {
                 search.SearchBoxBorderStyle = style;
                 window.UpdateLayout();
                 search.SearchBoxBorderStyle.Should().Be(style);
-                input.BorderThickness.Should().Be(style == WinFormsShims.BorderStyle.Fixed3D ? new Thickness(2) : default);
+                input.BorderThickness.Should().Be(style == SearchBoxBorder.Fixed3D ? new Thickness(2) : default);
                 input.Bounds.Height.Should().Be(23);
                 CaptureNode node = Descendants(new AvaloniaControlTreeReader(search, 1)
                     .ReadPrimary(search, PixelSize.FromSize(search.Bounds.Size, 1)).Root)
                     .Single(node => node.FieldName == "txtSearchBox");
                 node.BorderStyle.Should().Be(style.ToString());
-                node.ClientSizeDip.Width.Should().Be(node.BoundsDip.Width - (style == WinFormsShims.BorderStyle.Fixed3D ? 4 : 0));
-                node.ClientSizeDip.Height.Should().Be(style == WinFormsShims.BorderStyle.Fixed3D ? 19 : 23);
+                node.ClientSizeDip.Width.Should().Be(node.BoundsDip.Width - (style == SearchBoxBorder.Fixed3D ? 4 : 0));
+                node.ClientSizeDip.Height.Should().Be(style == SearchBoxBorder.Fixed3D ? 19 : 23);
             }
         }
         finally
@@ -156,9 +155,9 @@ public sealed class NavigationDialogTests
         AvaloniaSynchronizationContext.InstallIfNeeded();
         ThreadHelper.JoinableTaskContext = new JoinableTaskContext();
         _clipboard = new StubClipboard();
-        WinFormsShims.ShimHost.Clipboard = _clipboard;
+        DesktopServices.Clipboard = _clipboard;
         _shell = new RecordingOsShell();
-        WinFormsShims.ShimHost.OsShell = _shell;
+        DesktopServices.OsShell = _shell;
         _messageBoxes = new RecordingMessageBoxHost();
         DesktopServices.MessageBoxHost = _messageBoxes;
     }
@@ -253,7 +252,7 @@ public sealed class NavigationDialogTests
             link.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             _shell.Target.Should().Be("https://git-scm.com/docs/git-rev-parse#_specifying_revisions");
-            _shell.Kind.Should().Be(WinFormsShims.OsShellLaunchKind.OpenUri);
+            _shell.Kind.Should().Be(OsShellLaunchKind.OpenUri);
         }
         finally
         {
@@ -633,7 +632,7 @@ public sealed class NavigationDialogTests
         {
             SearchBoxBorderDefaultColor = DrawingColor.Red,
             SearchBoxBorderFocusedColor = DrawingColor.Blue,
-            SearchBoxBorderStyle = WinFormsShims.BorderStyle.FixedSingle,
+            SearchBoxBorderStyle = SearchBoxBorder.FixedSingle,
         };
         Button outside = new() { Content = "Outside" };
         StackPanel layout = new();
@@ -969,7 +968,7 @@ public sealed class NavigationDialogTests
         predicate().Should().BeTrue("the asynchronous navigation operation should complete within five seconds");
     }
 
-    private sealed class StubClipboard : WinFormsShims.IClipboard
+    private sealed class StubClipboard : ITextClipboard
     {
         public string Text { get; set; } = string.Empty;
 
@@ -983,13 +982,13 @@ public sealed class NavigationDialogTests
         }
     }
 
-    private sealed class RecordingOsShell : WinFormsShims.IOsShell
+    private sealed class RecordingOsShell : IOsShell
     {
         public string? Target { get; private set; }
 
-        public WinFormsShims.OsShellLaunchKind? Kind { get; private set; }
+        public OsShellLaunchKind? Kind { get; private set; }
 
-        public bool TryLaunch(string target, WinFormsShims.OsShellLaunchKind kind)
+        public bool TryLaunch(string target, OsShellLaunchKind kind)
         {
             Target = target;
             Kind = kind;

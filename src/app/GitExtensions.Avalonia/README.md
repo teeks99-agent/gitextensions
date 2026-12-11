@@ -432,8 +432,9 @@ Forms project `src/app/GitUI`, so each form or control keeps its former relative
 and member names, with an `.axaml` file in place of the `.Designer.cs`. Code is written in the
 code-behind style used throughout Git Extensions - named control fields and event handlers, no
 view models. The framework-neutral sources and resources that remain in `src/app/GitUI` are
-compiled into GitUI.Avalonia as links. `src/app/GitExtensions.Shims.WinForms` provides headless
-stand-ins for the few Windows Forms types still referenced by the engine projects.
+compiled into GitUI.Avalonia as links. The engine and the plugins reach the desktop (message
+boxes, the folder picker, the clipboard and the system shell) through `DesktopServices` in
+GitExtensions.Extensibility, which the app sets at startup.
 
 ## Packaging Git and credentials
 

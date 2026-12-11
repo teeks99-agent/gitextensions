@@ -1,10 +1,11 @@
-namespace GitExtensions.Shims.WinForms;
+﻿namespace GitExtensions.Extensibility;
 
 /// <summary>
-///  Provides clipboard access for the <see cref="Clipboard"/> stand-in.
-///  Implemented by the Avalonia application over its window clipboard API.
+///  Reads and writes text on the clipboard. The application implements it, and sets it as
+///  <see cref="DesktopServices.Clipboard"/> at startup. Each call returns when the clipboard has
+///  done it.
 /// </summary>
-public interface IClipboard
+public interface ITextClipboard
 {
     /// <summary>
     ///  Places text on the clipboard.

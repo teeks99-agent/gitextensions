@@ -107,7 +107,7 @@ internal static class AvaloniaThemeResources
         // WinForms applies its color mode before ColorHelper resolves the system color pairs.
         ThemeSettings adaptationSettings = CreatePortableAdaptationSettings(settings);
         ColorHelper.ThemeSettings = adaptationSettings;
-        bool isDark = settings.Theme.SystemColorMode == GitExtensions.Shims.WinForms.SystemColorMode.Dark;
+        bool isDark = settings.Theme.SystemColorMode == SystemColorMode.Dark;
         ResourceDictionary resources = GetThemeResources(application, isDark ? ThemeVariant.Dark : ThemeVariant.Light);
 
         foreach (AppColor name in MappedAppColors)
@@ -535,7 +535,7 @@ internal static class AvaloniaThemeResources
 
     internal static DrawingColor ResolveSystemColor(ThemeSettings settings, KnownColor name)
     {
-        bool isDark = settings.Theme.SystemColorMode == GitExtensions.Shims.WinForms.SystemColorMode.Dark;
+        bool isDark = settings.Theme.SystemColorMode == SystemColorMode.Dark;
         DrawingColor color = settings.Theme.Id == ThemeId.DefaultLight
             ? DrawingColor.Empty
             : settings.Theme.GetColor(name);

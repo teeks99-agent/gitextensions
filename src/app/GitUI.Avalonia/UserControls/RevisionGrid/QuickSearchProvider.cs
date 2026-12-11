@@ -6,9 +6,9 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using GitCommands;
 using GitCommands.Git;
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using GitUIPluginInterfaces;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
@@ -114,10 +114,10 @@ internal sealed class QuickSearchProvider
                 e.Handled = false;
             }
         }
-        else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.V && WinFormsShims.Clipboard.ContainsText())
+        else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.V && DesktopServices.Clipboard.ContainsText())
         {
             // paste
-            string text = WinFormsShims.Clipboard.GetText();
+            string text = DesktopServices.Clipboard.GetText();
             UpdateQuickSearchString(string.Concat(_quickSearchString, text));
         }
 

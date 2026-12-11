@@ -8,6 +8,7 @@ using Avalonia.Input.Raw;
 using Avalonia.Interactivity;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
+using GitExtensions.Extensibility;
 using GitExtUtils;
 using GitUI;
 using GitUI.CommitInfo;
@@ -15,11 +16,10 @@ using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
-// Clipboard operations use only the isolated shim service, never the owner's OS clipboard.
+// Clipboard operations use only a substitute clipboard service, never the owner's OS clipboard.
 [TestFixture]
 [NonParallelizable]
 [Category("P8.6i.126")]
@@ -272,13 +272,13 @@ public sealed class CommitInfoParagraphCopyTests
         block.SelectionEnd.Should().Be(end);
     }
 
-    private static void WithClipboard(Action<WinFormsShims.IClipboard> verify)
+    private static void WithClipboard(Action<ITextClipboard> verify)
     {
-        FieldInfo clipboardField = typeof(WinFormsShims.ShimHost).GetField("_clipboard", BindingFlags.NonPublic | BindingFlags.Static)
-            ?? throw new MissingFieldException(typeof(WinFormsShims.ShimHost).FullName, "_clipboard");
+        FieldInfo clipboardField = typeof(DesktopServices).GetField("_clipboard", BindingFlags.NonPublic | BindingFlags.Static)
+            ?? throw new MissingFieldException(typeof(DesktopServices).FullName, "_clipboard");
         object? originalClipboard = clipboardField.GetValue(null);
-        WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
-        WinFormsShims.ShimHost.Clipboard = clipboard;
+        ITextClipboard clipboard = Substitute.For<ITextClipboard>();
+        DesktopServices.Clipboard = clipboard;
         try
         {
             verify(clipboard);

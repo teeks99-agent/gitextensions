@@ -10,7 +10,6 @@ using GitCommands;
 using GitUI.Compat;
 using GitUI.Theming;
 using DrawingColor = System.Drawing.Color;
-using WinFormsBorderStyle = GitExtensions.Shims.WinForms.BorderStyle;
 using AvaloniaSize = Avalonia.Size;
 
 namespace GitUI.CommandsDialogs;
@@ -119,11 +118,11 @@ public partial class SearchControl<T> : SearchControl, IDisposable where T : cla
         SearchResultList.IsVisible = false;
     }
 
-    public WinFormsBorderStyle SearchBoxBorderStyle
+    public SearchBoxBorder SearchBoxBorderStyle
     {
         get => SearchTextBox.BorderThickness == new Thickness(2)
-            ? WinFormsBorderStyle.Fixed3D
-            : SearchTextBoxBorder.BorderThickness == default ? WinFormsBorderStyle.None : WinFormsBorderStyle.FixedSingle;
+            ? SearchBoxBorder.Fixed3D
+            : SearchTextBoxBorder.BorderThickness == default ? SearchBoxBorder.None : SearchBoxBorder.FixedSingle;
         set
         {
             if (!Enum.IsDefined(value))
@@ -133,12 +132,12 @@ public partial class SearchControl<T> : SearchControl, IDisposable where T : cla
 
             // Native TextBoxEx paints a custom border only in FixedSingle mode. Fixed3D
             // retains TextBox chrome and its two-pixel non-client inset; None has neither.
-            SearchTextBox.BorderThickness = value == WinFormsBorderStyle.Fixed3D ? new Thickness(2) : default;
-            SearchTextBoxBorder.BorderThickness = value == WinFormsBorderStyle.FixedSingle ? new Thickness(1) : default;
-            SearchTextBox.Margin = value == WinFormsBorderStyle.FixedSingle ? new Thickness(-1) : default;
+            SearchTextBox.BorderThickness = value == SearchBoxBorder.Fixed3D ? new Thickness(2) : default;
+            SearchTextBoxBorder.BorderThickness = value == SearchBoxBorder.FixedSingle ? new Thickness(1) : default;
+            SearchTextBox.Margin = value == SearchBoxBorder.FixedSingle ? new Thickness(-1) : default;
 
             // Avalonia draws the editor over its parent's border when their bounds match.
-            SearchTextBox.Classes.Set("gitextensions-search-fixed-single", value == WinFormsBorderStyle.FixedSingle);
+            SearchTextBox.Classes.Set("gitextensions-search-fixed-single", value == SearchBoxBorder.FixedSingle);
             ApplySearchBoxBorderColor();
         }
     }
@@ -361,7 +360,7 @@ public partial class SearchControl<T> : SearchControl, IDisposable where T : cla
 
     private void ApplySearchBoxBorderColor()
     {
-        if (SearchBoxBorderStyle != WinFormsBorderStyle.FixedSingle)
+        if (SearchBoxBorderStyle != SearchBoxBorder.FixedSingle)
         {
             return;
         }

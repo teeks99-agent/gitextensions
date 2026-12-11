@@ -33,7 +33,6 @@ using NSubstitute;
 using SkiaSharp;
 using DrawingColor = System.Drawing.Color;
 using KnownColor = System.Drawing.KnownColor;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -297,7 +296,7 @@ public sealed class RevisionGridRowStateTests
 
     private static DrawingColor SourceForeground(bool nonRelativeGray, bool selected, bool focused)
     {
-        bool dark = ThemeModule.Settings.Theme.SystemColorMode == WinFormsShims.SystemColorMode.Dark;
+        bool dark = ThemeModule.Settings.Theme.SystemColorMode == SystemColorMode.Dark;
         if (nonRelativeGray)
         {
             return selected && focused

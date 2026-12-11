@@ -22,7 +22,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -563,7 +562,7 @@ public sealed class ReflogTests
         IMessageBoxHost? previousHost = GetMessageBoxHost();
         Exception? unhandled = null;
         DesktopServices.MessageBoxHost = messages;
-        WinFormsShims.Application.ThreadException += Report;
+        UnhandledExceptions.Reported += Report;
         try
         {
             form.Show();
@@ -585,7 +584,7 @@ public sealed class ReflogTests
         }
         finally
         {
-            WinFormsShims.Application.ThreadException -= Report;
+            UnhandledExceptions.Reported -= Report;
             DesktopServices.MessageBoxHost = previousHost!;
         }
 

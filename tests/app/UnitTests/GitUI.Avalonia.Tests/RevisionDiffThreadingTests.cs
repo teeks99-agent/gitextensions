@@ -17,7 +17,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -54,7 +53,7 @@ public sealed class RevisionDiffThreadingTests
         _windows.Clear();
         _showAuthorAvatar = AppSettings.BlameShowAuthorAvatar;
         AppSettings.BlameShowAuthorAvatar.Value = false;
-        WinFormsShims.Application.ThreadException += Application_ThreadException;
+        UnhandledExceptions.Reported += Application_ThreadException;
 
         _serviceContainer = new ServiceContainer();
         GitExtUtils.ServiceContainerRegistry.RegisterServices(_serviceContainer);
@@ -101,7 +100,7 @@ public sealed class RevisionDiffThreadingTests
         }
         finally
         {
-            WinFormsShims.Application.ThreadException -= Application_ThreadException;
+            UnhandledExceptions.Reported -= Application_ThreadException;
             AppSettings.BlameShowAuthorAvatar.Value = _showAuthorAvatar;
             _repository.Dispose();
             TestDirectory.Delete(_repository.TemporaryPath);

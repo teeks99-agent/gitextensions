@@ -19,7 +19,7 @@ public sealed class ExecutableExtensionsTests
     {
         _executable = new MockExecutable();
 
-        // Work around: When running unittest, Application.UserAppDataPath always points to
+        // Work around: When running unittest, ApplicationInfo.UserAppDataPath always points to
         // %APPDATA%Roaming\Microsoft Corporation\Microsoft.TestHost.x86
         // We need to correct it to %APPDATA%\GitExtensions\GitExtensions for v3 at least
         string userAppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);

@@ -24,7 +24,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using Media = Avalonia.Media;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -296,10 +295,10 @@ public sealed class BlameControlTests
         IRepositoryHostPlugin host = Substitute.For<IRepositoryHostPlugin>();
         host.Name.Returns("TestHost");
         host.GetHostedRemotesForModule().Returns([upstream, origin]);
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>()).Returns(true);
-        WinFormsShims.IOsShell? previousShell = TryGetOsShell();
-        WinFormsShims.ShimHost.OsShell = shell;
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), Arg.Any<OsShellLaunchKind>()).Returns(true);
+        IOsShell? previousShell = TryGetOsShell();
+        DesktopServices.OsShell = shell;
         try
         {
             BlameControl control = new();
@@ -320,7 +319,7 @@ public sealed class BlameControlTests
             remoteItems.Select(item => item.Header).Should().Equal("owner/repository", "upstream/repository");
             upstream.Received(1).GetBlameUrl(blameId.ToString(), "src/file.cs", 1);
             origin.DidNotReceiveWithAnyArgs().GetBlameUrl(default!, default!, default);
-            shell.Received(1).TryLaunch("https://host.invalid/upstream", WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch("https://host.invalid/upstream", OsShellLaunchKind.OpenUri);
 
             host.GetHostedRemotesForModule().Returns([]);
             control.ConfigureRepositoryHostPlugin(host);
@@ -333,7 +332,7 @@ public sealed class BlameControlTests
         {
             if (previousShell is not null)
             {
-                WinFormsShims.ShimHost.OsShell = previousShell;
+                DesktopServices.OsShell = previousShell;
             }
         }
 
@@ -346,11 +345,11 @@ public sealed class BlameControlTests
             return remote;
         }
 
-        static WinFormsShims.IOsShell? TryGetOsShell()
+        static IOsShell? TryGetOsShell()
         {
             try
             {
-                return WinFormsShims.ShimHost.OsShell;
+                return DesktopServices.OsShell;
             }
             catch (InvalidOperationException)
             {

@@ -1,6 +1,5 @@
 using GitCommands;
 using GitExtensions.Extensibility;
-using GitExtensions.Shims.WinForms;
 
 namespace GitCommandsTests.Git;
 
@@ -15,7 +14,7 @@ public sealed class OsShellUtilNonWindowsTests
     {
         _osShell = new RecordingOsShell();
         _messageBox = new RecordingMessageBoxHost();
-        ShimHost.OsShell = _osShell;
+        DesktopServices.OsShell = _osShell;
         DesktopServices.MessageBoxHost = _messageBox;
     }
 

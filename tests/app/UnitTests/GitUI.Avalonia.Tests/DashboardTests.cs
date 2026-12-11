@@ -2419,7 +2419,7 @@ public sealed class DashboardTests
         {
             SearchControl<string> search = new(_ => [], _ => { })
             {
-                SearchBoxBorderStyle = GitExtensions.Shims.WinForms.BorderStyle.FixedSingle,
+                SearchBoxBorderStyle = SearchBoxBorder.FixedSingle,
                 SearchBoxBorderDefaultColor = System.Drawing.Color.FromKnownColor(System.Drawing.KnownColor.Control)
             };
             TextBox input = search.FindControl<TextBox>("txtSearchBox")!;

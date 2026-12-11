@@ -14,7 +14,6 @@ using GitUI.LeftPanel;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -65,7 +64,7 @@ public sealed class RepoObjectsTreeRefreshStateTests
         RepoObjectsTree control = RepoObjectsTreeTestExtensions.Create(source);
         List<Exception> exceptions = [];
         void OnThreadException(object? sender, ThreadExceptionEventArgs e) => exceptions.Add(e.Exception);
-        WinFormsShims.Application.ThreadException += OnThreadException;
+        UnhandledExceptions.Reported += OnThreadException;
         try
         {
             control.GetTestAccessor().TreeView.Items.Cast<TreeViewItem>().Should().AllSatisfy(root => root.Items.Should().BeEmpty());
@@ -79,7 +78,7 @@ public sealed class RepoObjectsTreeRefreshStateTests
         }
         finally
         {
-            WinFormsShims.Application.ThreadException -= OnThreadException;
+            UnhandledExceptions.Reported -= OnThreadException;
         }
     }
 

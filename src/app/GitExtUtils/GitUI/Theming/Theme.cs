@@ -1,4 +1,6 @@
-﻿namespace GitExtUtils.GitUI.Theming;
+﻿using System.Drawing;
+
+namespace GitExtUtils.GitUI.Theming;
 
 /// <summary>
 /// A set of values for .Net system colors and GitExtensions app-specific colors.
@@ -28,7 +30,7 @@ public class Theme : IThemeSerializationData
     public ThemeId Id { get; }
 
     /// <summary>
-    /// Get the Windows SystemColorMode for this theme, based on the background color.
+    /// Gets whether this theme is light or dark, based on its panel background color.
     /// </summary>
     public SystemColorMode SystemColorMode
         => new HslColor(GetColor(AppColor.PanelBackground)).L < 0.5

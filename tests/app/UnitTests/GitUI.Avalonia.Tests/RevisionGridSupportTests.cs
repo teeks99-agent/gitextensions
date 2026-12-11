@@ -482,11 +482,11 @@ public sealed class RevisionGridSupportTests
     public void Quick_search_should_preserve_text_key_clipboard_wrap_error_and_timeout_routes()
     {
         int originalTimeout = AppSettings.RevisionGridQuickSearchTimeout;
-        GitExtensions.Shims.WinForms.IClipboard? originalClipboard = TryGetClipboard();
+        ITextClipboard? originalClipboard = TryGetClipboard();
         try
         {
             AppSettings.RevisionGridQuickSearchTimeout.Value = 1;
-            GitExtensions.Shims.WinForms.ShimHost.Clipboard = new RecordingClipboard { Text = "target" };
+            DesktopServices.Clipboard = new RecordingClipboard { Text = "target" };
             ListBox revisions = new()
             {
                 ItemsSource = new[]
@@ -562,7 +562,7 @@ public sealed class RevisionGridSupportTests
         finally
         {
             AppSettings.RevisionGridQuickSearchTimeout.Value = originalTimeout;
-            GitExtensions.Shims.WinForms.ShimHost.Clipboard = originalClipboard ?? new RecordingClipboard();
+            DesktopServices.Clipboard = originalClipboard ?? new RecordingClipboard();
         }
 
         static KeyEventArgs KeyArgs(Key key, KeyModifiers modifiers = KeyModifiers.None) => new()
@@ -849,8 +849,8 @@ public sealed class RevisionGridSupportTests
         item.SetFilterRefsFunc(refs => refs.Where(gitRef => gitRef.Name != "hidden"));
         item.SetRevisionFunc(() => [first, second]);
         RecordingClipboard clipboard = new();
-        GitExtensions.Shims.WinForms.IClipboard? originalClipboard = TryGetClipboard();
-        GitExtensions.Shims.WinForms.ShimHost.Clipboard = clipboard;
+        ITextClipboard? originalClipboard = TryGetClipboard();
+        DesktopServices.Clipboard = clipboard;
         try
         {
             item.RaiseEvent(new RoutedEventArgs(MenuItem.SubmenuOpenedEvent));
@@ -868,7 +868,7 @@ public sealed class RevisionGridSupportTests
         }
         finally
         {
-            GitExtensions.Shims.WinForms.ShimHost.Clipboard = originalClipboard ?? new RecordingClipboard();
+            DesktopServices.Clipboard = originalClipboard ?? new RecordingClipboard();
         }
     }
 
@@ -1371,8 +1371,8 @@ public sealed class RevisionGridSupportTests
         accessor.SetRevisions(revisions);
         Window window = new() { Width = 900, Height = 160, Content = control };
         RecordingClipboard clipboard = new();
-        GitExtensions.Shims.WinForms.IClipboard? originalClipboard = TryGetClipboard();
-        GitExtensions.Shims.WinForms.ShimHost.Clipboard = clipboard;
+        ITextClipboard? originalClipboard = TryGetClipboard();
+        DesktopServices.Clipboard = clipboard;
         window.Show();
         try
         {
@@ -1398,7 +1398,7 @@ public sealed class RevisionGridSupportTests
         finally
         {
             window.Close();
-            GitExtensions.Shims.WinForms.ShimHost.Clipboard = originalClipboard ?? new RecordingClipboard();
+            DesktopServices.Clipboard = originalClipboard ?? new RecordingClipboard();
         }
 
         static void RaiseKey(ListBox list, Key key, KeyModifiers modifiers = KeyModifiers.None)
@@ -1412,11 +1412,11 @@ public sealed class RevisionGridSupportTests
         }
     }
 
-    private static GitExtensions.Shims.WinForms.IClipboard? TryGetClipboard()
+    private static ITextClipboard? TryGetClipboard()
     {
         try
         {
-            return GitExtensions.Shims.WinForms.ShimHost.Clipboard;
+            return DesktopServices.Clipboard;
         }
         catch (InvalidOperationException)
         {
@@ -1454,7 +1454,7 @@ public sealed class RevisionGridSupportTests
             Author = "Author",
         };
 
-    private sealed class RecordingClipboard : GitExtensions.Shims.WinForms.IClipboard
+    private sealed class RecordingClipboard : ITextClipboard
     {
         public string Text { get; set; } = string.Empty;
 

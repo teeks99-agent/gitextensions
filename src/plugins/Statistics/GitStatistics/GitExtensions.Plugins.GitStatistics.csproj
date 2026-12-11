@@ -1,9 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <UseGitExtensionsShims>true</UseGitExtensionsShims>
-  </PropertyGroup>
-
   <ItemGroup>
     <Compile Include="..\..\..\app\GitExtUtils\Validates.cs" Link="Validates.cs" />
   </ItemGroup>

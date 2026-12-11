@@ -5,7 +5,7 @@ using System.Xml;
 using GitCommands;
 using GitExtensions.Extensibility;
 using GitExtensions.Platform.Host;
-using GitExtensions.Shims.WinForms;
+using GitExtUtils;
 
 namespace GitExtensions.Compat;
 
@@ -44,8 +44,8 @@ internal sealed class StartupSettingsRepair
 
         // Match the shared settings path before triggering its static constructor.
         string directory = isPortable
-            ? Path.GetDirectoryName(Application.ExecutablePath) ?? AppContext.BaseDirectory
-            : Application.UserAppDataPath.Replace(Application.ProductVersion, string.Empty)
+            ? Path.GetDirectoryName(ApplicationInfo.ExecutablePath) ?? AppContext.BaseDirectory
+            : ApplicationInfo.UserAppDataPath.Replace(ApplicationInfo.ProductVersion, string.Empty)
                                          .Replace("Git Extensions", ApplicationId);
         return Detect(Path.Join(directory, SettingsFileName), isPortable);
     }

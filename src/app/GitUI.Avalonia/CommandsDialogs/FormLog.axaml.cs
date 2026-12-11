@@ -2,7 +2,6 @@
 using GitExtensions.Extensibility.Translations;
 using GitUI.Compat;
 using GitUI.UserControls;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -114,7 +113,7 @@ public partial class FormLog : GitModuleForm
     {
         using (WaitCursorScope.Enter())
         {
-            TaskManager.HandleExceptions(() => DiffFiles.SetDiffs(RevisionGrid.GetSelectedRevisions()), WinFormsShims.Application.OnThreadException);
+            TaskManager.HandleExceptions(() => DiffFiles.SetDiffs(RevisionGrid.GetSelectedRevisions()), UnhandledExceptions.Report);
         }
     }
 

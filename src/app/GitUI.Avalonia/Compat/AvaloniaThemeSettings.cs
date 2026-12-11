@@ -3,8 +3,6 @@ using Avalonia.Styling;
 using GitCommands;
 using GitExtUtils.GitUI.Theming;
 using GitUI.Theming;
-using WinFormsApplication = GitExtensions.Shims.WinForms.Application;
-using WinFormsSystemColorMode = GitExtensions.Shims.WinForms.SystemColorMode;
 
 namespace GitUI.Compat;
 
@@ -33,7 +31,7 @@ public static class AvaloniaThemeSettings
 
         application.RequestedThemeVariant = AppSettings.ThemeId == ThemeId.WindowsAppColorModeId
             ? ThemeVariant.Default
-            : ThemeModule.Settings.Theme.SystemColorMode == WinFormsSystemColorMode.Dark
+            : ThemeModule.Settings.Theme.SystemColorMode == SystemColorMode.Dark
                 ? ThemeVariant.Dark
                 : ThemeVariant.Light;
 
@@ -71,15 +69,15 @@ public static class AvaloniaThemeSettings
 
     private static bool UpdateSystemColorMode(Application application)
     {
-        WinFormsSystemColorMode colorMode = application.ActualThemeVariant == ThemeVariant.Dark
-            ? WinFormsSystemColorMode.Dark
-            : WinFormsSystemColorMode.Classic;
-        if (WinFormsApplication.SystemColorMode == colorMode)
+        SystemColorMode colorMode = application.ActualThemeVariant == ThemeVariant.Dark
+            ? SystemColorMode.Dark
+            : SystemColorMode.Classic;
+        if (ApplicationColorMode.Current == colorMode)
         {
             return false;
         }
 
-        WinFormsApplication.SystemColorMode = colorMode;
+        ApplicationColorMode.Current = colorMode;
         return true;
     }
 }

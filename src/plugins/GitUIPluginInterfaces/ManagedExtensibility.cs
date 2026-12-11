@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.Loader;
+using GitExtUtils;
 using GitUI;
 using Microsoft.VisualStudio.Composition;
 
@@ -51,10 +52,10 @@ public static class ManagedExtensibility
         Stopwatch stopwatch = Stopwatch.StartNew();
 
 #if WINDOWS
-        string defaultPluginsPath = Path.Join(new FileInfo(Application.ExecutablePath).Directory!.FullName, "Plugins");
+        string defaultPluginsPath = Path.Join(new FileInfo(ApplicationInfo.ExecutablePath).Directory!.FullName, "Plugins");
 #else
         // Bundled plugins live with the application assembly when dotnet hosts the DLL.
-        string defaultPluginsPath = Path.Join(Application.StartupPath, "Plugins");
+        string defaultPluginsPath = Path.Join(ApplicationInfo.StartupPath, "Plugins");
 #endif
         string? userPluginsPath = UserPluginsPath;
 

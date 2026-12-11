@@ -116,7 +116,7 @@ public class DiffViewerLineNumberControl : AbstractMargin
             ? GetBrush("GitExtensionsDiffLineNumberBackgroundBrush", GetAppColor(AppColor.LineNumberBackground))
             : GetBrush("GitExtensionsNativeDisabledGutterBackgroundBrush", AvaloniaThemeResources.ToMediaColor(
                 AvaloniaThemeResources.ResolveNativeSystemColor(
-                    ThemeModule.Settings.Theme.SystemColorMode == GitExtensions.Shims.WinForms.SystemColorMode.Dark,
+                    ThemeModule.Settings.Theme.SystemColorMode == SystemColorMode.Dark,
                     System.Drawing.KnownColor.InactiveBorder)));
         IBrush numberBrush = GetBrush("GitExtensionsDiffLineNumberBrush", GetSystemColor(System.Drawing.KnownColor.GrayText));
         IBrush selectedBrush = GetBrush("GitExtensionsDiffLineNumberSelectedBrush", GetSystemColor(System.Drawing.KnownColor.WindowText));

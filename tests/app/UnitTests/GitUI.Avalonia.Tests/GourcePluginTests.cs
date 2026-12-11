@@ -31,7 +31,6 @@ using GitUI.Avatars;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -43,7 +42,7 @@ public sealed class GourcePluginTests
     private string _workingDirectory = null!;
     private StubMessageBoxHost _messageBoxes = null!;
     private IMessageBoxHost? _originalMessageBoxHost;
-    private WinFormsShims.IOsShell? _originalOsShell;
+    private IOsShell? _originalOsShell;
     private ExternalToolLauncher _originalToolLauncher = null!;
     private PlatformToolLocator _originalToolLocator = null!;
 
@@ -75,14 +74,14 @@ public sealed class GourcePluginTests
         _originalToolLocator = PlatformToolLocator.TestAccessor.Current;
         _messageBoxes = new StubMessageBoxHost();
         DesktopServices.MessageBoxHost = _messageBoxes;
-        WinFormsShims.ShimHost.OsShell = new StubOsShell();
+        DesktopServices.OsShell = new StubOsShell();
     }
 
     [TearDown]
     public void TearDown()
     {
         DesktopServices.MessageBoxHost = _originalMessageBoxHost ?? new StubMessageBoxHost();
-        WinFormsShims.ShimHost.OsShell = _originalOsShell ?? new StubOsShell();
+        DesktopServices.OsShell = _originalOsShell ?? new StubOsShell();
         ExternalToolLauncher.TestAccessor.Current = _originalToolLauncher;
         PlatformToolLocator.TestAccessor.Current = _originalToolLocator;
         _serviceContainer.Dispose();
@@ -361,7 +360,7 @@ public sealed class GourcePluginTests
     public void Gource_links_should_use_the_portable_shell_boundary()
     {
         StubOsShell shell = new();
-        WinFormsShims.ShimHost.OsShell = shell;
+        DesktopServices.OsShell = shell;
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(CreateRepository());
         using GourceStart form = new(string.Empty, new GitUIEventArgs(owner: null, commands), string.Empty);
@@ -371,8 +370,8 @@ public sealed class GourcePluginTests
         accessor.OpenCommandLineLink();
 
         shell.Launches.Should().Equal(
-            ("https://github.com/acaudwell/Gource/", WinFormsShims.OsShellLaunchKind.OpenUri),
-            ("https://github.com/acaudwell/Gource#readme", WinFormsShims.OsShellLaunchKind.OpenUri));
+            ("https://github.com/acaudwell/Gource/", OsShellLaunchKind.OpenUri),
+            ("https://github.com/acaudwell/Gource#readme", OsShellLaunchKind.OpenUri));
     }
 
     [Test]
@@ -566,11 +565,11 @@ public sealed class GourcePluginTests
         }
     }
 
-    private static WinFormsShims.IOsShell? TryGetOsShell()
+    private static IOsShell? TryGetOsShell()
     {
         try
         {
-            return WinFormsShims.ShimHost.OsShell;
+            return DesktopServices.OsShell;
         }
         catch (InvalidOperationException)
         {
@@ -597,11 +596,11 @@ public sealed class GourcePluginTests
         }
     }
 
-    private sealed class StubOsShell : WinFormsShims.IOsShell
+    private sealed class StubOsShell : IOsShell
     {
-        public List<(string Target, WinFormsShims.OsShellLaunchKind Kind)> Launches { get; } = [];
+        public List<(string Target, OsShellLaunchKind Kind)> Launches { get; } = [];
 
-        public bool TryLaunch(string target, WinFormsShims.OsShellLaunchKind kind)
+        public bool TryLaunch(string target, OsShellLaunchKind kind)
         {
             Launches.Add((target, kind));
             return true;

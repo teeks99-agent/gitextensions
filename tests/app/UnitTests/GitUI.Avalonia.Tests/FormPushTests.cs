@@ -27,7 +27,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using SourceDataGridView = GitUI.Compat.WinFormsControls.DataGridView;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -340,10 +339,10 @@ public sealed class FormPushTests
 
         module.InvalidateGitSettings();
         TestConsoleCommandRecorder recorder = TestConsoleCommandRecorder.Install(_serviceContainer);
-        FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo shellField = typeof(DesktopServices).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), OsShellLaunchKind.OpenUri).Returns(true);
         bool closeProcessDialog = AppSettings.CloseProcessDialog;
         bool dontConfirmNewBranch = AppSettings.DontConfirmPushNewBranch.Value;
         bool dontConfirmTracking = AppSettings.DontConfirmAddTrackingRef.Value;
@@ -351,7 +350,7 @@ public sealed class FormPushTests
 
         try
         {
-            WinFormsShims.ShimHost.OsShell = shell;
+            DesktopServices.OsShell = shell;
             AppSettings.CloseProcessDialog.Value = true;
             AppSettings.DontConfirmPushNewBranch.Value = true;
             AppSettings.DontConfirmAddTrackingRef.Value = true;
@@ -365,11 +364,11 @@ public sealed class FormPushTests
             recorder.Arguments.Should().ContainSingle();
             if (expectedUrl is null)
             {
-                shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>());
+                shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<OsShellLaunchKind>());
             }
             else
             {
-                shell.Received(1).TryLaunch(expectedUrl, WinFormsShims.OsShellLaunchKind.OpenUri);
+                shell.Received(1).TryLaunch(expectedUrl, OsShellLaunchKind.OpenUri);
             }
         }
         finally

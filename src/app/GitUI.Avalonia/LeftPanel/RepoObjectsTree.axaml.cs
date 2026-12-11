@@ -29,7 +29,6 @@ using GitUIPluginInterfaces;
 using ResourceManager;
 using ResourceManager.Hotkey;
 using TreeNode = Avalonia.Controls.TreeViewItem;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.LeftPanel;
 
@@ -183,7 +182,7 @@ public sealed partial class RepoObjectsTree : GitModuleControl
             search.TextChanged += OnBranchCriterionChanged;
             search.KeyDown += TxtBranchCriterion_KeyDown;
 
-            search.SearchBoxBorderStyle = WinFormsShims.BorderStyle.FixedSingle;
+            search.SearchBoxBorderStyle = SearchBoxBorder.FixedSingle;
             search.SearchBoxBorderDefaultColor = System.Drawing.Color.LightGray.AdaptBackColor();
             search.SearchBoxBorderHoveredColor = System.Drawing.SystemColors.Highlight;
             search.SearchBoxBorderFocusedColor = System.Drawing.SystemColors.HotTrack;

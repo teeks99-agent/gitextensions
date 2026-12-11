@@ -18,7 +18,6 @@ using Microsoft;
 using ResourceManager;
 using GroupBox = GitUI.Compat.WinFormsControls.GroupBox;
 using TableLayoutPanel = GitUI.Compat.WinFormsControls.TableLayoutPanel;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -146,9 +145,9 @@ public sealed partial class FormClone : GitExtensionsDialog
             // Use the clipboard text as a potential source URL.
             try
             {
-                if (WinFormsShims.Clipboard.ContainsText())
+                if (DesktopServices.Clipboard.ContainsText())
                 {
-                    string text = WinFormsShims.Clipboard.GetText() ?? string.Empty;
+                    string text = DesktopServices.Clipboard.GetText() ?? string.Empty;
 
                     // See if it's a valid URL.
                     if (TryExtractUrl(text, out string possibleURL))

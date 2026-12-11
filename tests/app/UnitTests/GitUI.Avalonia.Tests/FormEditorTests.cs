@@ -24,7 +24,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -81,10 +80,10 @@ public sealed class FormEditorTests
         using AppSettingsTestScope settings = new();
         string path = Path.Combine(_workingDirectory, ".gitignore");
         File.WriteAllText(path, "# original ignore");
-        WinFormsShims.IOsShell previous = WinFormsShims.ShimHost.OsShell;
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        shell.TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        IOsShell previous = DesktopServices.OsShell;
+        IOsShell shell = Substitute.For<IOsShell>();
+        shell.TryLaunch(Arg.Any<string>(), OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
         using InitializedTestForm owner = new();
         owner.Show();
         try
@@ -100,7 +99,7 @@ public sealed class FormEditorTests
                 form.PressKey(Key.Tab, PhysicalKey.Tab, RawInputModifiers.Shift);
                 patterns.IsFocused.Should().BeTrue();
                 form.PressKey(Key.Enter, PhysicalKey.Enter);
-                shell.Received(1).TryLaunch("https://github.com/github/gitignore", WinFormsShims.OsShellLaunchKind.OpenUri);
+                shell.Received(1).TryLaunch("https://github.com/github/gitignore", OsShellLaunchKind.OpenUri);
 
                 form.ClickControl(controls.Editor.TextEditor.TextArea);
                 form.PressKey(Key.End, PhysicalKey.End, RawInputModifiers.Control);
@@ -134,7 +133,7 @@ public sealed class FormEditorTests
         finally
         {
             owner.Close();
-            WinFormsShims.ShimHost.OsShell = previous;
+            DesktopServices.OsShell = previous;
         }
     }
 

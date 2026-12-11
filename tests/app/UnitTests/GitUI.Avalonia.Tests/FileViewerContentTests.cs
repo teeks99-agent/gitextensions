@@ -3400,16 +3400,15 @@ public sealed class FileViewerContentTests
         AppSettings.TestAccessor settingsAccessor = AppSettings.GetTestAccessor();
         string originalExecutablePath = settingsAccessor.ApplicationExecutablePath;
         FormCommit? form = null;
-        Dictionary<FieldInfo, object?> originalServices = typeof(GitExtensions.Shims.WinForms.ShimHost)
+        Dictionary<FieldInfo, object?> originalServices = typeof(DesktopServices)
             .GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
-            .Concat(typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public))
             .Where(field => !field.IsInitOnly && !field.IsLiteral)
             .ToDictionary(field => field, field => field.GetValue(null));
         try
         {
             settingsAccessor.ApplicationExecutablePath = Path.Combine(AppContext.BaseDirectory, "GitExtensions.Avalonia.exe");
-            ShimServices.Install(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
-            GitExtensions.Shims.WinForms.ShimHost.OsShell = GitTestIsolation.DesktopShell;
+            AvaloniaDesktopServices.Install(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+            DesktopServices.OsShell = GitTestIsolation.DesktopShell;
             AppSettings.DiffDisplayAppearance.Value = DiffDisplayAppearance.Patch;
             _module.SetSetting("core.autocrlf", "false");
             _module.SetSetting("core.filemode", "false");

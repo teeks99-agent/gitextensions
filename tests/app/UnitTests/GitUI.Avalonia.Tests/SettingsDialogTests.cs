@@ -41,7 +41,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -1166,13 +1165,13 @@ public sealed class SettingsDialogTests
     public void GitConfigAdvancedSettingsPage_should_open_documentation_on_click_release()
     {
         using GitConfigAdvancedSettingsPage page = new();
-        System.Reflection.FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField(
+        System.Reflection.FieldInfo shellField = typeof(DesktopServices).GetField(
             "_osShell", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell shell = Substitute.For<IOsShell>();
         const string url = "https://git-scm.com/docs/git-config#Documentation/git-config.txt-pullff";
-        shell.TryLaunch(url, WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        shell.TryLaunch(url, OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
 
         try
         {
@@ -1184,10 +1183,10 @@ public sealed class SettingsDialogTests
             AutomationProperties.GetName(help).Should().Be(settingName);
             help.ClickMode.Should().Be(ClickMode.Release);
             help.Focusable.Should().BeFalse();
-            shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>());
+            shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<OsShellLaunchKind>());
 
             help.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            shell.Received(1).TryLaunch(url, WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch(url, OsShellLaunchKind.OpenUri);
         }
         finally
         {
@@ -1767,11 +1766,11 @@ public sealed class SettingsDialogTests
     [TestCase("PrioRemoteNamesHelp", "sorting-sort-prioritized-remotes")]
     public void Sorting_settings_should_open_the_original_help_section(string controlName, string section)
     {
-        WinFormsShims.IOsShell originalShell = WinFormsShims.ShimHost.OsShell;
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell originalShell = DesktopServices.OsShell;
+        IOsShell shell = Substitute.For<IOsShell>();
         string url = GitUI.UserManual.UserManual.UrlFor("settings", section);
-        shell.TryLaunch(url, WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        shell.TryLaunch(url, OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
         SortingSettingsPage page = new();
         Window window = new() { Width = 740, Height = 410, Content = page };
         try
@@ -1780,23 +1779,23 @@ public sealed class SettingsDialogTests
             Dispatcher.UIThread.RunJobs();
             window.ClickControl(page.FindControl<Control>(controlName)!);
 
-            shell.Received(1).TryLaunch(url, WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch(url, OsShellLaunchKind.OpenUri);
         }
         finally
         {
             window.Close();
-            WinFormsShims.ShimHost.OsShell = originalShell;
+            DesktopServices.OsShell = originalShell;
         }
     }
 
     [AvaloniaTest]
     public void Settings_link_should_keep_its_original_text_range_and_use_its_manual_anchor()
     {
-        WinFormsShims.IOsShell originalShell = WinFormsShims.ShimHost.OsShell;
-        WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
+        IOsShell originalShell = DesktopServices.OsShell;
+        IOsShell shell = Substitute.For<IOsShell>();
         string url = GitUI.UserManual.UserManual.UrlFor("settings", "sorting");
-        shell.TryLaunch(url, WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        WinFormsShims.ShimHost.OsShell = shell;
+        shell.TryLaunch(url, OsShellLaunchKind.OpenUri).Returns(true);
+        DesktopServices.OsShell = shell;
         SettingsLinkLabel control = new()
         {
             Text = "Open settings now",
@@ -1825,12 +1824,12 @@ public sealed class SettingsDialogTests
             Dispatcher.UIThread.RunJobs();
             info.IsVisible.Should().BeTrue();
             window.ClickControl(info);
-            shell.Received(1).TryLaunch(url, WinFormsShims.OsShellLaunchKind.OpenUri);
+            shell.Received(1).TryLaunch(url, OsShellLaunchKind.OpenUri);
         }
         finally
         {
             window.Close();
-            WinFormsShims.ShimHost.OsShell = originalShell;
+            DesktopServices.OsShell = originalShell;
         }
     }
 
