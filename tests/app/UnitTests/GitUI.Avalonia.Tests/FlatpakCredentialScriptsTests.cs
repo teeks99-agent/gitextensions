@@ -5,7 +5,10 @@ using GitCommands;
 
 namespace GitExtensionsTests;
 
+// The Flatpak scripts run in a Linux sandbox. On Windows, Git Bash reads a Git in the install's
+// bin folder as /bin/git.exe and resolves /bin to usr/bin, where there is no Git.
 [TestFixture]
+[Platform(Exclude = "Win")]
 public sealed class FlatpakCredentialScriptsTests
 {
     [TestCase("bundled-builtin")]

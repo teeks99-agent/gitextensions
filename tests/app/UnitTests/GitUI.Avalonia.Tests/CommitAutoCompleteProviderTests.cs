@@ -31,8 +31,10 @@ public sealed class CommitAutoCompleteProviderTests
 
         _workingDirectory = Path.Combine(Path.GetTempPath(), $"GitExtensions.AutoComplete.Tests-{Guid.NewGuid():N}");
         string relativePath = Path.GetRelativePath(FindRepositoryRoot(), _workingDirectory);
-        relativePath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal).Should().BeTrue(
-            "the provider audit repository must live outside the working tree");
+
+        // On another drive, as on the Windows CI runners, the relative path is the full path.
+        (Path.IsPathRooted(relativePath) || relativePath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Should().BeTrue("the provider audit repository must live outside the working tree");
         Directory.CreateDirectory(_workingDirectory);
     }
 
