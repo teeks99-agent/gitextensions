@@ -66,6 +66,25 @@ jobs:
         --blame-hang --blame-hang-timeout 2m
         --logger trx --results-directory artifacts/TestResults
 
+    - name: Report failed tests
+      if: ${{ failure() }}
+      shell: pwsh
+      run: |
+        # Show the failed tests on the run page: the names in one annotation, details for the first few.
+        $failed = foreach ($file in Get-ChildItem artifacts/TestResults -Filter *.trx -Recurse -ErrorAction SilentlyContinue) {
+          [xml]$trx = Get-Content -Raw $file.FullName
+          @($trx.TestRun.Results.UnitTestResult) | Where-Object { $_.outcome -eq 'Failed' } |
+            ForEach-Object { [pscustomobject]@{ Name = $_.testName; Message = [string]$_.Output.ErrorInfo.Message } }
+        }
+        if (-not $failed) { return }
+        function Format-Command([string]$text) { $text.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A') }
+        $names = @($failed.Name | Sort-Object -Unique)
+        Write-Output "::error title=$($names.Count) failed tests::$(Format-Command ($names -join "`n"))"
+        foreach ($test in $failed | Select-Object -First 9) {
+          $message = if ($test.Message.Length -gt 2000) { $test.Message.Substring(0, 2000) + '...' } else { $test.Message }
+          Write-Output "::error title=$((Format-Command $test.Name).Replace(':', '%3A').Replace(',', '%2C'))::$(Format-Command $message)"
+        }
+
     - name: Upload test results
       if: ${{ !cancelled() }}
       uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
