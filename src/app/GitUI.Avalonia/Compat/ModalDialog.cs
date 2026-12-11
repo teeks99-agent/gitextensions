@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using WinFormsShims = GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitUI.Compat;
 
@@ -59,20 +59,22 @@ internal sealed class ModalDialog : IDisposable
 
     internal static Window? ActiveWindow => Scopes.LastOrDefault(scope => scope._dialog?.IsVisible == true)?._dialog;
 
-    internal static Window? ResolveOwner(WinFormsShims.IWin32Window? owner, IClassicDesktopStyleApplicationLifetime? desktop = null)
+    internal static Window? ResolveOwner(IDialogOwner? owner, IClassicDesktopStyleApplicationLifetime? desktop = null)
     {
         Window? window = GetOwnerWindow(owner, desktop);
         return window is { IsVisible: true, PlatformImpl: not null } ? window : null;
     }
 
-    private static Window? GetOwnerWindow(WinFormsShims.IWin32Window? owner, IClassicDesktopStyleApplicationLifetime? desktop)
+    private static Window? GetOwnerWindow(IDialogOwner? owner, IClassicDesktopStyleApplicationLifetime? desktop)
         => owner switch
         {
             Window direct => direct,
             Visual visual => ApplicationForms.FindTopLevel(visual) as Window,
             null => ActiveWindow ?? FindActiveWindow()
                 ?? (desktop ?? Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow,
-            _ => ApplicationForms.FindWindow(owner.Handle),
+
+            // Only the application's windows and controls have a window to own a dialog.
+            _ => null,
         };
 
     internal static async Task<TResult?> ShowAsync<TResult>(Window dialog, Window? owner)
@@ -102,7 +104,7 @@ internal sealed class ModalDialog : IDisposable
     }
 
     internal static TResult Show<TResult>(
-        WinFormsShims.IWin32Window? owner,
+        IDialogOwner? owner,
         Func<Window?, Task<TResult>> show,
         TResult canceled,
         IClassicDesktopStyleApplicationLifetime? desktop = null,

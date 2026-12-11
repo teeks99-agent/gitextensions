@@ -23,7 +23,6 @@ using GitUI.Compat;
 using Microsoft;
 using ResourceManager;
 using MessageBoxes = GitUI.MessageBoxes;
-using MessageBoxDefaultButton = GitExtensions.Shims.WinForms.MessageBoxDefaultButton;
 using Report = BugReporter.Info.Report;
 using ToolTip = GitUI.Compat.Components.ToolTip;
 
@@ -96,7 +95,7 @@ Send report?");
         InitializeComplete();
     }
 
-    public DialogResult ShowDialog(IWin32Window? owner, SerializableException exception, string exceptionInfo, string environmentInfo, bool canIgnore, bool showIgnore, bool focusDetails)
+    public DialogResult ShowDialog(IDialogOwner? owner, SerializableException exception, string exceptionInfo, string environmentInfo, bool canIgnore, bool showIgnore, bool focusDetails)
     {
         _lastException = exception;
         _lastReport = new Report(_lastException);

@@ -248,9 +248,9 @@ public sealed class BuildServerIntegrationTests
         StubClipboard clipboard = new("https://dev.azure.com/copied/project/_build/results?buildId=42&view=results");
         StubMessageBoxHost messageBoxes = new();
         WinFormsShims.IClipboard? originalClipboard = TryGetClipboard();
-        WinFormsShims.IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
+        IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
         WinFormsShims.ShimHost.Clipboard = clipboard;
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxes;
+        DesktopServices.MessageBoxHost = messageBoxes;
         apiToken.Text = string.Empty;
         try
         {
@@ -264,7 +264,7 @@ public sealed class BuildServerIntegrationTests
         finally
         {
             WinFormsShims.ShimHost.Clipboard = originalClipboard ?? new StubClipboard(string.Empty);
-            WinFormsShims.ShimHost.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
+            DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
 
         return;
@@ -281,11 +281,11 @@ public sealed class BuildServerIntegrationTests
             }
         }
 
-        static WinFormsShims.IMessageBoxHost? TryGetMessageBoxHost()
+        static IMessageBoxHost? TryGetMessageBoxHost()
         {
             try
             {
-                return WinFormsShims.ShimHost.MessageBoxHost;
+                return DesktopServices.MessageBoxHost;
             }
             catch (InvalidOperationException)
             {
@@ -404,9 +404,9 @@ public sealed class BuildServerIntegrationTests
             """<buildType id="BuildA" name="Build A" projectId="ProjectA" />""");
 
         WinFormsShims.IClipboard? originalClipboard = TryGetClipboard();
-        WinFormsShims.IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
+        IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
         StubMessageBoxHost messageBoxes = new();
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxes;
+        DesktopServices.MessageBoxHost = messageBoxes;
         try
         {
             WinFormsShims.ShimHost.Clipboard = new StubClipboard("not a TeamCity build URL");
@@ -425,7 +425,7 @@ public sealed class BuildServerIntegrationTests
         finally
         {
             WinFormsShims.ShimHost.Clipboard = originalClipboard ?? new StubClipboard(string.Empty);
-            WinFormsShims.ShimHost.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
+            DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
 
         return;
@@ -442,11 +442,11 @@ public sealed class BuildServerIntegrationTests
             }
         }
 
-        static WinFormsShims.IMessageBoxHost? TryGetMessageBoxHost()
+        static IMessageBoxHost? TryGetMessageBoxHost()
         {
             try
             {
-                return WinFormsShims.ShimHost.MessageBoxHost;
+                return DesktopServices.MessageBoxHost;
             }
             catch (InvalidOperationException)
             {
@@ -503,10 +503,10 @@ public sealed class BuildServerIntegrationTests
             buttonOK.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             chooser.TeamCityProjectName.Should().Be("ProjectA");
             chooser.TeamCityBuildIdFilter.Should().Be("BuildA");
-            chooser.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            chooser.DialogResult.Should().Be(DialogResult.OK);
 
             buttonCancel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            chooser.DialogResult.Should().Be(WinFormsShims.DialogResult.Cancel);
+            chooser.DialogResult.Should().Be(DialogResult.Cancel);
         }
         finally
         {
@@ -847,7 +847,7 @@ public sealed class BuildServerIntegrationTests
 
         form.FindControl<Button>(save ? "buttonOK" : "buttonCancel")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-        form.DialogResult.Should().Be(save ? WinFormsShims.DialogResult.OK : WinFormsShims.DialogResult.Cancel);
+        form.DialogResult.Should().Be(save ? DialogResult.OK : DialogResult.Cancel);
         form.BuildServerCredentials.Should().BeSameAs(credentials);
         credentials.BuildServerCredentialsType.Should().Be(save ? BuildServerCredentialsType.BearerToken : BuildServerCredentialsType.UsernameAndPassword);
         credentials.Username.Should().Be(save ? "draft user" : "saved user");
@@ -1009,20 +1009,20 @@ public sealed class BuildServerIntegrationTests
         }
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 

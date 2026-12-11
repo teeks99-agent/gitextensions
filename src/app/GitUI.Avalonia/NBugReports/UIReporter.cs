@@ -11,7 +11,6 @@ using GitExtensions.Platform.Terminal;
 using GitUI.CommandsDialogs;
 using GitUI.Compat;
 using Form = Avalonia.Controls.Window;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.NBugReports;
 
@@ -64,13 +63,10 @@ internal sealed class UIReporter : IBugReporter
         => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.FirstOrDefault(window => window.IsActive)
            ?? (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
 
-    private static IntPtr OwnerFormHandle
-        => (OwnerForm as WinFormsShims.IWin32Window)?.Handle ?? IntPtr.Zero;
-
     private static IBugReportLauncher BugReportLauncher { get; set; } = new AvaloniaBugReportLauncher();
 
     // parity-scaffolding: lets the isolated conformance probe choose a real page action without opening an unattended modal window.
-    private static Func<WinFormsShims.IWin32Window?, TaskDialogPage, TaskDialogButton> TaskDialogPresenter { get; set; } = TaskDialog.ShowDialog;
+    private static Func<IDialogOwner?, TaskDialogPage, TaskDialogButton> TaskDialogPresenter { get; set; } = TaskDialog.ShowDialog;
 
     // parity-scaffolding: prevents the isolated conformance probe from starting an uncontrolled replacement process.
     private static Action RestartApplication { get; set; } = RestartGE;
@@ -190,7 +186,7 @@ internal sealed class UIReporter : IBugReporter
         };
         taskDialogCommandLink.Click += (s, e) =>
         {
-            ShowNBug(OwnerForm as WinFormsShims.IWin32Window, exception, operationInfo.IsExternalOperation, operationInfo.IsUserExternalOperation, operationInfo.IsTerminating);
+            ShowNBug(OwnerForm as IDialogOwner, exception, operationInfo.IsExternalOperation, operationInfo.IsUserExternalOperation, operationInfo.IsTerminating);
         };
         page.Buttons.Add(taskDialogCommandLink);
 
@@ -236,7 +232,7 @@ internal sealed class UIReporter : IBugReporter
         if (!IsDotNetFrameworkAssembly(fileName) && !IsVCRuntimeDll(fileName))
         {
             TaskDialogCommandLinkButton reportButton = new(text: TranslatedStrings.ReportIssue, descriptionText: TranslatedStrings.ReportReproducedIssueDescription);
-            reportButton.Click += (_, _) => ShowNBug(OwnerForm as WinFormsShims.IWin32Window, exception, isExternalOperation: false, isUserExternalOperation: false, isTerminating);
+            reportButton.Click += (_, _) => ShowNBug(OwnerForm as IDialogOwner, exception, isExternalOperation: false, isUserExternalOperation: false, isTerminating);
             page.Buttons.Add(reportButton);
         }
 
@@ -333,7 +329,7 @@ internal sealed class UIReporter : IBugReporter
     {
         ArgumentNullException.ThrowIfNull(exception.InnerException);
 
-        TaskDialogButton button = TaskDialogPresenter(OwnerForm as WinFormsShims.IWin32Window, CreateDubiousOwnershipReport(exception));
+        TaskDialogButton button = TaskDialogPresenter(OwnerForm as IDialogOwner, CreateDubiousOwnershipReport(exception));
         if (button == TaskDialogButton.Cancel || button == TaskDialogButton.Close)
         {
             RepositoryPresenter(OwnerForm, null);
@@ -343,7 +339,7 @@ internal sealed class UIReporter : IBugReporter
     /// <inheritdoc />
     public void ReportError(Exception exception, string rootError, StringBuilder text, OperationInfo operationInfo)
     {
-        TaskDialogPresenter(OwnerForm as WinFormsShims.IWin32Window, CreateErrorReport(exception, rootError, text, operationInfo));
+        TaskDialogPresenter(OwnerForm as IDialogOwner, CreateErrorReport(exception, rootError, text, operationInfo));
     }
 
     /// <inheritdoc />
@@ -360,7 +356,7 @@ internal sealed class UIReporter : IBugReporter
         }
 
         IgnoreFailedToLoadAnAssembly = true;
-        TaskDialogPresenter(OwnerForm as WinFormsShims.IWin32Window, CreateFailedToLoadAnAssemblyReport(exception, isTerminating));
+        TaskDialogPresenter(OwnerForm as IDialogOwner, CreateFailedToLoadAnAssemblyReport(exception, isTerminating));
 
         return true;
 
@@ -378,9 +374,9 @@ internal sealed class UIReporter : IBugReporter
         }
     }
 
-    private static void ShowNBug(WinFormsShims.IWin32Window? owner, Exception exception, bool isExternalOperation, bool isUserExternalOperation, bool isTerminating)
+    private static void ShowNBug(IDialogOwner? owner, Exception exception, bool isExternalOperation, bool isUserExternalOperation, bool isTerminating)
     {
-        WinFormsShims.DialogResult result = BugReportLauncher.Show(
+        DialogResult result = BugReportLauncher.Show(
             owner as Window,
             exception,
             exception.GetExceptionInfo().ToString(),
@@ -388,7 +384,7 @@ internal sealed class UIReporter : IBugReporter
             canIgnore: !isTerminating,
             showIgnore: isExternalOperation,
             focusDetails: isUserExternalOperation);
-        if (isTerminating || result == WinFormsShims.DialogResult.Abort)
+        if (isTerminating || result == DialogResult.Abort)
         {
             ExitApplication(-1);
         }

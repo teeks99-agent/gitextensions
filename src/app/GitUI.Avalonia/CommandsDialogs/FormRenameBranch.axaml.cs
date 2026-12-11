@@ -4,7 +4,6 @@ using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtUtils;
 using GitUI.HelperDialogs;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -63,13 +62,13 @@ public sealed partial class FormRenameBranch : GitModuleForm
 
         if (newName == _oldName)
         {
-            DialogResult = WinFormsShims.DialogResult.Cancel;
+            DialogResult = DialogResult.Cancel;
             return;
         }
 
         ArgumentString command = Commands.RenameBranch(_oldName, newName);
         bool success = FormProcess.ShowDialog(this, UICommands, arguments: command, Module.WorkingDir, input: null, useDialogSettings: true);
 
-        DialogResult = success ? WinFormsShims.DialogResult.OK : WinFormsShims.DialogResult.None;
+        DialogResult = success ? DialogResult.OK : DialogResult.None;
     }
 }

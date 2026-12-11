@@ -17,7 +17,6 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -229,8 +228,8 @@ public partial class FormSubmodules : GitModuleForm
                 this,
                 _removeSelectedSubmodule.Text,
                 _removeSelectedSubmoduleCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Warning) != WinFormsShims.DialogResult.Yes)
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning) != DialogResult.Yes)
         {
             return;
         }

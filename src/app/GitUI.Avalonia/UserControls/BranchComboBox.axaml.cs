@@ -8,7 +8,6 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using Microsoft;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
@@ -75,8 +74,8 @@ public partial class BranchComboBox : GitExtensionsControl
                 MessageBoxes.Show(
                     string.Format(_branchCheckoutError.Text, branch),
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
             else
             {
@@ -129,7 +128,7 @@ public partial class BranchComboBox : GitExtensionsControl
             formSelectMultipleBranches.SelectBranch(branch.CompleteName ?? branch.Name);
         }
 
-        WinFormsShims.IWin32Window? owner = ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window;
+        IDialogOwner? owner = ApplicationForms.FindTopLevel(this) as IDialogOwner;
         formSelectMultipleBranches.ShowDialog(owner);
         branches.SelectedItem = null;
 

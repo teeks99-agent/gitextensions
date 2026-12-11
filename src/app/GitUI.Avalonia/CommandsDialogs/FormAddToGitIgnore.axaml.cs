@@ -7,7 +7,6 @@ using GitExtensions.Extensibility.Translations;
 using GitUI.Compat;
 using Microsoft;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -59,7 +58,7 @@ public sealed partial class FormAddToGitIgnore : GitModuleForm
         AddToIgnore.Click += AddToIgnoreClick;
 
         // Avalonia's IsCancel shortcut raises Click without assigning the dialog result.
-        btnCancel.Click += (_, _) => DialogResult = WinFormsShims.DialogResult.Cancel;
+        btnCancel.Click += (_, _) => DialogResult = DialogResult.Cancel;
         FilePattern.TextChanged += FilePattern_TextChanged;
     }
 
@@ -114,7 +113,7 @@ public sealed partial class FormAddToGitIgnore : GitModuleForm
         catch (Exception ex)
         {
             // Keep the native editor open so the same patterns can be retried.
-            MessageBoxes.Show(this, ex.ToString(), TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, ex.ToString(), TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 

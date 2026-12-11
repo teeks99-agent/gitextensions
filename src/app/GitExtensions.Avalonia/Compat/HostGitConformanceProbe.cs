@@ -23,7 +23,6 @@ using GitUI.CommandsDialogs.SettingsDialog;
 using GitUI.CommandsDialogs.SettingsDialog.Pages;
 using GitUI.Compat;
 using GitUIPluginInterfaces.BuildServerIntegration;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensions.Compat;
 
@@ -135,7 +134,7 @@ internal static class HostGitConformanceProbe
                 Dispatcher.UIThread.Post(() => _ = ConfigureDialogAsync(settings, enabled, configureEditor, report, completion), DispatcherPriority.Background);
             }
         });
-        bool saved = commands.StartSettingsDialog(owner as WinFormsShims.IWin32Window, GitSettingsPage.GetPageReference());
+        bool saved = commands.StartSettingsDialog(owner as IDialogOwner, GitSettingsPage.GetPageReference());
         Require(opened, "The production settings command did not open its dialog.");
         await completion.Task;
         Require(saved, "The production settings command did not report a successful save.");

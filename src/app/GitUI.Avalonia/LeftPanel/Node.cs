@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI.Compat;
 using GitUI.LeftPanel.Interfaces;
@@ -53,7 +54,7 @@ internal abstract class Node : NodeBase, INode
     /// </summary>
     protected TreeView? OwnerTreeView => Owner.FindControl<TreeView>("treeMain");
 
-    protected IWin32Window? ParentWindow()
+    protected IDialogOwner? ParentWindow()
         => Owner;
 
     protected virtual string DisplayText()

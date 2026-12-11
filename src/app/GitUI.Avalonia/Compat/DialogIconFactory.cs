@@ -2,20 +2,20 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using GitExtensions.Extensibility;
 using GitUI.Properties;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.Compat;
 
 internal static class DialogIconFactory
 {
-    public static Control? Create(WinFormsShims.MessageBoxIcon icon)
+    public static Control? Create(MessageBoxIcon icon)
         => icon switch
         {
-            WinFormsShims.MessageBoxIcon.Error => CreateImage(Images.StatusBadgeError),
-            WinFormsShims.MessageBoxIcon.Question => CreateQuestion(),
-            WinFormsShims.MessageBoxIcon.Warning => CreateImage(Images.Warning),
-            WinFormsShims.MessageBoxIcon.Information => CreateImage(Images.Information),
+            MessageBoxIcon.Error => CreateImage(Images.StatusBadgeError),
+            MessageBoxIcon.Question => CreateQuestion(),
+            MessageBoxIcon.Warning => CreateImage(Images.Warning),
+            MessageBoxIcon.Information => CreateImage(Images.Information),
             _ => null,
         };
 

@@ -425,8 +425,8 @@ public partial class PatchGrid : GitModuleControl
             MessageBoxes.Show(
                 _unableToShowPatchDetails.Text,
                 TranslatedStrings.Error,
-                GitExtensions.Shims.WinForms.MessageBoxButtons.OK,
-                GitExtensions.Shims.WinForms.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 

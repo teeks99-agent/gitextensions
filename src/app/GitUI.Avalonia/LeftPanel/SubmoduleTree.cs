@@ -413,7 +413,7 @@ internal sealed class SubmoduleTree : Tree
         return infos.Count == 0;
     }
 
-    public void UpdateSubmodule(IWin32Window owner, SubmoduleNode node)
+    public void UpdateSubmodule(IDialogOwner owner, SubmoduleNode node)
         => UICommands.StartUpdateSubmoduleDialog(owner, node.LocalPath, node.SuperPath);
 
     public void OpenSubmodule(SubmoduleNode node)
@@ -422,13 +422,13 @@ internal sealed class SubmoduleTree : Tree
     public void OpenSubmoduleInGitExtensions(SubmoduleNode node)
         => node.LaunchGitExtensions();
 
-    public void ManageSubmodules(IWin32Window owner)
+    public void ManageSubmodules(IDialogOwner owner)
         => UICommands.StartSubmodulesDialog(owner);
 
-    public void SynchronizeSubmodules(IWin32Window owner)
+    public void SynchronizeSubmodules(IDialogOwner owner)
         => UICommands.StartSyncSubmodulesDialog(owner);
 
-    public void ResetSubmodule(IWin32Window owner, SubmoduleNode node)
+    public void ResetSubmodule(IDialogOwner owner, SubmoduleNode node)
     {
         // Native status updates can replace the node's information while the confirmation is open.
         IGitUICommands commands = UICommands;
@@ -445,10 +445,10 @@ internal sealed class SubmoduleTree : Tree
         module.ResetAllChanges(clean: resetType == CommandsDialogs.FormResetChanges.ActionEnum.ResetAndDelete);
     }
 
-    public void StashSubmodule(IWin32Window owner, SubmoduleNode node)
+    public void StashSubmodule(IDialogOwner owner, SubmoduleNode node)
         => UICommands.WithWorkingDirectory(node.Info.Path).StashSave(owner, AppSettings.IncludeUntrackedFilesInManualStash);
 
-    public void CommitSubmodule(IWin32Window owner, SubmoduleNode node)
+    public void CommitSubmodule(IDialogOwner owner, SubmoduleNode node)
         => UICommands.WithWorkingDirectory(node.Info.Path.EnsureTrailingPathSeparator()).StartCommitDialog(owner);
 
     private static string NormalizePath(string path)

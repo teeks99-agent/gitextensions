@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using GitExtensions.Compat;
-using GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 using GitUI.CommandsDialogs;
 using NSubstitute;
 

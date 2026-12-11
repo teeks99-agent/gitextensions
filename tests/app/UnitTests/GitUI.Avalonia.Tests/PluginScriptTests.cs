@@ -6,7 +6,6 @@ using GitExtensions.Extensibility.Plugins;
 using GitUI;
 using GitUI.ScriptsEngine;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -128,7 +127,7 @@ public class PluginScriptTests
         plugin.Execute(Arg.Any<GitUIEventArgs>()).Returns(true);
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(Substitute.For<IGitModule>());
-        WinFormsShims.IWin32Window owner = Substitute.For<WinFormsShims.IWin32Window>();
+        IDialogOwner owner = Substitute.For<IDialogOwner>();
         ILockableNotifier notifier = Substitute.For<ILockableNotifier>();
         commands.RepoChangedNotifier.Returns(notifier);
         ScriptInfo script = new()
@@ -145,15 +144,15 @@ public class PluginScriptTests
             },
         };
 
-        WinFormsShims.IMessageBoxHost dialogHost = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost dialogHost = Substitute.For<IMessageBoxHost>();
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
-        dialogHost.Show(owner, Arg.Any<string>(), Arg.Any<string>(), WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Question, Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
-            .Returns(_ => CompletePrompt(WinFormsShims.DialogResult.Yes, WinFormsShims.DialogResult.Cancel));
+        dialogHost.Show(owner, Arg.Any<string>(), Arg.Any<string>(), MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question, Arg.Any<MessageBoxDefaultButton>())
+            .Returns(_ => CompletePrompt(DialogResult.Yes, DialogResult.Cancel));
         IUserInputPrompt prompt = Substitute.For<IUserInputPrompt>();
         prompt.UserInput.Returns("value");
-        prompt.ShowDialog(owner).Returns(_ => CompletePrompt(WinFormsShims.DialogResult.OK, WinFormsShims.DialogResult.None));
+        prompt.ShowDialog(owner).Returns(_ => CompletePrompt(DialogResult.OK, DialogResult.None));
         PromptCreator promptCreator = new(prompt);
         commands.GetService(typeof(ISimplePromptCreator)).Returns(promptCreator);
         commands.GetService(typeof(IFilePromptCreator)).Returns(promptCreator);
@@ -162,7 +161,7 @@ public class PluginScriptTests
             PluginRegistry.Plugins.Add(plugin);
         }
 
-        WinFormsShims.ShimHost.MessageBoxHost = dialogHost;
+        DesktopServices.MessageBoxHost = dialogHost;
         try
         {
             bool result = ScriptsManager.ScriptRunner.RunScript(script, owner, commands, ScriptOptionsProviderBase.Default);
@@ -187,7 +186,7 @@ public class PluginScriptTests
             }
         }
 
-        WinFormsShims.DialogResult CompletePrompt(WinFormsShims.DialogResult accepted, WinFormsShims.DialogResult dismissed)
+        DialogResult CompletePrompt(DialogResult accepted, DialogResult dismissed)
         {
             if (switchRepository)
             {

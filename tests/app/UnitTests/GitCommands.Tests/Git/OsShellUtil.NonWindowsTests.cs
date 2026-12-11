@@ -1,4 +1,5 @@
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Shims.WinForms;
 
 namespace GitCommandsTests.Git;
@@ -15,7 +16,7 @@ public sealed class OsShellUtilNonWindowsTests
         _osShell = new RecordingOsShell();
         _messageBox = new RecordingMessageBoxHost();
         ShimHost.OsShell = _osShell;
-        ShimHost.MessageBoxHost = _messageBox;
+        DesktopServices.MessageBoxHost = _messageBox;
     }
 
     [TestCase(nameof(OsShellUtil.Open), "/tmp/file.txt", OsShellLaunchKind.Open)]
@@ -92,7 +93,7 @@ public sealed class OsShellUtilNonWindowsTests
         public List<string> Messages { get; } = [];
 
         public DialogResult Show(
-            IWin32Window? owner,
+            IDialogOwner? owner,
             string? text,
             string? caption,
             MessageBoxButtons buttons,

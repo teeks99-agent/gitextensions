@@ -10,6 +10,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtUtils.GitUI.Theming;
 using GitUI;
@@ -25,7 +26,6 @@ using ImagesResxToAvalonia;
 using Microsoft.VisualStudio.Threading;
 using DrawingColor = System.Drawing.Color;
 using KnownColor = System.Drawing.KnownColor;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -347,14 +347,14 @@ public sealed class ImageResourceTests
     [AvaloniaTest]
     public void Dialog_icons_should_preserve_each_supported_semantic()
     {
-        DialogIconFactory.Create(WinFormsShims.MessageBoxIcon.None).Should().BeNull();
-        DialogIconFactory.Create(WinFormsShims.MessageBoxIcon.Information)
+        DialogIconFactory.Create(MessageBoxIcon.None).Should().BeNull();
+        DialogIconFactory.Create(MessageBoxIcon.Information)
             .Should().BeOfType<Image>().Which.Source.Should().BeSameAs(Images.Information);
-        DialogIconFactory.Create(WinFormsShims.MessageBoxIcon.Warning)
+        DialogIconFactory.Create(MessageBoxIcon.Warning)
             .Should().BeOfType<Image>().Which.Source.Should().BeSameAs(Images.Warning);
-        DialogIconFactory.Create(WinFormsShims.MessageBoxIcon.Error)
+        DialogIconFactory.Create(MessageBoxIcon.Error)
             .Should().BeOfType<Image>().Which.Source.Should().BeSameAs(Images.StatusBadgeError);
-        DialogIconFactory.Create(WinFormsShims.MessageBoxIcon.Question).Should().BeOfType<Border>();
+        DialogIconFactory.Create(MessageBoxIcon.Question).Should().BeOfType<Border>();
 
         DialogIconFactory.Create(TaskDialogIcon.Information)
             .Should().BeOfType<Image>().Which.Source.Should().BeSameAs(Images.Information);

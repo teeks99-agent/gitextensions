@@ -2,7 +2,6 @@ using GitCommands;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtUtils;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensions.Plugins.CreateLocalBranches;
 
@@ -45,7 +44,7 @@ public partial class CreateLocalBranchesForm : ResourceManager.GitExtensionsForm
         if (references.Length == 0)
         {
             MessageBoxes.ShowError(this, "No remote branches found.");
-            DialogResult = WinFormsShims.DialogResult.Cancel;
+            DialogResult = DialogResult.Cancel;
             return;
         }
 
@@ -72,7 +71,7 @@ public partial class CreateLocalBranchesForm : ResourceManager.GitExtensionsForm
         }
 
         MessageBoxes.Show(this, string.Format("{0} local tracking branches have been created/updated.", references.Length),
-            "Information", WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Information);
+            "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
         Close();
     }
 }

@@ -64,13 +64,13 @@ public sealed class FormEditorTests
         _commands = new GitUICommands(_serviceContainer, module);
 
         _stubMessageBoxHost = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _stubMessageBoxHost;
+        DesktopServices.MessageBoxHost = _stubMessageBoxHost;
     }
 
     [TearDown]
     public void TearDown()
     {
-        WinFormsShims.ShimHost.MessageBoxHost = new StubMessageBoxHost { Result = WinFormsShims.DialogResult.OK };
+        DesktopServices.MessageBoxHost = new StubMessageBoxHost { Result = DialogResult.OK };
         _serviceContainer.Dispose();
         TestDirectory.Delete(_workingDirectory);
     }
@@ -282,13 +282,13 @@ public sealed class FormEditorTests
             editor.SelectionLength.Should().Be(4);
             form.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, keySymbol: null);
             form.IsVisible.Should().BeFalse();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
         finally
         {
             if (form.IsVisible)
             {
-                _stubMessageBoxHost.Result = WinFormsShims.DialogResult.No;
+                _stubMessageBoxHost.Result = DialogResult.No;
                 form.Close();
             }
         }
@@ -355,7 +355,7 @@ public sealed class FormEditorTests
             editor.TextArea.Focus().Should().BeTrue();
             editor.Text += " edited";
             editor.Select(0, 4);
-            _stubMessageBoxHost.Result = WinFormsShims.DialogResult.Cancel;
+            _stubMessageBoxHost.Result = DialogResult.Cancel;
             form.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, keySymbol: null);
             form.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, keySymbol: null);
 
@@ -363,18 +363,18 @@ public sealed class FormEditorTests
             form.IsVisible.Should().BeTrue();
             editor.SelectionLength.Should().Be(4);
 
-            _stubMessageBoxHost.Result = WinFormsShims.DialogResult.No;
+            _stubMessageBoxHost.Result = DialogResult.No;
             form.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, keySymbol: null);
             _stubMessageBoxHost.Messages.Should().HaveCount(2);
             form.IsVisible.Should().BeFalse();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.Cancel);
+            form.DialogResult.Should().Be(DialogResult.Cancel);
             File.ReadAllText(filePath, _commands.Module.FilesEncoding).Should().Be("initial text");
         }
         finally
         {
             if (form.IsVisible)
             {
-                _stubMessageBoxHost.Result = WinFormsShims.DialogResult.No;
+                _stubMessageBoxHost.Result = DialogResult.No;
                 form.Close();
             }
         }
@@ -394,24 +394,24 @@ public sealed class FormEditorTests
 
         accessor.FileViewer.IsReadOnly = false;
         accessor.FileViewer.TextEditor.Text += " edited";
-        _stubMessageBoxHost.Result = WinFormsShims.DialogResult.Cancel;
+        _stubMessageBoxHost.Result = DialogResult.Cancel;
 
         accessor.ConfirmClose().Should().BeFalse();
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+        form.DialogResult.Should().Be(DialogResult.None);
 
-        _stubMessageBoxHost.Result = WinFormsShims.DialogResult.No;
+        _stubMessageBoxHost.Result = DialogResult.No;
 
         accessor.ConfirmClose().Should().BeTrue();
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.Cancel);
+        form.DialogResult.Should().Be(DialogResult.Cancel);
         File.ReadAllText(filePath, _commands.Module.FilesEncoding).Should().Be("protected content");
         _stubMessageBoxHost.Messages.Should().OnlyContain(message => message == "Do you want to save changes?");
     }
 
     [AvaloniaTest]
-    [TestCase(WinFormsShims.DialogResult.Yes)]
-    [TestCase(WinFormsShims.DialogResult.No)]
-    [TestCase(WinFormsShims.DialogResult.Cancel)]
-    public async Task FormEditor_should_follow_the_close_answer_while_a_save_shortcut_is_queued(WinFormsShims.DialogResult answer)
+    [TestCase(DialogResult.Yes)]
+    [TestCase(DialogResult.No)]
+    [TestCase(DialogResult.Cancel)]
+    public async Task FormEditor_should_follow_the_close_answer_while_a_save_shortcut_is_queued(DialogResult answer)
     {
         string path = Path.Combine(_workingDirectory, "draft.txt");
         const string original = "original text";
@@ -424,7 +424,7 @@ public sealed class FormEditorTests
 
         controls.FileViewer.TextEditor.Text = draft;
         int prompts = 0;
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         using IDisposable modal = DialogTestSupport.OnMessageBoxOpened(dialog =>
         {
             prompts++;
@@ -436,13 +436,13 @@ public sealed class FormEditorTests
 
             form.KeyPress(Key.S, RawInputModifiers.Control, PhysicalKey.S, keySymbol: null);
             form.Close();
-            if (answer == WinFormsShims.DialogResult.Cancel)
+            if (answer == DialogResult.Cancel)
             {
                 dialog.Close();
             }
             else
             {
-                dialog.AnswerMessageBox(answer == WinFormsShims.DialogResult.Yes);
+                dialog.AnswerMessageBox(answer == DialogResult.Yes);
             }
         });
 
@@ -451,20 +451,20 @@ public sealed class FormEditorTests
             form.Close();
 
             prompts.Should().Be(1);
-            form.IsVisible.Should().Be(answer == WinFormsShims.DialogResult.Cancel);
+            form.IsVisible.Should().Be(answer == DialogResult.Cancel);
             form.DialogResult.Should().Be(answer switch
             {
-                WinFormsShims.DialogResult.Yes => WinFormsShims.DialogResult.OK,
-                WinFormsShims.DialogResult.No => WinFormsShims.DialogResult.Cancel,
-                _ => WinFormsShims.DialogResult.None,
+                DialogResult.Yes => DialogResult.OK,
+                DialogResult.No => DialogResult.Cancel,
+                _ => DialogResult.None,
             });
             controls.FileViewer.GetText().Should().Be(draft);
-            File.ReadAllText(path, _commands.Module.FilesEncoding).Should().Be(answer == WinFormsShims.DialogResult.Yes ? draft : original);
+            File.ReadAllText(path, _commands.Module.FilesEncoding).Should().Be(answer == DialogResult.Yes ? draft : original);
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = _stubMessageBoxHost;
-            _stubMessageBoxHost.Result = WinFormsShims.DialogResult.No;
+            DesktopServices.MessageBoxHost = _stubMessageBoxHost;
+            _stubMessageBoxHost.Result = DialogResult.No;
             form.Close();
         }
     }
@@ -573,20 +573,20 @@ public sealed class FormEditorTests
         condition().Should().BeTrue("the editor file should load before the timeout");
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Result { get; set; }
-        public Func<WinFormsShims.DialogResult>? Respond { get; set; }
+        public DialogResult Result { get; set; }
+        public Func<DialogResult>? Respond { get; set; }
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
             return Respond?.Invoke() ?? Result;

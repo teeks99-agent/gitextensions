@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.Composition;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Plugins;
 using GitExtensions.Plugins.ReleaseNotesGenerator.Properties;
@@ -20,7 +21,7 @@ public class ReleaseNotesGeneratorPlugin : GitPluginBase
     public override bool Execute(GitUIEventArgs args)
     {
         using ReleaseNotesGeneratorForm form = new(args);
-        if (form.ShowDialog(args.OwnerForm) == DialogResult.OK)
+        if (form.ShowDialog(args.Owner) == DialogResult.OK)
         {
             return true;
         }

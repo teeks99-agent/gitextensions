@@ -534,13 +534,13 @@ public sealed partial class FormCommit : GitModuleForm
             catch (FileNotFoundException ex)
             {
                 await this.SwitchToMainThreadAsync();
-                MessageBoxes.Show(this, string.Format(_templateNotFound.Text, ex.FileName), _templateNotFoundCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxes.Show(this, string.Format(_templateNotFound.Text, ex.FileName), _templateNotFoundCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 message = string.Empty;
             }
             catch (Exception ex)
             {
                 await this.SwitchToMainThreadAsync();
-                MessageBoxes.Show(this, ex.Message, _templateLoadErrorCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxes.Show(this, ex.Message, _templateLoadErrorCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 message = string.Empty;
             }
         }
@@ -833,7 +833,7 @@ public sealed partial class FormCommit : GitModuleForm
         }
     }
 
-    public void ShowDialogWhenChanges(IWin32Window? owner = null)
+    public void ShowDialogWhenChanges(IDialogOwner? owner = null)
     {
         ComputeUnstagedFiles(allChangedFiles =>
         {
@@ -1971,7 +1971,7 @@ public sealed partial class FormCommit : GitModuleForm
             {
                 // it is a merge commit, so user can commit just for merging two branches even the changeset is empty,
                 // but also user may forget to add files, so only ask for confirmation that user really wants to commit an empty changeset
-                if (MessageBoxes.Show(this, _noFilesStagedAndConfirmAnEmptyMergeCommit.Text, _noStagedChanges.Text, WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) != WinFormsShims.DialogResult.Yes)
+                if (MessageBoxes.Show(this, _noFilesStagedAndConfirmAnEmptyMergeCommit.Text, _noStagedChanges.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 {
                     return;
                 }
@@ -2060,14 +2060,14 @@ public sealed partial class FormCommit : GitModuleForm
 
         if (module.InTheMiddleOfConflictedMerge())
         {
-            MessageBoxes.Show(this, _mergeConflicts.Text, _mergeConflictsCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, _mergeConflicts.Text, _mergeConflictsCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
         string message = Message.Text ?? string.Empty;
         if (AppSettings.UseFormCommitMessage && (string.IsNullOrWhiteSpace(message) || message == _commitTemplate))
         {
-            MessageBoxes.Show(this, _enterCommitMessage.Text, _enterCommitMessageCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Asterisk);
+            MessageBoxes.Show(this, _enterCommitMessage.Text, _enterCommitMessageCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
             return;
         }
 
@@ -2158,13 +2158,13 @@ public sealed partial class FormCommit : GitModuleForm
                 if (!GitIndexPaths.StageFiles(superproject, [new GitItemStatus(submodulePath)], out string output)
                     && AppSettings.ShowErrorsWhenStagingFiles)
                 {
-                    MessageBoxes.Show(this, $"{submodulePath}{Environment.NewLine}{output}", _stageDetails.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxes.Show(this, $"{submodulePath}{Environment.NewLine}{output}", _stageDetails.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
 
             if (AppSettings.CloseCommitDialogAfterCommit)
             {
-                DialogResult = WinFormsShims.DialogResult.OK;
+                DialogResult = DialogResult.OK;
                 Close();
                 return;
             }
@@ -2173,7 +2173,7 @@ public sealed partial class FormCommit : GitModuleForm
             if (AppSettings.CloseCommitDialogAfterLastCommit
                 && Module.GetAllChangedFilesWithSubmodulesStatus(CancellationToken.None).Count == 0)
             {
-                DialogResult = WinFormsShims.DialogResult.OK;
+                DialogResult = DialogResult.OK;
                 Close();
             }
         }
@@ -2182,7 +2182,7 @@ public sealed partial class FormCommit : GitModuleForm
         }
         catch (Exception ex)
         {
-            MessageBoxes.Show(this, $"Exception: {ex.Message}", TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, $"Exception: {ex.Message}", TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
@@ -2319,7 +2319,7 @@ public sealed partial class FormCommit : GitModuleForm
         return true;
 
         bool ConfirmInvalidMessage(string text)
-            => MessageBoxes.Show(this, text, _commitValidationCaption.Text, WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Asterisk) != WinFormsShims.DialogResult.No;
+            => MessageBoxes.Show(this, text, _commitValidationCaption.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Asterisk) != DialogResult.No;
 
         static string GetTextToValidate(string text)
         {

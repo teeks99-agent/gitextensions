@@ -19,7 +19,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -156,7 +155,7 @@ public sealed class CreateTagTests
         (IGitUICommands commands, _) = CreateCommands();
         IGitCommand? executedCommand = null;
         commands.StartCommandLineProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Do<IGitCommand>(command => executedCommand = command))
             .Returns(true);
 
@@ -175,7 +174,7 @@ public sealed class CreateTagTests
         IGitCommand command = executedCommand
             ?? throw new InvalidOperationException("The create-tag command was not executed.");
         command.Arguments.ToString().Should().Be($"tag -f \"v1.0\" -- {RevisionId}");
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -251,7 +250,7 @@ public sealed class CreateTagTests
             modal.Count.Should().Be(close || replaceRepository ? 0 : 1);
             push.IsChecked.Should().Be(requestPush);
             creations.Should().ContainSingle().Which.Arguments.ToString().Should().Be($"tag \"approved-tag\" -- {RevisionId}");
-            form.DialogResult.Should().Be(close || replaceRepository ? WinFormsShims.DialogResult.None : WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(close || replaceRepository ? DialogResult.None : DialogResult.OK);
             if (requestPush && !close && !replaceRepository)
             {
                 scripts.Events.Should().Equal(ScriptEvent.BeforePush);
@@ -274,7 +273,7 @@ public sealed class CreateTagTests
         TestScriptEventRecorder scriptEvents = (TestScriptEventRecorder)commands.GetRequiredService<IScriptsRunner>();
         scriptEvents.CancelledEvents.Add(ScriptEvent.BeforePush);
         commands.StartCommandLineProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Any<IGitCommand>())
             .Returns(true);
         FormCreateTag form = new(commands, RevisionId);
@@ -286,7 +285,7 @@ public sealed class CreateTagTests
             form.FindControl<Button>("Ok")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             scriptEvents.Events.Should().Equal(ScriptEvent.BeforePush);
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
         finally
         {
@@ -324,7 +323,7 @@ public sealed class CreateTagTests
             IGitUICommands commands = Substitute.For<IGitUICommands>();
             commands.Module.Returns(module);
             commands.StartCommandLineProcessDialog(
-                    Arg.Any<WinFormsShims.IWin32Window>(),
+                    Arg.Any<IDialogOwner>(),
                     Arg.Any<IGitCommand>())
                 .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<IGitCommand>(1).Arguments));
 
@@ -337,7 +336,7 @@ public sealed class CreateTagTests
             tagName.Text = "avalonia-smoke";
             create.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             module.GetRefs(RefsFilter.Tags)
                 .Select(gitRef => gitRef.Name)
                 .Should()

@@ -7,9 +7,9 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using GitCommands;
 using GitCommands.Logging;
+using GitExtensions.Extensibility;
 using GitExtUtils;
 using GitUI.Compat;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.BrowseDialog;
 
@@ -279,7 +279,7 @@ public sealed partial class FormGitCommandLog : GitExtensionsForm
 
     private static FormGitCommandLog? instance;
 
-    public static void ShowOrActivate(WinFormsShims.IWin32Window owner)
+    public static void ShowOrActivate(IDialogOwner owner)
     {
         if (instance is null)
         {

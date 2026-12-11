@@ -13,7 +13,6 @@ using GitUI.Compat;
 using GitUI.UserControls;
 using ResourceManager;
 using DrawingColor = System.Drawing.Color;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
@@ -202,8 +201,8 @@ public partial class FindAndReplaceForm : GitExtensionsForm
                 this,
                 _noSearchString.Text,
                 Text ?? string.Empty,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
             return null;
         }
 
@@ -284,8 +283,8 @@ public partial class FindAndReplaceForm : GitExtensionsForm
                 this,
                 messageIfNotFound,
                 " ",
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
 
         return range;
@@ -379,8 +378,8 @@ public partial class FindAndReplaceForm : GitExtensionsForm
                 this,
                 _textNotFoundString2.Text,
                 _notFoundString.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
         else
         {
@@ -479,8 +478,8 @@ public partial class FindAndReplaceForm : GitExtensionsForm
                 this,
                 _noOccurrencesFoundString.Text,
                 "Information",
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
         else
         {
@@ -488,8 +487,8 @@ public partial class FindAndReplaceForm : GitExtensionsForm
                 this,
                 string.Format(_replacedOccurrencesString.Text, count),
                 "Information",
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
             Hide();
         }
     }

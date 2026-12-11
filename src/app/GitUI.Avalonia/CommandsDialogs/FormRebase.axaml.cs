@@ -12,7 +12,6 @@ using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using ResourceManager;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -452,8 +451,8 @@ public partial class FormRebase : GitExtensionsDialog
                     this,
                     _noBranchSelectedText.Text,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
                 return;
             }
 
@@ -523,8 +522,8 @@ public partial class FormRebase : GitExtensionsDialog
                     this,
                     _branchUpToDateText.Text,
                     _branchUpToDateCaption.Text,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Information);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
             }
 
             if (success && !module.InTheMiddleOfAction() && !module.InTheMiddleOfPatch())
@@ -617,7 +616,7 @@ public partial class FormRebase : GitExtensionsDialog
             }
 
             using FormChooseCommit chooseForm = new(UICommands, preSelectedCommit, showCurrentBranchOnly: true, lastRevisionToDisplayHash: mergeBaseCommitId);
-            if (chooseForm.ShowDialog(this) == WinFormsShims.DialogResult.OK && chooseForm.SelectedRevision is not null)
+            if (chooseForm.ShowDialog(this) == DialogResult.OK && chooseForm.SelectedRevision is not null)
             {
                 txtFrom.Text = chooseForm.SelectedRevision.ObjectId.ToShortString();
             }

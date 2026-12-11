@@ -13,7 +13,6 @@ using GitUI.CommandsDialogs.SettingsDialog.Plugins;
 using GitUI.Compat;
 using GitUI.Properties;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -78,7 +77,7 @@ public sealed partial class FormSettings : GitModuleForm, ISettingsPageHost
         {
             // Bail out before the user saves the incompletely loaded settings
             // and has their day ruined.
-            DialogResult = WinFormsShims.DialogResult.Abort;
+            DialogResult = DialogResult.Abort;
             MessageBoxes.ShowError(this, exception.Message, "Failed to load settings");
             throw;
         }
@@ -86,12 +85,12 @@ public sealed partial class FormSettings : GitModuleForm, ISettingsPageHost
 
     public void SaveAll() => Save();
 
-    public static WinFormsShims.DialogResult ShowSettingsDialog(
+    public static DialogResult ShowSettingsDialog(
         IGitUICommands uiCommands,
-        WinFormsShims.IWin32Window? owner,
+        IDialogOwner? owner,
         SettingsPageReference? initialPage = null)
     {
-        WinFormsShims.DialogResult result = WinFormsShims.DialogResult.None;
+        DialogResult result = DialogResult.None;
         using FormSettings form = new(uiCommands, initialPage);
         AppSettings.UsingContainer(form._commonLogic!.DistributedSettingsSet.GlobalSettings, () =>
         {
@@ -402,7 +401,7 @@ public sealed partial class FormSettings : GitModuleForm, ISettingsPageHost
     {
         if (_saved)
         {
-            SetDialogResultOnClose(WinFormsShims.DialogResult.OK);
+            SetDialogResultOnClose(DialogResult.OK);
         }
     }
 

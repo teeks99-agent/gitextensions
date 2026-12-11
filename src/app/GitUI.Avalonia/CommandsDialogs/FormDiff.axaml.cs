@@ -3,7 +3,6 @@ using GitCommands;
 using GitCommands.Git;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
-using GitExtensions.Shims.WinForms;
 using GitUI.Compat;
 using GitUI.HelperDialogs;
 using GitUI.UserControls;

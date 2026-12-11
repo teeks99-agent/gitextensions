@@ -58,7 +58,7 @@ public class DeleteUnusedBranchesPlugin : GitPluginBase, IGitPluginForRepository
             _includeSessionRefsFlag.ValueOrDefault(Settings));
 
         using DeleteUnusedBranchesForm frm = new(settings, args.GitModule, args.GitUICommands, this);
-        frm.ShowDialog(args.OwnerForm);
+        frm.ShowDialog(args.Owner);
 
         return frm.HasDeletedBranch;
     }

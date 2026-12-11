@@ -15,7 +15,6 @@ using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -233,8 +232,8 @@ public sealed partial class FormReflog : GitModuleForm
                 if (error is not null)
                 {
                     MessageBoxes.Show(this, $"{item}{Environment.NewLine}{error}".TrimEnd(), TranslatedStrings.Error,
-                        WinFormsShims.MessageBoxButtons.OK,
-                        WinFormsShims.MessageBoxIcon.Error);
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
                 }
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -307,7 +306,7 @@ public sealed partial class FormReflog : GitModuleForm
             form.CheckoutAfterCreation = false;
             form.UserAbleToChangeRevision = false;
             form.CouldBeOrphan = false;
-            return form.ShowDialog(this) == WinFormsShims.DialogResult.OK;
+            return form.ShowDialog(this) == DialogResult.OK;
         });
     }
 
@@ -341,9 +340,9 @@ public sealed partial class FormReflog : GitModuleForm
                 this,
                 _continueResetCurrentBranchEvenWithChangesText.Text,
                 _continueResetCurrentBranchCaptionText.Text,
-                WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Warning,
-                WinFormsShims.MessageBoxDefaultButton.Button2) != WinFormsShims.DialogResult.Yes)
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
             return;
         }
@@ -359,7 +358,7 @@ public sealed partial class FormReflog : GitModuleForm
         commands.DoActionOnRepo(() =>
         {
             using FormResetCurrentBranch form = FormResetCurrentBranch.Create(commands, gitRevision, resetType);
-            return form.ShowDialog(this) == WinFormsShims.DialogResult.OK;
+            return form.ShowDialog(this) == DialogResult.OK;
         });
     }
 

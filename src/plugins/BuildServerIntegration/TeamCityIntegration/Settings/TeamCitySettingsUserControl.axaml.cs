@@ -3,13 +3,13 @@ using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Settings;
 using GitUI.Compat;
 using GitUIPluginInterfaces.BuildServerIntegration;
 using ResourceManager;
 using AvaloniaTextBox = Avalonia.Controls.TextBox;
 using MessageBoxes = GitExtensions.Extensibility.MessageBoxes;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace TeamCityIntegration.Settings;
 
@@ -40,8 +40,8 @@ public partial class TeamCitySettingsUserControl : GitExtensionsControl, IBuildS
         InitializeComplete();
     }
 
-    private WinFormsShims.IWin32Window? Owner
-        => ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window;
+    private IDialogOwner? Owner
+        => ApplicationForms.FindTopLevel(this) as IDialogOwner;
 
     public void Initialize(string defaultProjectName, IEnumerable<string?> remotes)
     {
@@ -89,9 +89,9 @@ public partial class TeamCitySettingsUserControl : GitExtensionsControl, IBuildS
                 TeamCityServerUrl.Text ?? string.Empty,
                 TeamCityProjectName.Text ?? string.Empty,
                 TeamCityBuildIdFilter.Text ?? string.Empty);
-            WinFormsShims.DialogResult result = teamCityBuildChooser.ShowDialog(Owner);
+            DialogResult result = teamCityBuildChooser.ShowDialog(Owner);
 
-            if (result == WinFormsShims.DialogResult.OK)
+            if (result == DialogResult.OK)
             {
                 TeamCityProjectName.Text = teamCityBuildChooser.TeamCityProjectName;
                 TeamCityBuildIdFilter.Text = teamCityBuildChooser.TeamCityBuildIdFilter;
@@ -145,7 +145,7 @@ public partial class TeamCitySettingsUserControl : GitExtensionsControl, IBuildS
             Owner,
             _failToExtractDataFromClipboardMessage.Text,
             _failToExtractDataFromClipboardCaption.Text,
-            WinFormsShims.MessageBoxButtons.OK,
-            WinFormsShims.MessageBoxIcon.Warning);
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Warning);
     }
 }

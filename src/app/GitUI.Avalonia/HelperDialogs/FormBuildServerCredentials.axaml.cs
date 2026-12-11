@@ -1,3 +1,4 @@
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using GitUIPluginInterfaces.BuildServerIntegration;
 using ResourceManager;

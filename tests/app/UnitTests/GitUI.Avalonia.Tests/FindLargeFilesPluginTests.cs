@@ -30,7 +30,6 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -234,7 +233,7 @@ public sealed class FindLargeFilesPluginTests
 
                 return false;
             }, TimeSpan.FromMilliseconds(20));
-            form.ShowDialog(owner).Should().Be(WinFormsShims.DialogResult.Cancel);
+            form.ShowDialog(owner).Should().Be(DialogResult.Cancel);
             failure.Should().BeNull();
             form.IsVisible.Should().BeFalse();
             secondProcessMayExit.TrySetResult(0);
@@ -311,12 +310,12 @@ public sealed class FindLargeFilesPluginTests
         ObjectId original = module.GetCurrentCheckout();
         using FindLargeFilesForm form = new(threshold: 0.001f, commands);
         using InitializedTestForm owner = new();
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
         int prompts = 0;
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+            DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
             owner.Show();
             form.Show(owner);
             Button delete = form.FindControl<Button>("Delete")!;
@@ -384,7 +383,7 @@ public sealed class FindLargeFilesPluginTests
                 reopened.PressKey(Key.Escape, PhysicalKey.Escape);
                 return reopened.IsVisible;
             }, TimeSpan.FromMilliseconds(20));
-            reopened.ShowDialog(owner).Should().Be(WinFormsShims.DialogResult.Cancel);
+            reopened.ShowDialog(owner).Should().Be(DialogResult.Cancel);
             result.Items.Cast<GitObject>().Should().HaveCount(2).And.OnlyContain(item => !item.Delete);
         }
         finally
@@ -481,7 +480,7 @@ public sealed class FindLargeFilesPluginTests
                     form.PressKey(Key.A, PhysicalKey.A, RawInputModifiers.Control);
                     form.KeyTextInput(value);
                     form.ClickControl(form.FindControl<Button>("buttonOk")!);
-                    form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+                    form.DialogResult.Should().Be(DialogResult.OK);
                 }
                 else
                 {
@@ -600,26 +599,26 @@ public sealed class FindLargeFilesPluginTests
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
         using FindLargeFilesForm form = new(threshold: 0.001f, commands);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
         int errors = 0;
         bool scanFinishedWhenReported = false;
         string? reported = null;
-        messages.Show(form, Arg.Any<string>(), Arg.Any<string>(), WinFormsShims.MessageBoxButtons.OK,
-            WinFormsShims.MessageBoxIcon.Error, Arg.Any<WinFormsShims.MessageBoxDefaultButton>()).Returns(call =>
+        messages.Show(form, Arg.Any<string>(), Arg.Any<string>(), MessageBoxButtons.OK,
+            MessageBoxIcon.Error, Arg.Any<MessageBoxDefaultButton>()).Returns(call =>
         {
             errors++;
             reported = call.ArgAt<string>(1);
             scanFinishedWhenReported = !form.FindControl<ProgressBar>("pbRevisions")!.IsVisible
                 && form.FindControl<Button>("Delete")!.IsEnabled;
             Dispatcher.UIThread.Post(form.Close);
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         });
 
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             form.Show();
             using CancellationTokenSource deadline = new(TimeSpan.FromSeconds(10));
             while (form.IsVisible)

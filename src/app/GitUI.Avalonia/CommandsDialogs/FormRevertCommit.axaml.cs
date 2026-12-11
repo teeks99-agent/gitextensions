@@ -10,7 +10,6 @@ using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -158,8 +157,8 @@ public partial class FormRevertCommit : GitExtensionsDialog
                 this,
                 _noneParentSelectedText.Text,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 
@@ -212,7 +211,7 @@ public partial class FormRevertCommit : GitExtensionsDialog
         }
 
         MergeConflictHandler.HandleMergeConflicts(commands, this, autoCommit);
-        DialogResult = WinFormsShims.DialogResult.OK;
+        DialogResult = DialogResult.OK;
         Close();
     }
 
@@ -242,7 +241,7 @@ public partial class FormRevertCommit : GitExtensionsDialog
 
     private void btnAbort_Click(object? sender, EventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.Cancel;
+        DialogResult = DialogResult.Cancel;
     }
 }
 

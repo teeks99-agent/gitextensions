@@ -1,9 +1,9 @@
 ﻿using GitCommands;
 using GitCommands.Config;
 using GitCommands.Settings;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
-using GitExtensions.Shims.WinForms;
 using GitUI.Compat;
 using ResourceManager;
 
@@ -60,22 +60,22 @@ public class MessageBoxes : Translate
     private static MessageBoxes Instance => field ??= new();
 
     // parity-scaffolding: lets headless confirmation tests choose a real page action without opening an unattended modal window.
-    private static Func<IWin32Window?, TaskDialogPage, TaskDialogButton> TaskDialogPresenter { get; set; } = TaskDialog.ShowDialog;
+    private static Func<IDialogOwner?, TaskDialogPage, TaskDialogButton> TaskDialogPresenter { get; set; } = TaskDialog.ShowDialog;
 
-    public static void RevisionFilteredInGrid(IWin32Window? owner, ObjectId objectId)
+    public static void RevisionFilteredInGrid(IDialogOwner? owner, ObjectId objectId)
         => ShowError(owner, string.Format(Instance._cannotFindRevisionFilter.Text, objectId.ToShortString()), Instance._cannotFindRevisionCaption.Text);
 
-    public static void CannotFindGitRevision(IWin32Window? owner)
+    public static void CannotFindGitRevision(IDialogOwner? owner)
         => ShowError(owner, Instance._noRevisionFoundError.Text, Instance._cannotFindRevisionCaption.Text);
 
-    public static void FailedToRunShell(IWin32Window? owner, string shell, Exception ex)
+    public static void FailedToRunShell(IDialogOwner? owner, string shell, Exception ex)
         => ShowError(owner, $"{Instance._failedToRunShell.Text} {shell.Quote()}.{Environment.NewLine}"
                             + $"{Instance._reason.Text}: {ex.Message}");
 
-    public static void NotValidGitDirectory(IWin32Window? owner)
+    public static void NotValidGitDirectory(IDialogOwner? owner)
         => ShowError(owner, Instance._notValidGitDirectory.Text);
 
-    public static void ShowGitConfigurationExceptionMessage(IWin32Window? owner, GitConfigurationException exception)
+    public static void ShowGitConfigurationExceptionMessage(IDialogOwner? owner, GitConfigurationException exception)
         => Show(
             owner,
             string.Format(
@@ -87,28 +87,28 @@ public class MessageBoxes : Translate
             MessageBoxButtons.OK,
             MessageBoxIcon.Warning);
 
-    public static bool MiddleOfRebase(IWin32Window? owner)
+    public static bool MiddleOfRebase(IDialogOwner? owner)
         => Confirm(owner, Instance._middleOfRebase.Text, Instance._middleOfRebaseCaption.Text);
 
-    public static bool MiddleOfPatchApply(IWin32Window? owner)
+    public static bool MiddleOfPatchApply(IDialogOwner? owner)
         => Confirm(owner, Instance._middleOfPatchApply.Text, Instance._middleOfPatchApplyCaption.Text);
 
-    public static void SelectOnlyOneOrTwoRevisions(IWin32Window? owner)
+    public static void SelectOnlyOneOrTwoRevisions(IDialogOwner? owner)
         => ShowError(owner, Instance._selectOnlyOneOrTwoRevisions.Text, Instance._archiveRevisionCaption.Text);
 
-    public static void SubmoduleDirectoryDoesNotExist(IWin32Window? owner, string directory, string submoduleName)
+    public static void SubmoduleDirectoryDoesNotExist(IDialogOwner? owner, string directory, string submoduleName)
         => ShowError(owner, string.Format(Instance._submoduleDirectoryDoesNotExist.Text, directory, submoduleName), Instance._cannotOpenSubmoduleCaption.Text);
 
-    public static void SubmoduleDirectoryDoesNotExist(IWin32Window? owner, string directory)
+    public static void SubmoduleDirectoryDoesNotExist(IDialogOwner? owner, string directory)
         => ShowError(owner, string.Format(Instance._directoryDoesNotExist.Text, directory), Instance._cannotOpenSubmoduleCaption.Text);
 
-    public static void GitExtensionsDirectoryDoesNotExist(IWin32Window? owner, string directory)
+    public static void GitExtensionsDirectoryDoesNotExist(IDialogOwner? owner, string directory)
         => ShowError(owner, string.Format(Instance._directoryDoesNotExist.Text, directory), Instance._cannotOpenGitExtensionsCaption.Text);
 
-    public static bool CacheHostkey(IWin32Window? owner)
+    public static bool CacheHostkey(IDialogOwner? owner)
         => Confirm(owner, Instance._serverHostkeyNotCachedText.Text, "SSH");
 
-    public static bool ConfirmResolveMergeConflicts(IWin32Window? owner)
+    public static bool ConfirmResolveMergeConflicts(IDialogOwner? owner)
         => ConfirmSuppressible(owner, Instance._unresolvedMergeConflicts.Text, Instance._unresolvedMergeConflictsCaption.Text, AppSettings.DontConfirmResolveConflicts);
 
     /// <summary>
@@ -130,7 +130,7 @@ public class MessageBoxes : Translate
     /// <param name="footnote">An optional footnote shown at the bottom of the dialog.</param>
     /// <param name="defaultNo">When <see langword="true"/>, the "No" button is the default.</param>
     /// <returns><see langword="true"/> when the user confirms (or the confirmation is suppressed); otherwise <see langword="false"/>.</returns>
-    public static bool ConfirmSuppressible(IWin32Window? owner, string text, string caption, ISetting<bool> dontConfirm, string? heading = null, TaskDialogIcon? icon = null, string? footnote = null, bool defaultNo = false)
+    public static bool ConfirmSuppressible(IDialogOwner? owner, string text, string caption, ISetting<bool> dontConfirm, string? heading = null, TaskDialogIcon? icon = null, string? footnote = null, bool defaultNo = false)
     {
         if (dontConfirm.Value)
         {
@@ -171,7 +171,7 @@ public class MessageBoxes : Translate
         return confirmed;
     }
 
-    public static bool ConfirmUpdateSubmodules(IWin32Window? owner)
+    public static bool ConfirmUpdateSubmodules(IDialogOwner? owner)
     {
         TaskDialogPage page = new()
         {
@@ -197,34 +197,34 @@ public class MessageBoxes : Translate
         return result;
     }
 
-    public static bool ConfirmBranchCheckout(IWin32Window? owner, string branchName)
+    public static bool ConfirmBranchCheckout(IDialogOwner? owner, string branchName)
         => !AppSettings.ConfirmBranchCheckout
            || Confirm(owner, string.Format(Instance._confirmBranchCheckout.Text, branchName), Instance._confirmBranchCheckoutCaption.Text);
 
-    public static bool ConfirmRetryOpenVisualStudio(IWin32Window? owner = null)
+    public static bool ConfirmRetryOpenVisualStudio(IDialogOwner? owner = null)
         => Confirm(owner, Instance._retryOpenVisualStudio.Text, Instance._retry.Text);
 
-    public static void ShellNotFound(IWin32Window? owner)
+    public static void ShellNotFound(IDialogOwner? owner)
         => ShowError(owner, Instance._shellNotFound.Text, Instance._shellNotFoundCaption.Text);
 
-    public static void ShowError(IWin32Window? owner, string text, string? caption = null)
+    public static void ShowError(IDialogOwner? owner, string text, string? caption = null)
         => GitExtensions.Extensibility.MessageBoxes.ShowError(owner, text, caption);
 
-    public static bool Confirm(IWin32Window? owner, string text, string caption, MessageBoxIcon icon = MessageBoxIcon.Question, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
+    public static bool Confirm(IDialogOwner? owner, string text, string caption, MessageBoxIcon icon = MessageBoxIcon.Question, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
         => Show(owner, text, caption, MessageBoxButtons.YesNo, icon, defaultButton) == DialogResult.Yes;
 
     /// <summary>
     ///  Shows a message box with the specified parameters.
     /// </summary>
     /// <returns>The <see cref="DialogResult"/> selected by the user.</returns>
-    public static DialogResult Show(IWin32Window? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
+    public static DialogResult Show(IDialogOwner? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
         => GitExtensions.Extensibility.MessageBoxes.Show(owner, text, caption, buttons, icon, defaultButton);
 
     /// <summary>
     ///  Shows a message box without specifying an icon.
     /// </summary>
     /// <returns>The <see cref="DialogResult"/> selected by the user.</returns>
-    public static DialogResult Show(IWin32Window? owner, string text, string caption, MessageBoxButtons buttons)
+    public static DialogResult Show(IDialogOwner? owner, string text, string caption, MessageBoxButtons buttons)
         => GitExtensions.Extensibility.MessageBoxes.Show(owner, text, caption, buttons);
 
     /// <summary>

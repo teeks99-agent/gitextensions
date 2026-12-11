@@ -21,7 +21,6 @@ using ResourceManager;
 using AvaloniaCheckBox = Avalonia.Controls.CheckBox;
 using AvaloniaControl = Avalonia.Controls.Control;
 using MessageBoxes = GitUI.MessageBoxes;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensions.Plugins.FindLargeFiles;
 
@@ -480,8 +479,8 @@ public sealed partial class FindLargeFilesForm : GitExtensionsFormBase
                 this,
                 _areYouSureToDelete.Text,
                 _deleteCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Warning) == WinFormsShims.DialogResult.Yes)
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning) == DialogResult.Yes)
         {
             IGitUICommands commands = _commands ?? throw new InvalidOperationException($"{nameof(FindLargeFilesForm)} was constructed incorrectly.");
             commands.StartBatchFileProcessDialog(command);
@@ -492,7 +491,7 @@ public sealed partial class FindLargeFilesForm : GitExtensionsFormBase
 
     private void Cancel_Click(object? sender, EventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.Cancel;
+        DialogResult = DialogResult.Cancel;
     }
 
     public override void AddTranslationItems(ITranslation translation)

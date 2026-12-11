@@ -19,7 +19,6 @@ using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -103,7 +102,7 @@ public sealed class MergeSubmoduleTests
         submodule.GetCurrentCheckout().Returns(LocalId);
 
         IGitUICommands submoduleCommands = Substitute.For<IGitUICommands>();
-        submoduleCommands.StartCheckoutBranch(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<IReadOnlyList<ObjectId>?>()).Returns(false);
+        submoduleCommands.StartCheckoutBranch(Arg.Any<IDialogOwner?>(), Arg.Any<IReadOnlyList<ObjectId>?>()).Returns(false);
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
         commands.WithWorkingDirectory(submodulePath).Returns(submoduleCommands);
@@ -179,12 +178,12 @@ public sealed class MergeSubmoduleTests
         if (close)
         {
             (await module.GetConflictsAsync("submodule")).Should().NotBeEmpty();
-            form.DialogResult.Should().NotBe(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().NotBe(DialogResult.OK);
         }
         else
         {
             (await module.GetConflictsAsync("submodule")).Should().BeEmpty();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
     }
 
@@ -207,7 +206,7 @@ public sealed class MergeSubmoduleTests
 
         form.btStageCurrent.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
 
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
         form.IsVisible.Should().BeFalse();
         (await module.GetConflictsAsync("submodule")).Should().BeEmpty();
         module.GitExecutable.GetOutput(new GitArgumentBuilder("ls-files") { "--stage", "--", "submodule" })
@@ -244,14 +243,14 @@ public sealed class MergeSubmoduleTests
             error.ErrorOccurred().Should().BeTrue();
             (await module.GetConflictsAsync("submodule")).Should().NotBeEmpty();
             form.IsVisible.Should().BeTrue();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+            form.DialogResult.Should().Be(DialogResult.None);
 
             File.Delete(indexLock);
             form.btStageCurrent.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             (await module.GetConflictsAsync("submodule")).Should().BeEmpty();
             module.GitExecutable.GetOutput("ls-files --stage -- submodule").Should().Contain(localId.ToString());
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             form.IsVisible.Should().BeFalse();
         }
         finally
@@ -314,7 +313,7 @@ public sealed class MergeSubmoduleTests
             (await module.GetConflictsAsync(submodule)).Should().BeEmpty();
             module.GitExecutable.GetOutput(new GitArgumentBuilder("ls-files") { "--stage", "--", $":(literal){submodule}".Quote() })
                 .Should().Contain(localId.ToString());
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
         finally
         {

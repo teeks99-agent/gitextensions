@@ -44,28 +44,28 @@ public sealed class PluginSettingsTests
     {
         InvalidOperationException exception = new("Unable to load \"GitExtensions.ExamplePlugin\".");
         FailedPluginWrapper plugin = new(exception);
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         FieldInfo clipboardField = typeof(WinFormsShims.ShimHost).GetField("_clipboard", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? originalHost = hostField.GetValue(null);
         object? originalClipboard = clipboardField.GetValue(null);
-        WinFormsShims.IMessageBoxHost host = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost host = Substitute.For<IMessageBoxHost>();
         WinFormsShims.IClipboard clipboard = Substitute.For<WinFormsShims.IClipboard>();
         string text = string.Format(TranslatedStrings.FailedToLoadPluginPopupText, exception);
-        host.Show(null, text, TranslatedStrings.FailedToLoadPlugin, WinFormsShims.MessageBoxButtons.OKCancel,
-            WinFormsShims.MessageBoxIcon.Error, WinFormsShims.MessageBoxDefaultButton.Button1)
-            .Returns(accept ? WinFormsShims.DialogResult.OK : WinFormsShims.DialogResult.Cancel);
-        WinFormsShims.ShimHost.MessageBoxHost = host;
+        host.Show(null, text, TranslatedStrings.FailedToLoadPlugin, MessageBoxButtons.OKCancel,
+            MessageBoxIcon.Error, MessageBoxDefaultButton.Button1)
+            .Returns(accept ? DialogResult.OK : DialogResult.Cancel);
+        DesktopServices.MessageBoxHost = host;
         WinFormsShims.ShimHost.Clipboard = clipboard;
         try
         {
             IGitUICommands commands = Substitute.For<IGitUICommands>();
-            GitUIEventArgs args = new(ownerForm: null, commands, new Lazy<IReadOnlyList<IGitRef>>(() => []));
+            GitUIEventArgs args = new(owner: null, commands, new Lazy<IReadOnlyList<IGitRef>>(() => []));
             plugin.Execute(args).Should().BeFalse();
 
             plugin.Name.Should().Contain("GitExtensions.ExamplePlugin");
             PluginIconProvider.GetIcon(plugin).Should().BeSameAs(Images.Bug);
-            host.Received(1).Show(null, text, TranslatedStrings.FailedToLoadPlugin, WinFormsShims.MessageBoxButtons.OKCancel,
-                WinFormsShims.MessageBoxIcon.Error, WinFormsShims.MessageBoxDefaultButton.Button1);
+            host.Received(1).Show(null, text, TranslatedStrings.FailedToLoadPlugin, MessageBoxButtons.OKCancel,
+                MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
             if (accept)
             {
                 clipboard.Received(1).SetText(exception.ToString());

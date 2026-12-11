@@ -4,7 +4,6 @@ using GitCommands;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Settings;
 using GitUI.Compat;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 
@@ -106,9 +105,9 @@ public partial class AppearanceFontsSettingsPage : SettingsPageWithHeader
     private bool ShowFontDialog(FontDialog fontDialog)
     {
         fontDialog.Text = GetTitle();
-        WinFormsShims.DialogResult result = fontDialog.ShowDialog(
-            ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window);
-        return result is WinFormsShims.DialogResult.OK or WinFormsShims.DialogResult.Yes;
+        DialogResult result = fontDialog.ShowDialog(
+            ApplicationForms.FindTopLevel(this) as IDialogOwner);
+        return result is DialogResult.OK or DialogResult.Yes;
     }
 
     private void SetCurrentDiffFont(FontDescription newFont)

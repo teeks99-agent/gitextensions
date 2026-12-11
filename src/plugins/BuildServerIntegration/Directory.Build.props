@@ -10,8 +10,4 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildProjectDirectory)\Settings\*UserControl*.cs;$(MSBuildProjectDirectory)\Settings\**\*UserControl*.cs;$(MSBuildProjectDirectory)\Settings\*UserControl*.resx;$(MSBuildProjectDirectory)\Settings\**\*UserControl*.resx;$(MSBuildProjectDirectory)\Settings\TeamCityBuildChooser*.cs;$(MSBuildProjectDirectory)\Settings\TeamCityBuildChooser*.resx</DefaultItemExcludes>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Using Include="GitExtensions.Shims.WinForms.TaskDialogs" />
-  </ItemGroup>
-
 </Project>

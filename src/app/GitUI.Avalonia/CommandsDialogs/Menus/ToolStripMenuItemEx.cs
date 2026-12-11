@@ -1,10 +1,10 @@
 ﻿using Avalonia.Controls;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.Menus;
 
@@ -29,7 +29,7 @@ internal abstract class ToolStripMenuItemEx : GitUI.Compat.WinFormsControls.Tool
     ///  Gets the form that is displaying the menu item.
     /// </summary>
     // Avalonia resolves the owning top level from this menu instance instead of a process-global active form.
-    protected WinFormsShims.IWin32Window? OwnerForm => ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window;
+    protected IDialogOwner? OwnerForm => ApplicationForms.FindTopLevel(this) as IDialogOwner;
 
     protected Window? OwnerWindow => TopLevel.GetTopLevel(this) as Window;
 

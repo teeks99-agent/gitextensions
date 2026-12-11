@@ -1,6 +1,7 @@
 ﻿using System.IO.Abstractions;
 using GitCommands.Git;
 using GitCommands.Git.Tag;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using NSubstitute;
 
@@ -54,7 +55,7 @@ public class GitTagControllerTest
 
         _fileSystem.File.Exists(Arg.Is<string>(s => s != null)).Returns(true);
 
-        _uiCommands.StartCommandLineProcessDialog(Arg.Any<IWin32Window>(), Arg.Is<IGitCommand>(cmd => cmd.Arguments.StartsWith("tag")))
+        _uiCommands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), Arg.Is<IGitCommand>(cmd => cmd.Arguments.StartsWith("tag")))
             .Returns(uiResult);
 
         _controller.CreateTag(args, CreateTestingWindow()).Should().Be(uiResult);
@@ -66,16 +67,16 @@ public class GitTagControllerTest
     public void PassesCreatedArgsAndWindowToCommands()
     {
         GitCreateTagArgs args = CreateAnnotatedTagArgs();
-        IWin32Window window = CreateTestingWindow();
+        IDialogOwner window = CreateTestingWindow();
 
         _controller.CreateTag(args, window);
 
         _uiCommands.Received(1).StartCommandLineProcessDialog(window, Arg.Is<IGitCommand>(cmd => cmd.Arguments.StartsWith("tag")));
     }
 
-    private static IWin32Window CreateTestingWindow()
+    private static IDialogOwner CreateTestingWindow()
     {
-        return Substitute.For<IWin32Window>();
+        return Substitute.For<IDialogOwner>();
     }
 
     private static GitCreateTagArgs CreateAnnotatedTagArgs()

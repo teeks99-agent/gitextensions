@@ -1,12 +1,12 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Translations;
 using GitUI.Compat;
 using ResourceManager;
 using ResourceManager.Hotkey;
 using DrawingPoint = System.Drawing.Point;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.UserControls.RevisionGrid;
 
@@ -47,7 +47,7 @@ internal partial class FormQuickItemSelector : GitExtensionsForm
         btnAction.Content = buttonText;
         if (items.Count == 0)
         {
-            DialogResult = WinFormsShims.DialogResult.Cancel;
+            DialogResult = DialogResult.Cancel;
             return;
         }
 
@@ -104,7 +104,7 @@ internal partial class FormQuickItemSelector : GitExtensionsForm
     {
         if (keyData == Keys.Escape)
         {
-            DialogResult = WinFormsShims.DialogResult.Cancel;
+            DialogResult = DialogResult.Cancel;
             if (IsVisible)
             {
                 Close();
@@ -123,7 +123,7 @@ internal partial class FormQuickItemSelector : GitExtensionsForm
     {
         if (SelectedItem is not null)
         {
-            DialogResult = WinFormsShims.DialogResult.OK;
+            DialogResult = DialogResult.OK;
         }
     }
 

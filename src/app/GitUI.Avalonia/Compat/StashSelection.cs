@@ -1,6 +1,6 @@
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
-using GitExtensions.Shims.WinForms;
 using GitUIPluginInterfaces;
 
 namespace GitUI.Compat;
@@ -26,7 +26,7 @@ internal static class StashSelection
         return stashes;
     }
 
-    internal static ObjectId SaveForAutomaticRestore(IGitUICommands commands, IWin32Window? owner, bool includeUntrackedFiles)
+    internal static ObjectId SaveForAutomaticRestore(IGitUICommands commands, IDialogOwner? owner, bool includeUntrackedFiles)
     {
         IGitModule module = commands.Module;
         List<(GitStash Stash, ObjectId Id)> before = Read(module);
@@ -46,7 +46,7 @@ internal static class StashSelection
         return before.Any(item => item.Id == saved) ? default : saved;
     }
 
-    internal static void PopAutomaticallySaved(IGitUICommands commands, IWin32Window? owner, ObjectId savedId)
+    internal static void PopAutomaticallySaved(IGitUICommands commands, IDialogOwner? owner, ObjectId savedId)
     {
         IGitModule module = commands.Module;
         GitStash[] matches = [.. Read(module).Where(item => item.Id == savedId).Select(item => item.Stash).Take(2)];

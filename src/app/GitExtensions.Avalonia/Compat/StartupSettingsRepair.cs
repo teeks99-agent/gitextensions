@@ -3,6 +3,7 @@ using System.Configuration;
 using System.Diagnostics;
 using System.Xml;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform.Host;
 using GitExtensions.Shims.WinForms;
 

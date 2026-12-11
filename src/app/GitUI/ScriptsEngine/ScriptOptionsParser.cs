@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using GitCommands.Config;
 using GitCommands.UserRepositoryHistory;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtUtils;
 using GitUI.UserControls.RevisionGrid;
@@ -87,7 +88,7 @@ public sealed partial class ScriptOptionsParser
         return option.StartsWith('s');
     }
 
-    public static (string? arguments, bool abort) Parse(string? arguments, IGitUICommands uiCommands, IWin32Window owner, IScriptOptionsProvider scriptOptionsProvider)
+    public static (string? arguments, bool abort) Parse(string? arguments, IGitUICommands uiCommands, IDialogOwner owner, IScriptOptionsProvider scriptOptionsProvider)
     {
         if (string.IsNullOrWhiteSpace(arguments))
         {
@@ -165,7 +166,7 @@ public sealed partial class ScriptOptionsParser
             => options.Union(scriptOptionsProvider.Options);
     }
 
-    private static string AskToSpecify(IEnumerable<IGitRef> options, IGitUICommands uiCommands, IWin32Window owner)
+    private static string AskToSpecify(IEnumerable<IGitRef> options, IGitUICommands uiCommands, IDialogOwner owner)
     {
         List<IGitRef> items = [.. options];
         if (items.Count == 0)
@@ -180,7 +181,7 @@ public sealed partial class ScriptOptionsParser
         return f.SelectedRef?.Name ?? "";
     }
 
-    private static string AskToSpecify(IEnumerable<string> options, IGitUICommands uiCommands, IWin32Window owner)
+    private static string AskToSpecify(IEnumerable<string> options, IGitUICommands uiCommands, IDialogOwner owner)
     {
         using FormQuickStringSelector f = new();
         f.Location = uiCommands.BrowseRepo?.GetQuickItemSelectorLocation() ?? new Point();
@@ -286,7 +287,7 @@ public sealed partial class ScriptOptionsParser
         return "";
     }
 
-    private static string? ParseScriptArguments(string arguments, string option, IWin32Window owner,
+    private static string? ParseScriptArguments(string arguments, string option, IDialogOwner owner,
         IScriptOptionsProvider scriptOptionsProvider, IGitUICommands uiCommands, IReadOnlyList<GitRevision> allSelectedRevisions,
         in IList<IGitRef> selectedTags, in IList<IGitRef> selectedBranches, in IList<IGitRef> selectedLocalBranches,
         in IList<IGitRef> selectedRemoteBranches, in IList<string> selectedRemotes, GitRevision selectedRevision,
@@ -521,7 +522,7 @@ public sealed partial class ScriptOptionsParser
         }
     }
 
-    private static string SelectOne(IList<IGitRef> refs, IGitUICommands uiCommands, IWin32Window owner)
+    private static string SelectOne(IList<IGitRef> refs, IGitUICommands uiCommands, IDialogOwner owner)
     {
         return refs.Count switch
         {
@@ -531,7 +532,7 @@ public sealed partial class ScriptOptionsParser
         };
     }
 
-    private static string SelectOne(IList<string> strings, IGitUICommands uiCommands, IWin32Window owner)
+    private static string SelectOne(IList<string> strings, IGitUICommands uiCommands, IDialogOwner owner)
     {
         return strings.Count switch
         {
@@ -568,7 +569,7 @@ public sealed partial class ScriptOptionsParser
             List<IGitRef> currentLocalBranches, List<IGitRef> currentRemoteBranches, List<IGitRef> currentBranches, bool loadBody)
             => ScriptOptionsParser.GetCurrentRevision(module, currentTags, currentLocalBranches, currentRemoteBranches, currentBranches, loadBody);
 
-        public string? ParseScriptArguments(string arguments, string option, IWin32Window owner, IScriptOptionsProvider scriptOptionsProvider,
+        public string? ParseScriptArguments(string arguments, string option, IDialogOwner owner, IScriptOptionsProvider scriptOptionsProvider,
             IGitUICommands uiCommands, IReadOnlyList<GitRevision> allSelectedRevisions, List<IGitRef> selectedTags, List<IGitRef> selectedBranches,
             List<IGitRef> selectedLocalBranches, List<IGitRef> selectedRemoteBranches, List<string> selectedRemotes, GitRevision selectedRevision,
             List<IGitRef> currentTags, List<IGitRef> currentBranches, List<IGitRef> currentLocalBranches, List<IGitRef> currentRemoteBranches,

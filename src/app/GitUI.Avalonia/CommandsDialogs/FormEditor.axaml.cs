@@ -1,13 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtUtils;
 using GitUI.Compat;
 using GitUI.Editor;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -101,8 +101,8 @@ public sealed partial class FormEditor : GitModuleForm
                 this,
                 _cannotOpenFile.Text + Environment.NewLine + ex.Message,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             Close();
             return null;
         }
@@ -130,19 +130,19 @@ public sealed partial class FormEditor : GitModuleForm
         // only offer to save if there's something to save.
         if (!HasChanges)
         {
-            SetDialogResultOnClose(WinFormsShims.DialogResult.OK);
+            SetDialogResultOnClose(DialogResult.OK);
             return true;
         }
 
-        WinFormsShims.DialogResult saveChangesAnswer = MessageBoxes.Show(
+        DialogResult saveChangesAnswer = MessageBoxes.Show(
             this,
             _saveChanges.Text,
             _saveChangesCaption.Text,
-            WinFormsShims.MessageBoxButtons.YesNoCancel,
-            WinFormsShims.MessageBoxIcon.Question);
+            MessageBoxButtons.YesNoCancel,
+            MessageBoxIcon.Question);
         switch (saveChangesAnswer)
         {
-            case WinFormsShims.DialogResult.Yes:
+            case DialogResult.Yes:
                 try
                 {
                     SaveChanges();
@@ -153,19 +153,19 @@ public sealed partial class FormEditor : GitModuleForm
                             this,
                             $"{_cannotSaveFile.Text}{Environment.NewLine}{ex.Message}",
                             TranslatedStrings.Error,
-                            WinFormsShims.MessageBoxButtons.OKCancel,
-                            WinFormsShims.MessageBoxIcon.Error) == WinFormsShims.DialogResult.Cancel)
+                            MessageBoxButtons.OKCancel,
+                            MessageBoxIcon.Error) == DialogResult.Cancel)
                     {
                         return false;
                     }
                 }
 
-                SetDialogResultOnClose(WinFormsShims.DialogResult.OK);
+                SetDialogResultOnClose(DialogResult.OK);
                 return true;
-            case WinFormsShims.DialogResult.Cancel:
+            case DialogResult.Cancel:
                 return false;
             default:
-                SetDialogResultOnClose(WinFormsShims.DialogResult.Cancel);
+                SetDialogResultOnClose(DialogResult.Cancel);
                 return true;
         }
     }

@@ -76,7 +76,7 @@ public class AutoCompileSubModulesPlugin : GitPluginBase, IGitPluginForRepositor
             FileInfo solutionFile = solutionFiles[n];
 
             DialogResult result =
-                MessageBoxes.Show(args.OwnerForm,
+                MessageBoxes.Show(args.Owner,
                     string.Format(_doYouWantBuild.Text,
                                   solutionFile.Name,
                                   SolutionFilesToString(solutionFiles)),
@@ -96,11 +96,11 @@ public class AutoCompileSubModulesPlugin : GitPluginBase, IGitPluginForRepositor
 
             if (string.IsNullOrEmpty(msbuildPath) || !File.Exists(msbuildPath))
             {
-                MessageBoxes.ShowError(args.OwnerForm, _enterCorrectMsBuildPath.Text);
+                MessageBoxes.ShowError(args.Owner, _enterCorrectMsBuildPath.Text);
             }
             else
             {
-                args.GitUICommands.StartCommandLineProcessDialog(args.OwnerForm, msbuildPath, solutionFile.FullName + " " + _msBuildArguments.ValueOrDefault(Settings));
+                args.GitUICommands.StartCommandLineProcessDialog(args.Owner, msbuildPath, solutionFile.FullName + " " + _msBuildArguments.ValueOrDefault(Settings));
             }
         }
 

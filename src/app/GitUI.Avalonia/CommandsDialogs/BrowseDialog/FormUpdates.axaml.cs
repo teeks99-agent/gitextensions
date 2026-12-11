@@ -7,6 +7,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
 using Avalonia.Threading;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.Platform;
 using GitExtensions.Platform.Update;
@@ -16,7 +17,6 @@ using GitUI.UserControls.Settings;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.BrowseDialog;
 
@@ -38,7 +38,7 @@ public partial class FormUpdates : GitExtensionsDialog
     #endregion
 
     private readonly CancellationTokenSource _cancellationTokenSource = new();
-    private IWin32Window? _ownerWindow;
+    private IDialogOwner? _ownerWindow;
     private readonly Func<CancellationToken, Task<string>> _loadReleases;
 
     // Avalonia's designer constructs views before the application initializes ThreadHelper.
@@ -75,7 +75,7 @@ public partial class FormUpdates : GitExtensionsDialog
         InitializeComplete();
     }
 
-    public void SearchForUpdatesAndShow(IWin32Window ownerWindow, bool alwaysShow)
+    public void SearchForUpdatesAndShow(IDialogOwner ownerWindow, bool alwaysShow)
     {
         _ownerWindow = ownerWindow;
         _alwaysShow = alwaysShow;
@@ -403,8 +403,8 @@ public partial class FormUpdates : GitExtensionsDialog
                     this,
                     _errorMessage.Text + Environment.NewLine + exception.Message,
                     _errorHeading.Text,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Warning);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
             }
         });
     }

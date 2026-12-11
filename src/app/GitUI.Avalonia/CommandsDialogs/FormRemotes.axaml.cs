@@ -26,7 +26,6 @@ using ResourceManager;
 using ColumnHeader = GitUI.Compat.WinFormsControls.ColumnHeader;
 using MediaColor = Avalonia.Media.Color;
 using TableLayoutPanel = GitUI.Compat.WinFormsControls.TableLayoutPanel;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -630,14 +629,14 @@ Inactive remote is completely invisible to git.");
 
         if (_remotesManager.EnabledRemoteExists(remote))
         {
-            MessageBoxes.Show(this, string.Format(_enabledRemoteAlreadyExists.Text, remote), _gitMessage.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Exclamation);
+            MessageBoxes.Show(this, string.Format(_enabledRemoteAlreadyExists.Text, remote), _gitMessage.Text, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 
             return false;
         }
 
         if (_remotesManager.DisabledRemoteExists(remote))
         {
-            MessageBoxes.Show(this, string.Format(_disabledRemoteAlreadyExists.Text, remote), _gitMessage.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Exclamation);
+            MessageBoxes.Show(this, string.Format(_disabledRemoteAlreadyExists.Text, remote), _gitMessage.Text, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 
             return false;
         }
@@ -702,7 +701,7 @@ Inactive remote is completely invisible to git.");
 
             if (!string.IsNullOrEmpty(result.UserMessage))
             {
-                MessageBoxes.Show(this, result.UserMessage, _gitMessage.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Exclamation);
+                MessageBoxes.Show(this, result.UserMessage, _gitMessage.Text, MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 return;
             }
             else
@@ -766,9 +765,9 @@ Inactive remote is completely invisible to git.");
         if (MessageBoxes.Show(this,
                             _questionDeleteRemote.Text,
                             _questionDeleteRemoteCaption.Text,
-                            WinFormsShims.MessageBoxButtons.YesNo,
-                            WinFormsShims.MessageBoxIcon.Warning,
-                            WinFormsShims.MessageBoxDefaultButton.Button2) == WinFormsShims.DialogResult.Yes)
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Warning,
+                            MessageBoxDefaultButton.Button2) == DialogResult.Yes)
         {
             Validates.NotNull(_remotesManager);
 
@@ -794,7 +793,7 @@ Inactive remote is completely invisible to git.");
 
             if (!string.IsNullOrEmpty(output))
             {
-                MessageBoxes.Show(this, output, _gitMessage.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxes.Show(this, output, _gitMessage.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
 
             // Deleting a remote from the history list may be undesirable as

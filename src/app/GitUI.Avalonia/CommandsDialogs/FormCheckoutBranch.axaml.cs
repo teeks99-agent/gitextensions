@@ -5,7 +5,6 @@ using GitCommands;
 using GitCommands.Git;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
-using GitExtensions.Shims.WinForms;
 using GitExtUtils;
 using GitUI.Compat;
 using GitUI.ScriptsEngine;
@@ -196,7 +195,7 @@ public partial class FormCheckoutBranch : GitExtensionsDialog
 
     private bool HasUncommittedChanges => _isDirtyDir ?? true;
 
-    public DialogResult DoDefaultActionOrShow(IWin32Window? owner)
+    public DialogResult DoDefaultActionOrShow(IDialogOwner? owner)
     {
         bool localBranchSelected = !string.IsNullOrWhiteSpace(GetBranchText()) && Remotebranch.IsChecked != true;
         if (!AppSettings.AlwaysShowCheckoutBranchDlg && localBranchSelected &&
@@ -283,7 +282,7 @@ public partial class FormCheckoutBranch : GitExtensionsDialog
         }
     }
 
-    private DialogResult PerformCheckout(IWin32Window? owner)
+    private DialogResult PerformCheckout(IDialogOwner? owner)
     {
         IGitUICommands commands = UICommands;
         IGitModule module = commands.Module;

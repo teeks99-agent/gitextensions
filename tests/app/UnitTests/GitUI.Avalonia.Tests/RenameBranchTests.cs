@@ -19,7 +19,6 @@ using GitUI.HelperDialogs;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -124,7 +123,7 @@ public sealed class RenameBranchTests
 
         rename.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.Cancel, "an unchanged name is a no-op");
+        form.DialogResult.Should().Be(DialogResult.Cancel, "an unchanged name is a no-op");
     }
 
     [AvaloniaTest]
@@ -200,7 +199,7 @@ public sealed class RenameBranchTests
 
         processes.Should().ContainSingle().Which.ErrorOccurred().Should().BeFalse();
         module.GetRefs(RefsFilter.Heads).Select(branch => branch.LocalName).Should().Equal("approved-name");
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -228,7 +227,7 @@ public sealed class RenameBranchTests
             string[] branches = [.. module.GetRefs(RefsFilter.Heads).Select(gitRef => gitRef.LocalName)];
             branches.Should().Contain("new-name");
             branches.Should().NotContain("old-name");
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
         finally
         {

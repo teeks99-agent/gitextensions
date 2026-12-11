@@ -7,37 +7,6 @@
 /// </summary>
 public static class ShimHost
 {
-    private static IMessageBoxHost? _messageBoxHost;
-
-    /// <summary>
-    ///  Gets or sets the handler that displays message boxes for <see cref="MessageBox"/>.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">No host has been installed.</exception>
-    public static IMessageBoxHost MessageBoxHost
-    {
-        get => _messageBoxHost ?? throw new InvalidOperationException($"No {nameof(IMessageBoxHost)} has been installed. The application must assign {nameof(ShimHost)}.{nameof(MessageBoxHost)} at startup.");
-        set => _messageBoxHost = value;
-    }
-
-    private static TaskDialogs.ITaskDialogHost? _taskDialogHost;
-
-    /// <summary>
-    ///  Gets or sets the handler that displays custom-button task dialogs for
-    ///  <see cref="TaskDialogs.TaskDialog"/>.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">No host has been installed.</exception>
-    public static TaskDialogs.ITaskDialogHost TaskDialogHost
-    {
-        get => _taskDialogHost ?? throw new InvalidOperationException($"No {nameof(TaskDialogs.ITaskDialogHost)} has been installed. The application must assign {nameof(ShimHost)}.{nameof(TaskDialogHost)} at startup.");
-        set => _taskDialogHost = value;
-    }
-
-    /// <summary>
-    ///  Gets or sets the provider of the currently active form, used by <see cref="Form.ActiveForm"/>.
-    ///  <see langword="null"/> (the default) means there is no active form.
-    /// </summary>
-    public static Func<Form?>? ActiveFormProvider { get; set; }
-
     private static IClipboard? _clipboard;
 
     /// <summary>
@@ -48,18 +17,6 @@ public static class ShimHost
     {
         get => _clipboard ?? throw new InvalidOperationException($"No {nameof(IClipboard)} has been installed. The application must assign {nameof(ShimHost)}.{nameof(Clipboard)} at startup.");
         set => _clipboard = value;
-    }
-
-    private static IFolderPicker? _folderPicker;
-
-    /// <summary>
-    ///  Gets or sets the folder-selection service behind <see cref="FolderBrowserDialog"/>.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">No service has been installed.</exception>
-    public static IFolderPicker FolderPicker
-    {
-        get => _folderPicker ?? throw new InvalidOperationException($"No {nameof(IFolderPicker)} has been installed. The application must assign {nameof(ShimHost)}.{nameof(FolderPicker)} at startup.");
-        set => _folderPicker = value;
     }
 
     private static IOsShell? _osShell;

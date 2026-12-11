@@ -13,7 +13,6 @@ using GitExtUtils.GitUI;
 using GitUI.Compat;
 using ResourceManager;
 using ColumnHeader = GitUI.Compat.WinFormsControls.ColumnHeader;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.RepoHosting;
 
@@ -320,8 +319,8 @@ public partial class ForkAndCloneForm : GitExtensionsForm
                     this,
                     message + (message == _strUserNotFound.Text ? string.Empty : Environment.NewLine + ex.Message),
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
         finally
@@ -412,8 +411,8 @@ public partial class ForkAndCloneForm : GitExtensionsForm
                 this,
                 _strSelectOneItem.Text,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 
@@ -439,8 +438,8 @@ public partial class ForkAndCloneForm : GitExtensionsForm
                     this,
                     _strFailedToFork.Text + Environment.NewLine + ex.Message,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -510,8 +509,8 @@ public partial class ForkAndCloneForm : GitExtensionsForm
                 this,
                 _strNoHomepageDefined.Text,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 
@@ -519,7 +518,7 @@ public partial class ForkAndCloneForm : GitExtensionsForm
     }
 
     private void _closeBtn_Click(object sender, EventArgs e)
-        => DialogResult = WinFormsShims.DialogResult.OK;
+        => DialogResult = DialogResult.OK;
 
     private void _tabControl_SelectedIndexChanged(object sender, EventArgs e)
     {
@@ -584,8 +583,8 @@ public partial class ForkAndCloneForm : GitExtensionsForm
                     this,
                     error,
                     _strCouldNotAddRemote.Text,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -672,8 +671,8 @@ public partial class ForkAndCloneForm : GitExtensionsForm
                 this,
                 _strCloneFolderCanNotBeEmpty.Text,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return null;
         }
 

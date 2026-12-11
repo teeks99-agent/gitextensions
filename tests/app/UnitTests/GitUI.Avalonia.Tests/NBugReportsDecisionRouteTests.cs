@@ -320,7 +320,7 @@ public sealed class NBugReportsDecisionRouteTests
 
     private sealed class RecordingBugReportLauncher : IBugReportLauncher
     {
-        public WinFormsShims.DialogResult Show(
+        public DialogResult Show(
             Window? owner,
             Exception exception,
             string exceptionInfo,
@@ -333,7 +333,7 @@ public sealed class NBugReportsDecisionRouteTests
             CurrentObservation.ReportCanIgnore = canIgnore;
             CurrentObservation.ReportShowIgnore = showIgnore;
             CurrentObservation.ReportFocusDetails = focusDetails;
-            return WinFormsShims.DialogResult.Ignore;
+            return DialogResult.Ignore;
         }
     }
 

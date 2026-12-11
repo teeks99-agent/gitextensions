@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommonTestUtils;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI;
 using GitUI.CommandsDialogs;
@@ -17,7 +18,6 @@ using GitUI.Compat;
 using GitUI.Editor;
 using GitUI.HelperDialogs;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -26,10 +26,10 @@ public sealed class SparseWorkingCopyTests
 {
     [AvaloniaTest]
     [NonParallelizable]
-    [TestCase(WinFormsShims.DialogResult.Yes)]
-    [TestCase(WinFormsShims.DialogResult.No)]
-    [TestCase(WinFormsShims.DialogResult.Cancel)]
-    public void Sparse_working_copy_should_follow_one_unsaved_close_response(WinFormsShims.DialogResult response)
+    [TestCase(DialogResult.Yes)]
+    [TestCase(DialogResult.No)]
+    [TestCase(DialogResult.Cancel)]
+    public void Sparse_working_copy_should_follow_one_unsaved_close_response(DialogResult response)
     {
         using AppSettingsTestScope settings = new();
         using GitModuleTestHelper repository = new("sparse-reentrant-close");
@@ -42,9 +42,9 @@ public sealed class SparseWorkingCopyTests
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
         using FormSparseWorkingCopy form = new(commands);
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         int prompts = 0;
         using IDisposable modal = DialogTestSupport.OnMessageBoxOpened(dialog =>
         {
@@ -57,29 +57,29 @@ public sealed class SparseWorkingCopyTests
             form.ClickControl(form.AcceptButton!);
             form.KeyPress(Key.Enter, RawInputModifiers.Control, PhysicalKey.Enter, keySymbol: null);
             form.Close();
-            if (response == WinFormsShims.DialogResult.Cancel)
+            if (response == DialogResult.Cancel)
             {
                 dialog.Close();
             }
             else
             {
-                dialog.AnswerMessageBox(response == WinFormsShims.DialogResult.Yes);
+                dialog.AnswerMessageBox(response == DialogResult.Yes);
             }
         });
         bool openAfterFirstAnswer = false;
-        WinFormsShims.DialogResult resultAfterFirstAnswer = WinFormsShims.DialogResult.None;
+        DialogResult resultAfterFirstAnswer = DialogResult.None;
         string? rulesAfterFirstAnswer = null;
         string? retainedDraft = null;
         Exception? failure = null;
         form.Opened += (_, _) => Dispatcher.UIThread.Post(() => _ = DriveCloseDialogAsync());
         try
         {
-            form.ShowDialog(owner: null).Should().Be(WinFormsShims.DialogResult.Cancel);
+            form.ShowDialog(owner: null).Should().Be(DialogResult.Cancel);
             failure.Should().BeNull();
-            bool canceled = response == WinFormsShims.DialogResult.Cancel;
+            bool canceled = response == DialogResult.Cancel;
             openAfterFirstAnswer.Should().Be(canceled);
-            resultAfterFirstAnswer.Should().Be(canceled ? WinFormsShims.DialogResult.None : WinFormsShims.DialogResult.Cancel);
-            rulesAfterFirstAnswer.Should().Be(response == WinFormsShims.DialogResult.Yes ? draft : original);
+            resultAfterFirstAnswer.Should().Be(canceled ? DialogResult.None : DialogResult.Cancel);
+            rulesAfterFirstAnswer.Should().Be(response == DialogResult.Yes ? draft : original);
             retainedDraft.Should().Be(draft);
             prompts.Should().Be(canceled ? 2 : 1);
         }
@@ -179,7 +179,7 @@ public sealed class SparseWorkingCopyTests
         form.Opened += (_, _) => Dispatcher.UIThread.Post(() =>
             form.AcceptButton!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));
 
-        form.ShowDialog(owner: null).Should().Be(WinFormsShims.DialogResult.OK);
+        form.ShowDialog(owner: null).Should().Be(DialogResult.OK);
 
         processes.Should().ContainSingle().Which.ErrorOccurred().Should().BeFalse();
         settingsVisible.Should().BeTrue();
@@ -217,13 +217,13 @@ public sealed class SparseWorkingCopyTests
         commands.Module.Returns(module);
 
         using FormSparseWorkingCopy form = new(commands);
-        FieldInfo messageBoxHostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo messageBoxHostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousMessageBoxHost = messageBoxHostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messageBoxHost = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        messageBoxHost.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string?>(), Arg.Any<string?>(),
-            WinFormsShims.MessageBoxButtons.YesNoCancel, Arg.Any<WinFormsShims.MessageBoxIcon>(),
-            Arg.Any<WinFormsShims.MessageBoxDefaultButton>()).Returns(WinFormsShims.DialogResult.No);
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxHost;
+        IMessageBoxHost messageBoxHost = Substitute.For<IMessageBoxHost>();
+        messageBoxHost.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string?>(), Arg.Any<string?>(),
+            MessageBoxButtons.YesNoCancel, Arg.Any<MessageBoxIcon>(),
+            Arg.Any<MessageBoxDefaultButton>()).Returns(DialogResult.No);
+        DesktopServices.MessageBoxHost = messageBoxHost;
         bool stayedOpen = false;
         bool prematureRulesFile = false;
         string? settingBeforeRetry = null;
@@ -232,10 +232,10 @@ public sealed class SparseWorkingCopyTests
         form.Opened += (_, _) => Dispatcher.UIThread.Post(DriveDialog);
         try
         {
-            WinFormsShims.DialogResult result = form.ShowDialog(owner: null);
+            DialogResult result = form.ShowDialog(owner: null);
             using AwesomeAssertions.Execution.AssertionScope assertions = new();
             error.Should().BeNull();
-            result.Should().Be(WinFormsShims.DialogResult.OK);
+            result.Should().Be(DialogResult.OK);
             stayedOpen.Should().BeTrue();
             retainedDraft.Should().Be(draft);
             settingBeforeRetry.Should().Be(useKeyboard ? "false" : null);
@@ -249,8 +249,8 @@ public sealed class SparseWorkingCopyTests
 
             messageBoxHost.Received(1).Show(form,
                 Arg.Is<string?>(message => message != null && message.Contains("Could not save", StringComparison.Ordinal)),
-                Arg.Any<string?>(), WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error,
-                Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                Arg.Any<string?>(), MessageBoxButtons.OK, MessageBoxIcon.Error,
+                Arg.Any<MessageBoxDefaultButton>());
         }
         finally
         {
@@ -302,7 +302,7 @@ public sealed class SparseWorkingCopyTests
             {
                 if (form.IsVisible)
                 {
-                    form.DialogResult = WinFormsShims.DialogResult.Cancel;
+                    form.DialogResult = DialogResult.Cancel;
                 }
             }
         }

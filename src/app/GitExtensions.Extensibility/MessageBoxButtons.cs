@@ -1,7 +1,7 @@
-namespace GitExtensions.Shims.WinForms;
+﻿namespace GitExtensions.Extensibility;
 
 /// <summary>
-///  Stand-in for <c>System.Windows.Forms.MessageBoxButtons</c>; values match WinForms.
+///  The buttons of a message box. The values are those of WinForms.
 /// </summary>
 public enum MessageBoxButtons
 {

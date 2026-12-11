@@ -3,12 +3,12 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitUI.CommandsDialogs.GitIgnoreDialog;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -132,7 +132,7 @@ public sealed partial class FormGitIgnore : GitModuleForm
     {
         if (key == Key.Escape && keyModifiers == KeyModifiers.None)
         {
-            DialogResult = WinFormsShims.DialogResult.Cancel;
+            DialogResult = DialogResult.Cancel;
             Close();
             return true;
         }
@@ -202,7 +202,7 @@ public sealed partial class FormGitIgnore : GitModuleForm
         catch (Exception ex)
         {
             MessageBoxes.Show(this, _dialogModel.CannotAccessFile + Environment.NewLine + ex.Message,
-                _dialogModel.CannotAccessFileCaption, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                _dialogModel.CannotAccessFileCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
     }
@@ -221,16 +221,16 @@ public sealed partial class FormGitIgnore : GitModuleForm
             if (HasUnsavedChanges())
             {
                 switch (MessageBoxes.Show(this, _dialogModel.SaveFileQuestion, _saveFileQuestionCaption.Text,
-                                    WinFormsShims.MessageBoxButtons.YesNoCancel, WinFormsShims.MessageBoxIcon.Question))
+                                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question))
                 {
-                    case WinFormsShims.DialogResult.Yes:
+                    case DialogResult.Yes:
                         if (!SaveGitIgnore())
                         {
                             e.Cancel = true;
                         }
 
                         break;
-                    case WinFormsShims.DialogResult.Cancel:
+                    case DialogResult.Cancel:
                         e.Cancel = true;
                         break;
                 }
@@ -245,7 +245,7 @@ public sealed partial class FormGitIgnore : GitModuleForm
             return;
         }
 
-        MessageBoxes.Show(this, _dialogModel.FileOnlyInWorkingDirSupported, _gitignoreOnlyInWorkingDirSupportedCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+        MessageBoxes.Show(this, _dialogModel.FileOnlyInWorkingDirSupported, _gitignoreOnlyInWorkingDirSupportedCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         Close();
     }
 

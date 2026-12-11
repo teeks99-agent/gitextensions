@@ -8,7 +8,6 @@ using GitExtensions.Platform.Host;
 using GitExtUtils;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -87,13 +86,13 @@ public sealed partial class FormInit : GitExtensionsDialog
 
         if (!IsRootedDirectoryPath(directoryPath))
         {
-            MessageBoxes.Show(this, _chooseDirectory.Text, _chooseDirectoryCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, _chooseDirectory.Text, _chooseDirectoryCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
         if (File.Exists(directoryPath))
         {
-            MessageBoxes.Show(this, _chooseDirectoryNotFile.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, _chooseDirectoryNotFile.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -114,7 +113,7 @@ public sealed partial class FormInit : GitExtensionsDialog
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ExternalOperationException)
         {
             // Keep the selected destination available when creating the folder or running Git fails.
-            MessageBoxes.Show(this, $"{directoryPath}{Environment.NewLine}{ex.Message}", _initMsgBoxCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, $"{directoryPath}{Environment.NewLine}{ex.Message}", _initMsgBoxCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             if (IsVisible)
             {
                 _NO_TRANSLATE_Directory.Focus();
@@ -123,7 +122,7 @@ public sealed partial class FormInit : GitExtensionsDialog
             return;
         }
 
-        MessageBoxes.Show(this, output, _initMsgBoxCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Information);
+        MessageBoxes.Show(this, output, _initMsgBoxCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
 
         // A completed initialization still enters history if its native window was dismissed.
         if (IsVisible)

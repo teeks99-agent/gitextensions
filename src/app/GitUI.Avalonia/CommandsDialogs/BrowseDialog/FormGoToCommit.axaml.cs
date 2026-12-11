@@ -5,7 +5,6 @@ using Avalonia.VisualTree;
 using GitCommands;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
-using GitExtensions.Shims.WinForms;
 using Control = Avalonia.Controls.Control;
 
 namespace GitUI.CommandsDialogs.BrowseDialog;

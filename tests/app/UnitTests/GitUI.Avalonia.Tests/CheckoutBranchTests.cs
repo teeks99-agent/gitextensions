@@ -18,7 +18,6 @@ using GitUI.HelperDialogs;
 using GitUI.ScriptsEngine;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -127,7 +126,7 @@ public sealed class CheckoutBranchTests
         module.IsDirtyDir().Returns(true);
         IGitCommand? checkoutCommand = null;
         commands.StartCommandLineProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Do<IGitCommand>(command => checkoutCommand = command))
             .Returns(true);
 
@@ -150,7 +149,7 @@ public sealed class CheckoutBranchTests
             checkoutCommand!.ChangesRepoState.Should().BeTrue();
             checkoutCommand.Arguments.ToString().Should().Be("checkout --merge \"feature\"");
             scriptEvents.Events.Should().Equal(ScriptEvent.BeforeCheckout, ScriptEvent.AfterCheckout);
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             module.Received().GetRefs(RefsFilter.Heads);
         }
         finally
@@ -168,7 +167,7 @@ public sealed class CheckoutBranchTests
         (IGitUICommands commands, _) = CreateCommands("main", "feature");
         IGitCommand? checkoutCommand = null;
         commands.StartCommandLineProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Do<IGitCommand>(command => checkoutCommand = command))
             .Returns(true);
 
@@ -186,7 +185,7 @@ public sealed class CheckoutBranchTests
 
             checkoutCommand.Should().NotBeNull();
             checkoutCommand!.Arguments.ToString().Should().Be("checkout -b \"origin_feature\" --track \"refs/remotes/origin/feature\"");
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
         finally
         {
@@ -203,7 +202,7 @@ public sealed class CheckoutBranchTests
         (IGitUICommands commands, _) = CreateCommands("main", "feature");
         IGitCommand? checkoutCommand = null;
         commands.StartCommandLineProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Do<IGitCommand>(command => checkoutCommand = command))
             .Returns(true);
 
@@ -219,7 +218,7 @@ public sealed class CheckoutBranchTests
 
             checkoutCommand.Should().NotBeNull();
             checkoutCommand!.Arguments.ToString().Should().Be("checkout \"refs/remotes/origin/feature\"");
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
         finally
         {
@@ -236,7 +235,7 @@ public sealed class CheckoutBranchTests
         (IGitUICommands commands, IGitModule module) = CreateCommands("main", "feature");
         module.IsDirtyDir().Returns(true);
         ConfigureAutoStash(commands, module);
-        commands.StartCommandLineProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<IGitCommand>()).Returns(true);
+        commands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<IGitCommand>()).Returns(true);
 
         bool? original = AppSettings.AutoPopStashAfterCheckoutBranch;
         try
@@ -258,9 +257,9 @@ public sealed class CheckoutBranchTests
                 stash.IsChecked = true;
                 ok.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-                commands.Received(1).StashSave(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>());
-                commands.Received(1).StashPop(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<string>());
-                form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+                commands.Received(1).StashSave(Arg.Any<IDialogOwner>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>());
+                commands.Received(1).StashPop(Arg.Any<IDialogOwner>(), Arg.Any<string>());
+                form.DialogResult.Should().Be(DialogResult.OK);
             }
             finally
             {
@@ -285,7 +284,7 @@ public sealed class CheckoutBranchTests
         (IGitUICommands commands, IGitModule module) = CreateCommands("main", "feature");
         module.IsDirtyDir().Returns(true);
         ConfigureAutoStash(commands, module);
-        commands.StartCommandLineProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<IGitCommand>()).Returns(true);
+        commands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<IGitCommand>()).Returns(true);
         bool? original = AppSettings.AutoPopStashAfterCheckoutBranch;
         AppSettings.AutoPopStashAfterCheckoutBranch.Value = null;
         FormCheckoutBranch form = new(commands, branch: string.Empty, remote: false);
@@ -313,11 +312,11 @@ public sealed class CheckoutBranchTests
             AppSettings.AutoPopStashAfterCheckoutBranch.Value.Should().Be(answer == "cancel" ? null : answer == "Yes");
             if (answer == "Yes")
             {
-                commands.Received(1).StashPop(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<string>());
+                commands.Received(1).StashPop(Arg.Any<IDialogOwner>(), Arg.Any<string>());
             }
             else
             {
-                commands.DidNotReceive().StashPop(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<string>());
+                commands.DidNotReceive().StashPop(Arg.Any<IDialogOwner>(), Arg.Any<string>());
             }
         }
         finally
@@ -349,9 +348,9 @@ public sealed class CheckoutBranchTests
 
         (IGitUICommands commands, _) = CreateCommands("main", "feature");
         commands.Module.Returns(module);
-        commands.StartCommandLineProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<IGitCommand>())
+        commands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<IGitCommand>())
             .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<IGitCommand>(1).Arguments));
-        commands.StashSave(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>())
+        commands.StashSave(Arg.Any<IDialogOwner>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>())
             .Returns(call =>
             {
                 if (!createsStash)
@@ -362,7 +361,7 @@ public sealed class CheckoutBranchTests
                 return module.GitExecutable.RunCommand(
                     Commands.StashSave(call.ArgAt<bool>(1), call.ArgAt<bool>(2), call.ArgAt<string>(3), call.ArgAt<IReadOnlyList<string>?>(4)));
             });
-        commands.StashPop(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<string>()).Returns(
+        commands.StashPop(Arg.Any<IDialogOwner>(), Arg.Any<string>()).Returns(
             call => module.GitExecutable.RunCommand($"stash pop {call.ArgAt<string>(1).QuoteNE()}"));
 
         ObjectId newer = default;
@@ -383,7 +382,7 @@ public sealed class CheckoutBranchTests
             form.FindControl<RadioButton>("rbStash")!.IsChecked = true;
             form.FindControl<Button>("Ok")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             observer.Failure.Should().BeNull();
             observer.Count.Should().Be(createsStash ? 1 : 0);
             File.ReadAllText(file).TrimEnd().Should().Be(createsStash ? "changes from checkout" : "baseline");
@@ -413,7 +412,7 @@ public sealed class CheckoutBranchTests
     {
         (IGitUICommands commands, IGitModule module) = CreateCommands("main", "feature");
         module.IsDirtyDir().Returns(false);
-        commands.StartCommandLineProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<IGitCommand>()).Returns(true);
+        commands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<IGitCommand>()).Returns(true);
 
         FormCheckoutBranch form = new(commands, branch: string.Empty, remote: false);
         form.Show();
@@ -427,8 +426,8 @@ public sealed class CheckoutBranchTests
             stash.IsChecked = true;
             ok.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            commands.DidNotReceive().StashSave(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>());
-            commands.DidNotReceive().StashPop(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<string>());
+            commands.DidNotReceive().StashSave(Arg.Any<IDialogOwner>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>());
+            commands.DidNotReceive().StashPop(Arg.Any<IDialogOwner>(), Arg.Any<string>());
         }
         finally
         {
@@ -479,7 +478,7 @@ public sealed class CheckoutBranchTests
                 ok.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Dispatcher.UIThread.RunJobs();
 
-                form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+                form.DialogResult.Should().Be(DialogResult.OK);
                 module.GetSelectedBranch().Should().Be("origin_feature", "the tracking branch was created and checked out");
             }
             finally
@@ -528,13 +527,13 @@ public sealed class CheckoutBranchTests
         caseDistinctRefs.Select(reference => reference.ObjectId).Should().Equal(
             alternateCommit, caseDistinctLocal ? advancedCommit : baseCommit);
 
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previous = hostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        messages.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string?>(), Arg.Any<string?>(),
-            WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Exclamation,
-            Arg.Any<WinFormsShims.MessageBoxDefaultButton>()).Returns(WinFormsShims.DialogResult.No);
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        messages.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string?>(), Arg.Any<string?>(),
+            MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation,
+            Arg.Any<MessageBoxDefaultButton>()).Returns(DialogResult.No);
+        DesktopServices.MessageBoxHost = messages;
         try
         {
             using ServiceContainer services = CreateServiceContainer();
@@ -553,10 +552,10 @@ public sealed class CheckoutBranchTests
             form.FindControl<RadioButton>("rbResetBranch")!.IsChecked = true;
             form.FindControl<Button>("Ok")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            messages.Received(1).Show(Arg.Any<WinFormsShims.IWin32Window?>(),
+            messages.Received(1).Show(Arg.Any<IDialogOwner?>(),
                 Arg.Is<string?>(message => message != null && message.Contains("topic", StringComparison.Ordinal)),
-                Arg.Any<string?>(), WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Exclamation,
-                Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                Arg.Any<string?>(), MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation,
+                Arg.Any<MessageBoxDefaultButton>());
             module.RevParse("refs/heads/topic").Should().Be(advancedCommit);
             module.GetSelectedBranch().Should().Be(startBranch);
         }
@@ -587,13 +586,13 @@ public sealed class CheckoutBranchTests
         module.SetSetting("branch.topic.remote", "origin");
         module.SetSetting("branch.topic.merge", "refs/heads/topic");
 
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previous = hostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        messages.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string?>(), Arg.Any<string?>(),
-            WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Exclamation,
-            Arg.Any<WinFormsShims.MessageBoxDefaultButton>()).Returns(WinFormsShims.DialogResult.No);
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        messages.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string?>(), Arg.Any<string?>(),
+            MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation,
+            Arg.Any<MessageBoxDefaultButton>()).Returns(DialogResult.No);
+        DesktopServices.MessageBoxHost = messages;
         try
         {
             using ServiceContainer services = CreateServiceContainer();
@@ -610,10 +609,10 @@ public sealed class CheckoutBranchTests
 
             module.RevParse("refs/heads/topic").Should().Be(advancedCommit);
             module.GetSelectedBranch().Should().Be(startBranch);
-            messages.Received(1).Show(Arg.Any<WinFormsShims.IWin32Window?>(),
+            messages.Received(1).Show(Arg.Any<IDialogOwner?>(),
                 Arg.Is<string?>(message => message != null && message.Contains("topic", StringComparison.Ordinal)),
-                Arg.Any<string?>(), WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Exclamation,
-                Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                Arg.Any<string?>(), MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation,
+                Arg.Any<MessageBoxDefaultButton>());
         }
         finally
         {
@@ -650,23 +649,23 @@ public sealed class CheckoutBranchTests
         using ServiceContainer services = CreateServiceContainer();
         using FormCheckoutBranch form = new(new GitUICommands(services, module), "origin/topic", remote: true);
         Button checkout = form.FindControl<Button>("Ok")!;
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previous = hostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
         int approvals = 0;
-        messages.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string?>(), Arg.Any<string?>(),
-            WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Exclamation,
-            Arg.Any<WinFormsShims.MessageBoxDefaultButton>()).Returns(_ =>
+        messages.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string?>(), Arg.Any<string?>(),
+            MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation,
+            Arg.Any<MessageBoxDefaultButton>()).Returns(_ =>
             {
                 if (++approvals > 1)
                 {
-                    return WinFormsShims.DialogResult.No;
+                    return DialogResult.No;
                 }
 
                 switch (change)
                 {
                     case "dismissed":
-                        return WinFormsShims.DialogResult.Cancel;
+                        return DialogResult.Cancel;
                     case "move-local":
                         module.GitExecutable.RunCommand($"update-ref refs/heads/topic {newestTip} {middleTip}").Should().BeTrue();
                         break;
@@ -675,10 +674,10 @@ public sealed class CheckoutBranchTests
                         break;
                 }
 
-                return WinFormsShims.DialogResult.Yes;
+                return DialogResult.Yes;
             });
 
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        DesktopServices.MessageBoxHost = messages;
         try
         {
             form.Show();
@@ -821,7 +820,7 @@ public sealed class CheckoutBranchTests
             return git;
         });
         module.RevParse("stash@{0}").Returns(id);
-        commands.StashSave(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>())
+        commands.StashSave(Arg.Any<IDialogOwner>(), Arg.Any<bool>(), Arg.Any<bool>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<string>>())
             .Returns(_ =>
             {
                 saved = true;

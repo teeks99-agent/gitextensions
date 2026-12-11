@@ -160,7 +160,7 @@ public sealed class NavigationDialogTests
         _shell = new RecordingOsShell();
         WinFormsShims.ShimHost.OsShell = _shell;
         _messageBoxes = new RecordingMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+        DesktopServices.MessageBoxHost = _messageBoxes;
     }
 
     [AvaloniaTest]
@@ -771,7 +771,7 @@ public sealed class NavigationDialogTests
             scripts.DidNotReceive().RunEventScripts(ScriptEvent.AfterCheckout, form);
             commands.DidNotReceive().UpdateSubmodules(form);
             form.IsVisible.Should().BeTrue();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+            form.DialogResult.Should().Be(DialogResult.None);
 
             File.Delete(indexLock);
             process = null;
@@ -784,7 +784,7 @@ public sealed class NavigationDialogTests
             scripts.Received(2).RunEventScripts(ScriptEvent.BeforeCheckout, form);
             scripts.Received(1).RunEventScripts(ScriptEvent.AfterCheckout, form);
             commands.Received(1).UpdateSubmodules(form);
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             form.IsVisible.Should().BeFalse();
         }
         finally
@@ -997,23 +997,23 @@ public sealed class NavigationDialogTests
         }
     }
 
-    private sealed class RecordingMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class RecordingMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
         public List<string> Captions { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
             Captions.Add(caption ?? string.Empty);
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 }

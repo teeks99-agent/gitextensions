@@ -43,7 +43,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -2580,22 +2579,22 @@ public sealed class FileViewerContentTests
         _serviceContainer.RemoveService(typeof(IFileSystem));
         _serviceContainer.AddService<IFileSystem>(metadataFileSystem);
 
-        WinFormsShims.IMessageBoxHost? previousHost;
+        IMessageBoxHost? previousHost;
         try
         {
-            previousHost = WinFormsShims.ShimHost.MessageBoxHost;
+            previousHost = DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
             previousHost = null;
         }
 
-        WinFormsShims.IMessageBoxHost host = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost host = Substitute.For<IMessageBoxHost>();
         using FileViewer viewer = CreateViewer();
         Window owner = new() { Width = 480, Height = 270, Content = viewer };
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = host;
+            DesktopServices.MessageBoxHost = host;
             owner.Show();
             await viewer.ViewFileAsync(path);
 
@@ -2603,14 +2602,14 @@ public sealed class FileViewerContentTests
                 viewer,
                 error + Environment.NewLine + path,
                 GitUI.TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error,
-                WinFormsShims.MessageBoxDefaultButton.Button1);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error,
+                MessageBoxDefaultButton.Button1);
             viewer.GetText().Should().Be(contents);
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
             owner.Close();
         }
     }
@@ -3403,6 +3402,7 @@ public sealed class FileViewerContentTests
         FormCommit? form = null;
         Dictionary<FieldInfo, object?> originalServices = typeof(GitExtensions.Shims.WinForms.ShimHost)
             .GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
+            .Concat(typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public))
             .Where(field => !field.IsInitOnly && !field.IsLiteral)
             .ToDictionary(field => field, field => field.GetValue(null));
         try

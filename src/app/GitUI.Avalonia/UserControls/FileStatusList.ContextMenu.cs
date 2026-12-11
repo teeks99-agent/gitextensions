@@ -24,7 +24,6 @@ using GitUI.UserControls.RevisionGrid;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
@@ -265,7 +264,7 @@ partial class FileStatusList
 
                 if (prompt.Length == lengthBeforeDiffs)
                 {
-                    MessageBoxes.Show(GetOwner(), _aiNoChanges.Text, _aiCaption.Text, WinFormsShims.MessageBoxButtons.OK);
+                    MessageBoxes.Show(GetOwner(), _aiNoChanges.Text, _aiCaption.Text, MessageBoxButtons.OK);
                     return;
                 }
 
@@ -274,7 +273,7 @@ partial class FileStatusList
                 if (clipboard is not null)
                 {
                     await clipboard.SetTextAsync(prompt.ToString());
-                    MessageBoxes.Show(GetOwner(), string.Format(_aiPromptCopied.Text, prompt.Length), _aiCaption.Text, WinFormsShims.MessageBoxButtons.OK);
+                    MessageBoxes.Show(GetOwner(), string.Format(_aiPromptCopied.Text, prompt.Length), _aiCaption.Text, MessageBoxButtons.OK);
                 }
             });
     }
@@ -316,8 +315,8 @@ partial class FileStatusList
                 GetOwner(),
                 _deleteSelectedFiles.Text,
                 _deleteSelectedFilesCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Warning) != WinFormsShims.DialogResult.Yes)
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning) != DialogResult.Yes)
             {
                 return;
             }
@@ -362,8 +361,8 @@ partial class FileStatusList
                 GetOwner(),
                 _deleteFailed.Text + Environment.NewLine + exception.Message,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
 
         return;
@@ -766,7 +765,7 @@ partial class FileStatusList
         bool isFolder = oldName is null;
         oldName ??= SelectedFolder?.Value;
         if (oldName is null || !TryGetUICommandsDirect(out IGitUICommands? commands)
-            || GetOwner() is not WinFormsShims.IWin32Window owner)
+            || GetOwner() is not IDialogOwner owner)
         {
             return;
         }
@@ -781,7 +780,7 @@ partial class FileStatusList
         {
             // A closed Avalonia window cannot be shown again, so keep the input in a new prompt.
             using IUserInputPrompt prompt = promptCreator.Create(title, _newName.Text, newName);
-            if (prompt.ShowDialog(owner) != WinFormsShims.DialogResult.OK)
+            if (prompt.ShowDialog(owner) != DialogResult.OK)
             {
                 return;
             }
@@ -804,8 +803,8 @@ partial class FileStatusList
                     GetOwner(),
                     exception.Message,
                     title ?? _newName.Text,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
             finally
             {
@@ -1131,8 +1130,8 @@ partial class FileStatusList
                             GetOwner(),
                             output.ToString(),
                             TranslatedStrings.ResetChangesCaption,
-                            WinFormsShims.MessageBoxButtons.OK,
-                            WinFormsShims.MessageBoxIcon.Error);
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
                     }
                 }
             }
@@ -1303,8 +1302,8 @@ partial class FileStatusList
             GetOwner(),
             string.Format(_stopTrackingFail.Text, fileName),
             TranslatedStrings.Error,
-            WinFormsShims.MessageBoxButtons.OK,
-            WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Error);
     }
 
     private void UnstageFile_Click(object sender, EventArgs e)
@@ -1515,8 +1514,8 @@ partial class FileStatusList
         return new FullPathResolver(() => commands.Module.WorkingDir).Resolve(relativePath)?.ToNativePath();
     }
 
-    private WinFormsShims.IWin32Window? GetOwner()
-        => ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window;
+    private IDialogOwner? GetOwner()
+        => ApplicationForms.FindTopLevel(this) as IDialogOwner;
 
     private static string? GetCustomTool(object? sender)
         => (sender as MenuItem)?.Tag as string;

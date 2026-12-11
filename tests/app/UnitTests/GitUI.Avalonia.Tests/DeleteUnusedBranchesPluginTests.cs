@@ -23,7 +23,6 @@ using GitUI;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -155,8 +154,8 @@ public sealed class DeleteUnusedBranchesPluginTests
                 }
             },
         };
-        WinFormsShims.IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxHost;
+        IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
+        DesktopServices.MessageBoxHost = messageBoxHost;
 
         try
         {
@@ -200,7 +199,7 @@ public sealed class DeleteUnusedBranchesPluginTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
+            DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
     }
 
@@ -318,7 +317,7 @@ public sealed class DeleteUnusedBranchesPluginTests
             form.HasDeletedBranch.Should().BeTrue();
             form.CancelButton.Should().BeSameAs(cancel);
             form.PressKey(Key.Escape, PhysicalKey.Escape);
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.Cancel);
+            form.DialogResult.Should().Be(DialogResult.Cancel);
             form.Close();
 
             using DeleteUnusedBranchesForm reopened = new(defaults, module, commands, plugin);
@@ -339,7 +338,7 @@ public sealed class DeleteUnusedBranchesPluginTests
                 reopened.PressKey(Key.Escape, PhysicalKey.Escape);
                 return reopened.IsVisible;
             }, TimeSpan.FromMilliseconds(20));
-            reopened.ShowDialog(owner).Should().Be(WinFormsShims.DialogResult.Cancel);
+            reopened.ShowDialog(owner).Should().Be(DialogResult.Cancel);
             restored.Items.OfType<Branch>().Select(branch => branch.Name).Should().Equal("zeta");
             reopened.FindControl<TextBox>("regexFilter")!.Text.Should().Be(defaults.RegexFilter);
             module.GetCurrentCheckout().Should().Be(checkout);
@@ -483,8 +482,8 @@ public sealed class DeleteUnusedBranchesPluginTests
             includeUnmergedBranchesFlag: false,
             includeSessionRefsFlag: includeByDefault);
         StubMessageBoxHost messageBoxHost = new();
-        WinFormsShims.IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxHost;
+        IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
+        DesktopServices.MessageBoxHost = messageBoxHost;
 
         try
         {
@@ -522,7 +521,7 @@ public sealed class DeleteUnusedBranchesPluginTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
+            DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
     }
 
@@ -637,8 +636,8 @@ public sealed class DeleteUnusedBranchesPluginTests
             regexInvertedFlag: false,
             includeUnmergedBranchesFlag: false,
             includeSessionRefsFlag: false);
-        WinFormsShims.IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = new StubMessageBoxHost();
+        IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
+        DesktopServices.MessageBoxHost = new StubMessageBoxHost();
 
         try
         {
@@ -655,7 +654,7 @@ public sealed class DeleteUnusedBranchesPluginTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
+            DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
     }
 
@@ -723,7 +722,7 @@ public sealed class DeleteUnusedBranchesPluginTests
         await RefreshObsoleteBranchesAsync(form);
         form.FindControl<ListBox>("BranchesGrid")!.Items.OfType<Branch>().Should().ContainSingle().Which.Name.Should().Be("origin/topic");
 
-        WinFormsShims.IMessageBoxHost? previousHost = TryGetMessageBoxHost();
+        IMessageBoxHost? previousHost = TryGetMessageBoxHost();
         StubMessageBoxHost messages = new()
         {
             OnConfirmation = message =>
@@ -734,7 +733,7 @@ public sealed class DeleteUnusedBranchesPluginTests
                 }
             },
         };
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        DesktopServices.MessageBoxHost = messages;
         try
         {
             await DeleteSelectedBranchesAsync(form);
@@ -747,7 +746,7 @@ public sealed class DeleteUnusedBranchesPluginTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
         }
 
         void AddRemote(string name, string path)
@@ -820,9 +819,9 @@ public sealed class DeleteUnusedBranchesPluginTests
         }
 
         module.RevParse("refs/remotes/origin/topic").Should().Be(newTip);
-        WinFormsShims.IMessageBoxHost? previousHost = TryGetMessageBoxHost();
+        IMessageBoxHost? previousHost = TryGetMessageBoxHost();
         StubMessageBoxHost messages = new();
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        DesktopServices.MessageBoxHost = messages;
         try
         {
             await DeleteSelectedBranchesAsync(form);
@@ -835,7 +834,7 @@ public sealed class DeleteUnusedBranchesPluginTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
         }
 
         void AdvanceRemoteBranch()
@@ -998,11 +997,11 @@ public sealed class DeleteUnusedBranchesPluginTests
         return module;
     }
 
-    private static WinFormsShims.IMessageBoxHost? TryGetMessageBoxHost()
+    private static IMessageBoxHost? TryGetMessageBoxHost()
     {
         try
         {
-            return WinFormsShims.ShimHost.MessageBoxHost;
+            return DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
@@ -1010,28 +1009,28 @@ public sealed class DeleteUnusedBranchesPluginTests
         }
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
         public Action<string?>? OnConfirmation { get; init; }
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            if (buttons != WinFormsShims.MessageBoxButtons.YesNo)
+            if (buttons != MessageBoxButtons.YesNo)
             {
-                return WinFormsShims.DialogResult.OK;
+                return DialogResult.OK;
             }
 
             OnConfirmation?.Invoke(text);
-            return WinFormsShims.DialogResult.Yes;
+            return DialogResult.Yes;
         }
     }
 }

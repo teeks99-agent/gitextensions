@@ -2,7 +2,6 @@
 using GitCommands;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
-using GitExtensions.Shims.WinForms;
 using GitExtUtils;
 
 namespace GitUI.CommandsDialogs;

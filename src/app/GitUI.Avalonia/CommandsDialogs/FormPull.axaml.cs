@@ -18,7 +18,6 @@ using GitUI.ScriptsEngine;
 using ResourceManager;
 using CancelEventArgs = System.ComponentModel.CancelEventArgs;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -245,8 +244,8 @@ public sealed partial class FormPull : GitExtensionsDialog
         RemotesValidating(_NO_TRANSLATE_Remotes, new CancelEventArgs());
     }
 
-    public WinFormsShims.DialogResult PullAndShowDialogWhenFailed(
-        WinFormsShims.IWin32Window? owner,
+    public DialogResult PullAndShowDialogWhenFailed(
+        IDialogOwner? owner,
         string? remote,
         GitPullAction pullAction)
     {
@@ -262,18 +261,18 @@ public sealed partial class FormPull : GitExtensionsDialog
             bool isActionConfirmed = MessageBoxes.ConfirmSuppressible(owner ?? this, _pullFetchPruneAllConfirmation.Text, messageBoxTitle, AppSettings.DontConfirmFetchAndPruneAll);
             if (!isActionConfirmed)
             {
-                return WinFormsShims.DialogResult.Cancel;
+                return DialogResult.Cancel;
             }
         }
 
-        WinFormsShims.DialogResult result = PullChangesCore(owner, request);
+        DialogResult result = PullChangesCore(owner, request);
 
         if (!request.IsCurrentOwner())
         {
             return result;
         }
 
-        if (result == WinFormsShims.DialogResult.No)
+        if (result == DialogResult.No)
         {
             return ShowDialog(owner);
         }
@@ -303,8 +302,8 @@ public sealed partial class FormPull : GitExtensionsDialog
                     this,
                     _allMergeConflictSolvedQuestion.Text,
                     _allMergeConflictSolvedQuestionCaption.Text,
-                    WinFormsShims.MessageBoxButtons.YesNo,
-                    WinFormsShims.MessageBoxIcon.Question) == WinFormsShims.DialogResult.Yes)
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 commands.StartCommitDialog(this);
             }
@@ -365,18 +364,18 @@ public sealed partial class FormPull : GitExtensionsDialog
     private void PullClick(object? sender, EventArgs e)
     {
         PullRequest request = CapturePullRequest(this);
-        WinFormsShims.DialogResult dialogResult = PullChangesCore(this, request);
-        if (dialogResult != WinFormsShims.DialogResult.No && request.IsCurrentOwner())
+        DialogResult dialogResult = PullChangesCore(this, request);
+        if (dialogResult != DialogResult.No && request.IsCurrentOwner())
         {
             DialogResult = dialogResult;
         }
     }
 
-    public WinFormsShims.DialogResult PullChanges(WinFormsShims.IWin32Window? owner)
+    public DialogResult PullChanges(IDialogOwner? owner)
         => PullChangesCore(owner, CapturePullRequest(owner));
 
     // Scripts can change the originating Browse repository while a pull is running.
-    private PullRequest CapturePullRequest(WinFormsShims.IWin32Window? owner)
+    private PullRequest CapturePullRequest(IDialogOwner? owner)
     {
         IGitUICommands commands = UICommands;
         IGitModule module = commands.Module;
@@ -398,17 +397,17 @@ public sealed partial class FormPull : GitExtensionsDialog
             && (ownerCommands is null || ownerForm!.HasRepositoryContext(ownerCommands, ownerModule!));
     }
 
-    private WinFormsShims.DialogResult PullChangesCore(WinFormsShims.IWin32Window? owner, PullRequest request)
+    private DialogResult PullChangesCore(IDialogOwner? owner, PullRequest request)
     {
         ErrorOccurred = false;
         if (!ShouldPullChanges(owner))
         {
-            return WinFormsShims.DialogResult.No;
+            return DialogResult.No;
         }
 
         UpdateSettingsDuringPull();
-        WinFormsShims.DialogResult rebaseChoice = ShouldRebaseMergeCommit(owner);
-        if (rebaseChoice != WinFormsShims.DialogResult.Yes)
+        DialogResult rebaseChoice = ShouldRebaseMergeCommit(owner);
+        if (rebaseChoice != DialogResult.Yes)
         {
             return rebaseChoice;
         }
@@ -432,12 +431,12 @@ public sealed partial class FormPull : GitExtensionsDialog
             TaskDialogButton result = TaskDialog.ShowDialog(owner, page);
             if (result == TaskDialogButton.Cancel)
             {
-                return WinFormsShims.DialogResult.Cancel;
+                return DialogResult.Cancel;
             }
 
             if (result == btnCheckout && (!request.Commands.StartCheckoutBranch(owner) || !request.IsCurrentOwner()))
             {
-                return WinFormsShims.DialogResult.Cancel;
+                return DialogResult.Cancel;
             }
         }
 
@@ -449,7 +448,7 @@ public sealed partial class FormPull : GitExtensionsDialog
             // Saving recent remotes can yield to a close.
             if (!request.IsCurrentOwner())
             {
-                return WinFormsShims.DialogResult.Cancel;
+                return DialogResult.Cancel;
             }
         }
 
@@ -458,12 +457,12 @@ public sealed partial class FormPull : GitExtensionsDialog
         // Loading a Pageant key can yield to Close all on Windows.
         if (!request.IsCurrentOwner())
         {
-            return WinFormsShims.DialogResult.Cancel;
+            return DialogResult.Cancel;
         }
 
         if (!CalculateLocalBranch(owner, source, out string? curLocalBranch, out string? curRemoteBranch))
         {
-            return WinFormsShims.DialogResult.No;
+            return DialogResult.No;
         }
 
         PullOptions options = new(
@@ -479,12 +478,12 @@ public sealed partial class FormPull : GitExtensionsDialog
             PruneTags.IsChecked == true);
         if (!ExecuteBeforeScripts())
         {
-            return request.IsCurrentOwner() ? WinFormsShims.DialogResult.No : WinFormsShims.DialogResult.Cancel;
+            return request.IsCurrentOwner() ? DialogResult.No : DialogResult.Cancel;
         }
 
         if (!request.IsCurrentOwner())
         {
-            return WinFormsShims.DialogResult.Cancel;
+            return DialogResult.Cancel;
         }
 
         ObjectId stashed = default;
@@ -496,7 +495,7 @@ public sealed partial class FormPull : GitExtensionsDialog
             // The stash command notifies repository subscribers before returning.
             if (!request.IsCurrentOwner())
             {
-                return WinFormsShims.DialogResult.Cancel;
+                return DialogResult.Cancel;
             }
 
             using FormProcess form = CreateFormProcess(source, curLocalBranch, curRemoteBranch, request, options);
@@ -512,10 +511,10 @@ public sealed partial class FormPull : GitExtensionsDialog
             // Close all can arrive while the remote process runs.
             if (!request.IsCurrentOwner())
             {
-                return WinFormsShims.DialogResult.OK;
+                return DialogResult.OK;
             }
 
-            bool aborted = form.DialogResult == WinFormsShims.DialogResult.Abort;
+            bool aborted = form.DialogResult == DialogResult.Abort;
             executeScripts = !aborted && !ErrorOccurred;
             if (!aborted && !options.Fetch)
             {
@@ -548,7 +547,7 @@ public sealed partial class FormPull : GitExtensionsDialog
             }
         }
 
-        return WinFormsShims.DialogResult.OK;
+        return DialogResult.OK;
 
         void ExecuteAfterScripts()
         {
@@ -574,23 +573,23 @@ public sealed partial class FormPull : GitExtensionsDialog
         }
     }
 
-    private bool ShouldPullChanges(WinFormsShims.IWin32Window? owner)
+    private bool ShouldPullChanges(IDialogOwner? owner)
     {
         if (PullFromUrl.IsChecked == true && string.IsNullOrWhiteSpace(comboBoxPullSource.Text))
         {
-            MessageBoxes.Show(owner, _selectSourceDirectory.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(owner, _selectSourceDirectory.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
 
         if (PullFromRemote.IsChecked == true && string.IsNullOrWhiteSpace(GetSelectedRemoteName()) && !IsPullAll())
         {
-            MessageBoxes.Show(owner, _selectRemoteRepository.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(owner, _selectRemoteRepository.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
 
         if (Fetch.IsChecked != true && Branches.Text == "*")
         {
-            MessageBoxes.Show(owner, _fetchAllBranchesCanOnlyWithFetch.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(owner, _fetchAllBranchesCanOnlyWithFetch.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
 
@@ -608,7 +607,7 @@ public sealed partial class FormPull : GitExtensionsDialog
         return IsPullAll() ? "--all" : GetSelectedRemoteName();
     }
 
-    private bool InitModules(WinFormsShims.IWin32Window? owner, PullRequest request)
+    private bool InitModules(IDialogOwner? owner, PullRequest request)
     {
         if (!File.Exists(_fullPathResolver.Resolve(".gitmodules")))
         {
@@ -630,8 +629,8 @@ public sealed partial class FormPull : GitExtensionsDialog
                 owner,
                 _questionInitSubmodules.Text,
                 _questionInitSubmodulesCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Question) == WinFormsShims.DialogResult.Yes;
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) == DialogResult.Yes;
         if (shouldInitialize)
         {
             request.Commands.StartUpdateSubmodulesDialog(owner);
@@ -640,7 +639,7 @@ public sealed partial class FormPull : GitExtensionsDialog
         return true;
     }
 
-    private bool CheckMergeConflictsOnError(WinFormsShims.IWin32Window? owner, PullRequest request, bool rebase)
+    private bool CheckMergeConflictsOnError(IDialogOwner? owner, PullRequest request, bool rebase)
     {
         // Rebase failed -> special 'rebase' merge conflict
         if (rebase && request.Module.InTheMiddleOfRebase())
@@ -651,7 +650,7 @@ public sealed partial class FormPull : GitExtensionsDialog
         return request.Module.InTheMiddleOfAction() && MergeConflictHandler.HandleMergeConflicts(request.Commands, owner);
     }
 
-    private void PopStash(WinFormsShims.IWin32Window? owner, ObjectId stashId, PullRequest request)
+    private void PopStash(IDialogOwner? owner, ObjectId stashId, PullRequest request)
     {
         IGitUICommands commands = request.Commands;
         IGitModule module = request.Module;
@@ -706,7 +705,7 @@ public sealed partial class FormPull : GitExtensionsDialog
         AppSettings.AutoStash.Value = AutoStash.IsChecked == true;
     }
 
-    private WinFormsShims.DialogResult ShouldRebaseMergeCommit(WinFormsShims.IWin32Window? owner)
+    private DialogResult ShouldRebaseMergeCommit(IDialogOwner? owner)
     {
         // ask only if exists commit not pushed to remote yet
         if (Rebase.IsChecked == true && PullFromRemote.IsChecked == true && MergeCommitExists())
@@ -715,15 +714,15 @@ public sealed partial class FormPull : GitExtensionsDialog
                 owner,
                 _areYouSureYouWantToRebaseMerge.Text,
                 _areYouSureYouWantToRebaseMergeCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNoCancel,
-                WinFormsShims.MessageBoxIcon.Warning,
-                WinFormsShims.MessageBoxDefaultButton.Button2);
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);
         }
 
-        return WinFormsShims.DialogResult.Yes;
+        return DialogResult.Yes;
     }
 
-    private ObjectId CalculateStashedValue(WinFormsShims.IWin32Window? owner, PullRequest request, PullOptions options)
+    private ObjectId CalculateStashedValue(IDialogOwner? owner, PullRequest request, PullOptions options)
     {
         if (!options.Fetch
             && options.AutoStash
@@ -806,7 +805,7 @@ public sealed partial class FormPull : GitExtensionsDialog
     }
 
     private bool CalculateLocalBranch(
-        WinFormsShims.IWin32Window? owner,
+        IDialogOwner? owner,
         string remote,
         out string? curLocalBranch,
         out string? curRemoteBranch)

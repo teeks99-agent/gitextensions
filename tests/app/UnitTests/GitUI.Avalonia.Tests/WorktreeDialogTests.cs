@@ -23,7 +23,6 @@ using GitUI.LeftPanel;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -164,7 +163,7 @@ public sealed class WorktreeDialogTests
         commands.Module.Returns(module);
         commands.GetService(typeof(IGitBranchNameNormaliser)).Returns(Substitute.For<IGitBranchNameNormaliser>());
         ExecutionResult? result = null;
-        commands.StartGitCommandProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<ArgumentString>())
+        commands.StartGitCommandProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<ArgumentString>())
             .Returns(call =>
             {
                 ExecutionResult commandResult = module.GitExecutable.Execute(call.ArgAt<ArgumentString>(1), throwOnErrorExit: false);
@@ -193,14 +192,14 @@ public sealed class WorktreeDialogTests
         {
             completed.ExitCode.Should().NotBe(0, "Git must reject the entire invalid branch name");
             completed.AllOutput.Should().Contain(newBranch!);
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+            form.DialogResult.Should().Be(DialogResult.None);
             Directory.Exists(path).Should().BeFalse();
             module.GetRefs(RefsFilter.Heads).Should().NotContain(reference => reference.LocalName == "created");
             return;
         }
 
         completed.ExitCode.Should().Be(0, "Git should create the literal destination: {0}", completed.AllOutput);
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
         Directory.Exists(path).Should().BeTrue();
         module.GetWorktrees().Single(worktree => Path.GetFullPath(worktree.Path) == Path.GetFullPath(path))
             .Branch.Should().Be(newBranch ?? "existing");
@@ -224,7 +223,7 @@ public sealed class WorktreeDialogTests
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
         commands.GetService(typeof(IGitBranchNameNormaliser)).Returns(Substitute.For<IGitBranchNameNormaliser>());
-        commands.StartGitCommandProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<ArgumentString>())
+        commands.StartGitCommandProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<ArgumentString>())
             .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<ArgumentString>(1)));
         using FormCreateWorktree form = new(commands, module.WorkingDir);
         WorktreeDialogTestSupport.CreateAccessor accessor = form.GetTestAccessor();
@@ -245,18 +244,18 @@ public sealed class WorktreeDialogTests
             }
         }
 
-        WinFormsShims.IMessageBoxHost? previousHost;
+        IMessageBoxHost? previousHost;
         try
         {
-            previousHost = WinFormsShims.ShimHost.MessageBoxHost;
+            previousHost = DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
             previousHost = null;
         }
 
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        DesktopServices.MessageBoxHost = messages;
         try
         {
             accessor.Create.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -264,15 +263,15 @@ public sealed class WorktreeDialogTests
             if (branchDisappears)
             {
                 Directory.Exists(target).Should().BeFalse();
-                form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+                form.DialogResult.Should().Be(DialogResult.None);
                 commands.DidNotReceive().StartGitCommandProcessDialog(form, Arg.Any<ArgumentString>());
                 messages.Received(1).Show(form, Arg.Is<string>(text => text.Contains("refs/heads/topic")), Arg.Any<string>(),
-                    WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error, Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, Arg.Any<MessageBoxDefaultButton>());
             }
             else
             {
                 Directory.Exists(target).Should().BeTrue();
-                form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+                form.DialogResult.Should().Be(DialogResult.OK);
                 GitWorktree checkout = module.GetWorktrees().Single(worktree => Path.GetFullPath(worktree.Path) == Path.GetFullPath(target));
                 checkout.Branch.Should().Be("topic");
                 checkout.Sha1.Should().Be(topic.ObjectId.ToString());
@@ -280,7 +279,7 @@ public sealed class WorktreeDialogTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
         }
     }
 
@@ -297,7 +296,7 @@ public sealed class WorktreeDialogTests
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
         commands.GetService(typeof(IGitBranchNameNormaliser)).Returns(normaliser);
-        commands.StartGitCommandProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<ArgumentString>())
+        commands.StartGitCommandProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<ArgumentString>())
             .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<ArgumentString>(1)));
 
         string initialDirectory = Path.Combine(repository.TemporaryPath, "checkout");
@@ -311,7 +310,7 @@ public sealed class WorktreeDialogTests
         accessor.Create.IsEnabled.Should().BeTrue();
         accessor.Create.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
         accessor.WorktreeDirectory.Text.Should().Be(initialDirectory + "_new-branch");
         Directory.Exists(initialDirectory + "_new-branch").Should().BeTrue();
         Directory.Exists(initialDirectory + "_new branch").Should().BeFalse();
@@ -374,7 +373,7 @@ public sealed class WorktreeDialogTests
             GitWorktree added = module.GetWorktrees().Skip(1).Should().ContainSingle().Subject;
             added.Branch.Should().Be("confirmed");
             Path.GetFullPath(added.Path).Should().Be(initialDirectory + "_confirmed");
-            form.DialogResult.Should().Be(closeDuringProcess ? WinFormsShims.DialogResult.None : WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(closeDuringProcess ? DialogResult.None : DialogResult.OK);
         }
         finally
         {
@@ -704,7 +703,7 @@ public sealed class WorktreeDialogTests
         module.GetWorktrees().Returns([main, linked]);
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        commands.WorktreeCreate(Arg.Any<GitExtensions.Shims.WinForms.IWin32Window>(), main.Path).Returns(true);
+        commands.WorktreeCreate(Arg.Any<IDialogOwner>(), main.Path).Returns(true);
         FormManageWorktree form = new(commands);
         WorktreeDialogTestSupport.ManageAccessor accessor = form.GetTestAccessor();
         accessor.SetWorktrees([main, linked], linked.Path);

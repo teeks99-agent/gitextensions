@@ -20,7 +20,6 @@ using Microsoft.VisualStudio.Threading;
 using ResourceManager;
 using MessageBoxes = GitUI.MessageBoxes;
 using TextBox = Avalonia.Controls.TextBox;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensions.Plugins.DeleteUnusedBranches;
 
@@ -331,8 +330,8 @@ public sealed partial class DeleteUnusedBranchesForm : GitExtensionsFormBase
             MessageBoxes.Show(
                 string.Format(_selectBranchesToDelete.Text, string.Empty),
                 _deleteCaption.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 
@@ -492,8 +491,8 @@ public sealed partial class DeleteUnusedBranchesForm : GitExtensionsFormBase
                 this,
                 message,
                 _deleteCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Warning) == WinFormsShims.DialogResult.Yes
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning) == DialogResult.Yes
                 && !_isClosed;
         }
         finally
@@ -519,7 +518,7 @@ public sealed partial class DeleteUnusedBranchesForm : GitExtensionsFormBase
 
     private void Cancel_Click(object? sender, EventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.Cancel;
+        DialogResult = DialogResult.Cancel;
     }
 
     private void includeUnmergedBranches_CheckedChanged(object? sender, EventArgs e)
@@ -532,8 +531,8 @@ public sealed partial class DeleteUnusedBranchesForm : GitExtensionsFormBase
                 this,
                 _deletingUnmergedBranches.Text,
                 _deleteCaption.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Warning);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
     }
 

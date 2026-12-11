@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtUtils;
 using GitUI.ScriptsEngine;
@@ -13,7 +14,7 @@ namespace GitUI;
 /// <summary>
 /// Base class for a <see cref="UserControl"/> requiring <see cref="IGitModule"/> and <see cref="GitUICommands"/>.
 /// </summary>
-public class GitModuleControl : GitExtensionsControl, IGitModuleControl, IWin32Window
+public class GitModuleControl : GitExtensionsControl, IGitModuleControl, IDialogOwner
 {
     private int _isDisposed;
     private IGitUICommandsSource? _uiCommandsSource;
@@ -118,8 +119,6 @@ public class GitModuleControl : GitExtensionsControl, IGitModuleControl, IWin32W
         commands = _uiCommandsSource?.UICommands;
         return commands is not null;
     }
-
-    nint IWin32Window.Handle => TopLevel.GetTopLevel(this)?.TryGetPlatformHandle()?.Handle ?? 0;
 
     /// <summary>Gets the <see cref="UICommands"/>' <see cref="IGitModule"/> reference.</summary>
     public IGitModule Module => UICommands.Module;

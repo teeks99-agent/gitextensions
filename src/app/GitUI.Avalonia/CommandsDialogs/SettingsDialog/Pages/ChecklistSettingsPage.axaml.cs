@@ -5,6 +5,7 @@ using GitCommands;
 using GitCommands.Config;
 using GitCommands.DiffMergeTools;
 using GitCommands.Git;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Settings;
 using GitExtensions.Extensibility.Translations;
@@ -141,7 +142,7 @@ public sealed partial class ChecklistSettingsPage : SettingsPageWithHeader
     private void translationConfig_Click(object? sender, EventArgs e)
     {
         using FormChooseTranslation frm = new();
-        frm.ShowDialog(ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window); // will set Settings.Translation
+        frm.ShowDialog(ApplicationForms.FindTopLevel(this) as IDialogOwner); // will set Settings.Translation
 
         PageHost.LoadAll();
 
@@ -167,11 +168,11 @@ public sealed partial class ChecklistSettingsPage : SettingsPageWithHeader
             if (SshSettingsPage.AutoFindPuttyPaths())
             {
                 MessageBoxes.Show(
-                    ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window,
+                    ApplicationForms.FindTopLevel(this) as IDialogOwner,
                     _puttyFoundAuto.Text,
                     _putty,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Information);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
             }
             else
             {
@@ -198,21 +199,21 @@ public sealed partial class ChecklistSettingsPage : SettingsPageWithHeader
         if (!CheckSettingsLogic.SolveLinuxToolsDir())
         {
             MessageBoxes.Show(
-                ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window,
+                ApplicationForms.FindTopLevel(this) as IDialogOwner,
                 _linuxToolsShNotFound.Text,
                 _linuxToolsShNotFoundCaption.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             PageHost.GotoPage(GitSettingsPage.GetPageReference());
             return;
         }
 
         MessageBoxes.Show(
-            ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window,
+            ApplicationForms.FindTopLevel(this) as IDialogOwner,
             string.Format(_shCanBeRun.Text, AppSettings.LinuxToolsDir),
             _shCanBeRunCaption.Text,
-            WinFormsShims.MessageBoxButtons.OK,
-            WinFormsShims.MessageBoxIcon.Information);
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
         PageHost.LoadAll(); // apply settings to dialog controls (otherwise the later called SaveAndRescan_Click would overwrite settings again)
         SaveAndRescan_Click(sender, e);
     }
@@ -274,21 +275,21 @@ public sealed partial class ChecklistSettingsPage : SettingsPageWithHeader
         if (!CheckSettingsLogic.SolveGitCommand())
         {
             MessageBoxes.Show(
-                ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window,
+                ApplicationForms.FindTopLevel(this) as IDialogOwner,
                 _solveGitCommandFailed.Text,
                 _solveGitCommandFailedCaption.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             PageHost.GotoPage(GitSettingsPage.GetPageReference());
             return;
         }
 
         MessageBoxes.Show(
-            ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window,
+            ApplicationForms.FindTopLevel(this) as IDialogOwner,
             string.Format(_gitCanBeRun.Text, AppSettings.GitCommandValue),
             _gitCanBeRunCaption.Text,
-            WinFormsShims.MessageBoxButtons.OK,
-            WinFormsShims.MessageBoxIcon.Information);
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
         PageHost.GotoPage(GitSettingsPage.GetPageReference());
         SaveAndRescan_Click(sender, e);
     }
@@ -320,11 +321,11 @@ public sealed partial class ChecklistSettingsPage : SettingsPageWithHeader
             catch (Exception exception)
             {
                 MessageBoxes.Show(
-                    ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window,
+                    ApplicationForms.FindTopLevel(this) as IDialogOwner,
                     exception.Message,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
                 isValid = false;
             }
         }

@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
 using GitCommands.UserRepositoryHistory;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.Platform.Host;
@@ -23,7 +24,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -795,7 +795,7 @@ public sealed class WorkingDirectorySelectorTests
             form.sortRecentRepos.IsChecked = true;
             form.middleDotRB.IsChecked = true;
             Click(form, form.Ok, MouseButton.Left);
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             form.Close();
 
             AppSettings.MaxTopRepositories.Value.Should().Be(2);

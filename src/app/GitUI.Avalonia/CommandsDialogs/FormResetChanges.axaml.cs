@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Platform;
-using GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitUI.CommandsDialogs;
 
@@ -85,7 +85,7 @@ public partial class FormResetChanges : GitExtensionsForm
     /// <param name="hasExistingFiles">Where there are existing (modified) files selected.</param>
     /// <param name="hasNewFiles">Where there are new (untracked) files selected.</param>
     /// <param name="confirmationMessage">Optional confirmation message replacing the default.</param>
-    public static ActionEnum ShowResetDialog(IWin32Window? owner, bool hasExistingFiles, bool hasNewFiles, string? confirmationMessage = null)
+    public static ActionEnum ShowResetDialog(IDialogOwner? owner, bool hasExistingFiles, bool hasNewFiles, string? confirmationMessage = null)
     {
         using FormResetChanges form = new(hasExistingFiles, hasNewFiles, confirmationMessage);
         return form.ShowDialog(owner) == DialogResult.Cancel ? ActionEnum.Cancel : form.SelectedAction;

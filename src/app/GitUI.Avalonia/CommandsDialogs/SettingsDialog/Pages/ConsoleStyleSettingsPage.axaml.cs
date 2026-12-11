@@ -12,7 +12,6 @@ using GitUI.ConsoleEmulation.Embedded;
 using GitUI.ConsoleEmulation.PlainText;
 using ResourceManager;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 
@@ -160,10 +159,10 @@ public partial class ConsoleStyleSettingsPage : SettingsPageWithHeader
     {
         consoleFontDialog.Font = _consoleFont ?? new FontDescription("Consolas", 12);
         consoleFontDialog.Text = GetTitle();
-        WinFormsShims.DialogResult result = consoleFontDialog.ShowDialog(
-            ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window);
+        DialogResult result = consoleFontDialog.ShowDialog(
+            ApplicationForms.FindTopLevel(this) as IDialogOwner);
 
-        if (result is WinFormsShims.DialogResult.OK or WinFormsShims.DialogResult.Yes)
+        if (result is DialogResult.OK or DialogResult.Yes)
         {
             SetCurrentConsoleFont(consoleFontDialog.Font);
         }

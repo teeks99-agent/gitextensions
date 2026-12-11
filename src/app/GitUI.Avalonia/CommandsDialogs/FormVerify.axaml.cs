@@ -20,7 +20,6 @@ using GitUI.HelperDialogs;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -179,7 +178,7 @@ public partial class FormVerify : GitModuleForm
         Remove.Click += RemoveClick;
         DeleteAllLostAndFoundTags.Click += DeleteAllLostAndFoundTagsClick;
         btnRestoreSelectedObjects.Click += btnRestoreSelectedObjects_Click;
-        btnCloseDialog.Click += (_, _) => DialogResult = WinFormsShims.DialogResult.Cancel;
+        btnCloseDialog.Click += (_, _) => DialogResult = DialogResult.Cancel;
         UpdateContextMenuItems();
     }
 
@@ -297,8 +296,8 @@ public partial class FormVerify : GitModuleForm
                 this,
                 _removeDanglingObjectsQuestion.Text,
                 _removeDanglingObjectsCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Question) != WinFormsShims.DialogResult.Yes)
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) != DialogResult.Yes)
         {
             return;
         }
@@ -320,7 +319,7 @@ public partial class FormVerify : GitModuleForm
         }
 
         using FormCreateTag form = new(UICommands, GetCurrentGitRevision());
-        if (form.ShowDialog(this) == WinFormsShims.DialogResult.OK)
+        if (form.ShowDialog(this) == DialogResult.OK)
         {
             UpdateLostObjects();
         }
@@ -334,7 +333,7 @@ public partial class FormVerify : GitModuleForm
         }
 
         using FormCreateBranch form = new(UICommands, GetCurrentGitRevision());
-        if (form.ShowDialog(this) == WinFormsShims.DialogResult.OK)
+        if (form.ShowDialog(this) == DialogResult.OK)
         {
             UpdateLostObjects();
         }
@@ -367,14 +366,14 @@ public partial class FormVerify : GitModuleForm
             this,
             string.Format(_xTagsCreated.Text, restoredObjectsCount),
             "Tags created",
-            WinFormsShims.MessageBoxButtons.OK,
-            WinFormsShims.MessageBoxIcon.Information);
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
 
         if (restoredObjectsCount == _filteredLostObjects.Count)
         {
             // if user restored all items, nothing else to do in this form.
             // User wants to see restored commits, so close this dialog and return to the main window.
-            DialogResult = WinFormsShims.DialogResult.OK;
+            DialogResult = DialogResult.OK;
             return;
         }
 
@@ -525,7 +524,7 @@ public partial class FormVerify : GitModuleForm
             string cmdOutput = FormProcess.ReadDialog(this, UICommands, $"fsck-objects --no-progress{GetOptions()}", Module.WorkingDir, input: null, useDialogSettings: true);
             if (FormProcess.IsOperationAborted(cmdOutput))
             {
-                DialogResult = WinFormsShims.DialogResult.Abort;
+                DialogResult = DialogResult.Abort;
                 return;
             }
 
@@ -698,8 +697,8 @@ public partial class FormVerify : GitModuleForm
                 this,
                 _selectLostObjectsToRestoreMessage.Text,
                 _selectLostObjectsToRestoreCaption.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Warning);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
             return 0;
         }
 
@@ -902,7 +901,7 @@ public partial class FormVerify : GitModuleForm
                 new GitArgumentBuilder("cat-file") { "-e", $"{lostObject.ObjectId}^{{blob}}" }, throwOnErrorExit: false);
             if (!available.ExitedSuccessfully)
             {
-                MessageBoxes.Show(this, _lostObjectUnreadable.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxes.Show(this, _lostObjectUnreadable.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 

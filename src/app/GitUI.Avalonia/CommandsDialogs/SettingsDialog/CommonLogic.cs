@@ -15,7 +15,6 @@ using GitUI.Compat;
 using Microsoft;
 using Microsoft.Win32;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog;
 
@@ -111,8 +110,8 @@ public sealed class CommonLogic : Translate, IDisposable
         => MessageBoxes.Show(
             _cantReadRegistry.Text,
             TranslatedStrings.Error,
-            WinFormsShims.MessageBoxButtons.OK,
-            WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Error);
 
     public string? GetGlobalEditor()
     {

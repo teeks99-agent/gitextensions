@@ -11,7 +11,6 @@ using GitExtensions.Extensibility.Git;
 using GitUI.Compat;
 using GitUIPluginInterfaces;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.HelperDialogs;
 
@@ -131,7 +130,7 @@ public partial class FormResetAnotherBranch : GitModuleForm
         IGitRef? gitRefToReset = _localGitRefs!.FirstOrDefault(b => b.Name == Branches.Text);
         if (gitRefToReset is null)
         {
-            MessageBoxes.Show(this, string.Format(_localRefInvalid.Text, Branches.Text), TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, string.Format(_localRefInvalid.Text, Branches.Text), TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -167,14 +166,14 @@ public partial class FormResetAnotherBranch : GitModuleForm
             commands.RepoChangedNotifier.Notify();
 
             // The revision grid checks the explicit modal result against OK.
-            DialogResult = WinFormsShims.DialogResult.OK;
+            DialogResult = DialogResult.OK;
             Close();
         }
     }
 
     private void Cancel_Click(object? sender, EventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.Cancel;
+        DialogResult = DialogResult.Cancel;
         Close();
     }
 

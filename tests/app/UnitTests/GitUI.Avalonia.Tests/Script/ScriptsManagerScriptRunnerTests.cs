@@ -1,4 +1,5 @@
-﻿using GitExtensions.Extensibility.Git;
+﻿using GitExtensions.Extensibility;
+using GitExtensions.Extensibility.Git;
 using GitExtUtils;
 using GitUI.ScriptsEngine;
 using GitUIPluginInterfaces;
@@ -128,7 +129,7 @@ public class ScriptsManagerScriptRunnerTests
         {
         }
 
-        public DialogResult ShowDialog(IWin32Window owner) => DialogResult.OK;
+        public DialogResult ShowDialog(IDialogOwner owner) => DialogResult.OK;
     }
 
     [Test]

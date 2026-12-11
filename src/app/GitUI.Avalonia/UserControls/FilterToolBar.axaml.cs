@@ -18,7 +18,6 @@ using GitUI.Compat;
 using GitUI.UserControls.RevisionGrid;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.UserControls;
 
@@ -353,7 +352,7 @@ internal sealed partial class FilterToolBar : TranslatedControl
                                 SizeToContent = true,
                             };
                             TaskDialog.ShowDialog(
-                                ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window,
+                                ApplicationForms.FindTopLevel(this) as IDialogOwner,
                                 page);
                             continue;
                         }

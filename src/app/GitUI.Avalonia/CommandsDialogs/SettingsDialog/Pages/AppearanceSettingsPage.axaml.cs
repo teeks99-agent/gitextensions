@@ -3,13 +3,13 @@ using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using GitCommands;
 using GitCommands.Utils;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Settings;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.Platform;
 using GitUI.Avatars;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 
@@ -267,11 +267,11 @@ public partial class AppearanceSettingsPage : SettingsPageWithHeader
         catch
         {
             MessageBoxes.Show(
-                ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window,
+                ApplicationForms.FindTopLevel(this) as IDialogOwner,
                 string.Format(_noDictFilesFound.Text, AppSettings.GetDictionaryDir()),
                 GitUI.TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
     }
 

@@ -33,7 +33,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using Color = Avalonia.Media.Color;
 using WinFormsControls = GitUI.Compat.WinFormsControls;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -2191,12 +2190,12 @@ public sealed class DashboardTests
         list.ShowRecentRepositories(reloadData: false);
         Grid root = new() { Children = { list } };
         Window window = new() { Width = 700, Height = 500, Content = root };
-        WinFormsShims.IMessageBoxHost host = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo field = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost host = Substitute.For<IMessageBoxHost>();
+        FieldInfo field = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? original = field.GetValue(null);
-        host.Show(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Is<string>(text => text.Contains("Team")),
-                Arg.Any<string>(), WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Question, WinFormsShims.MessageBoxDefaultButton.Button2)
+        host.Show(Arg.Any<IDialogOwner>(), Arg.Is<string>(text => text.Contains("Team")),
+                Arg.Any<string>(), MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
             .Returns(_ =>
             {
                 list.textBoxSearch.Text = "replacement";
@@ -2207,10 +2206,10 @@ public sealed class DashboardTests
                 }
 
                 Dispatcher.UIThread.RunJobs();
-                return confirm ? WinFormsShims.DialogResult.Yes : WinFormsShims.DialogResult.No;
+                return confirm ? DialogResult.Yes : DialogResult.No;
             });
 
-        WinFormsShims.ShimHost.MessageBoxHost = host;
+        DesktopServices.MessageBoxHost = host;
         try
         {
             window.Show();
@@ -2251,7 +2250,7 @@ public sealed class DashboardTests
         ok.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
 
         form.Category.Should().Be("Release");
-        form.DialogResult.Should().Be(GitExtensions.Shims.WinForms.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -2263,12 +2262,12 @@ public sealed class DashboardTests
         using FormDashboardCategoryTitle form = new(["Team", "Personal"], "Team");
         Button ok = form.FindControl<Button>("btnOk")!;
         TextBox name = form.FindControl<TextBox>("txtCategoryName")!;
-        WinFormsShims.IMessageBoxHost host = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo field = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost host = Substitute.For<IMessageBoxHost>();
+        FieldInfo field = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? original = field.GetValue(null);
-        host.Show(Arg.Is<WinFormsShims.IWin32Window>(value => ReferenceEquals(value, form)),
-                  message, Arg.Any<string>(), WinFormsShims.MessageBoxButtons.OK,
-                  WinFormsShims.MessageBoxIcon.Error, Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
+        host.Show(Arg.Is<IDialogOwner>(value => ReferenceEquals(value, form)),
+                  message, Arg.Any<string>(), MessageBoxButtons.OK,
+                  MessageBoxIcon.Error, Arg.Any<MessageBoxDefaultButton>())
             .Returns(_ =>
             {
                 using InitializedTestForm validation = new();
@@ -2280,13 +2279,13 @@ public sealed class DashboardTests
                     }
                     finally
                     {
-                        validation.DialogResult = WinFormsShims.DialogResult.OK;
+                        validation.DialogResult = DialogResult.OK;
                     }
                 }, DispatcherPriority.ApplicationIdle);
                 return validation.ShowDialog(form);
             });
 
-        WinFormsShims.ShimHost.MessageBoxHost = host;
+        DesktopServices.MessageBoxHost = host;
         try
         {
             form.Show();
@@ -2295,14 +2294,14 @@ public sealed class DashboardTests
             name.Text = "Team";
             ok.IsEnabled.Should().BeFalse();
             ok.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+            form.DialogResult.Should().Be(DialogResult.None);
 
             name.Text = rejected;
             form.ClickControl(ok);
 
             host.ReceivedCalls().Should().ContainSingle();
             form.Category.Should().Be("Team");
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+            form.DialogResult.Should().Be(DialogResult.None);
             name.Text.Should().Be(rejected);
             name.Text = "Release";
             ok.IsEnabled.Should().BeTrue();
@@ -2310,7 +2309,7 @@ public sealed class DashboardTests
             form.ClickControl(ok);
 
             form.Category.Should().Be("Release");
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
         finally
         {

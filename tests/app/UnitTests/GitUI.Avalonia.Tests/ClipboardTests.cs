@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtUtils;
 using GitUI;
@@ -54,7 +55,10 @@ public sealed class ClipboardTests
         string directory = Path.Combine(Path.GetTempPath(), $"GitExtensions.Avalonia.Clipboard-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
         IClassicDesktopStyleApplicationLifetime desktop = TestAppBuilder.DesktopLifetime;
-        FieldInfo[] fields = typeof(GitExtensions.Shims.WinForms.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
+        FieldInfo[] fields = [
+            .. typeof(GitExtensions.Shims.WinForms.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
+            .. typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
+        ];
         object?[] previousServices = fields.Select(field => field.GetValue(null)).ToArray();
         Window? mainWindow = null;
         FormAbout? about = null;

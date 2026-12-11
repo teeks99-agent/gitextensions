@@ -3,7 +3,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using WinFormsShims = GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitUI.Compat;
 
@@ -119,11 +119,11 @@ public static class TaskDialog
     ///  Shows the page modally and returns the button that closed it (like the WinForms
     ///  <c>TaskDialog.ShowDialog</c>; closing the window counts as Cancel).
     /// </summary>
-    public static TaskDialogButton ShowDialog(WinFormsShims.IWin32Window? owner, TaskDialogPage page)
+    public static TaskDialogButton ShowDialog(IDialogOwner? owner, TaskDialogPage page)
         => ShowDialog(owner, page, configureWindow: null);
 
     // A native command that opens a storage picker needs the actual dialog as its portal owner.
-    public static TaskDialogButton ShowDialog(WinFormsShims.IWin32Window? owner, TaskDialogPage page, Action<Window>? configureWindow)
+    public static TaskDialogButton ShowDialog(IDialogOwner? owner, TaskDialogPage page, Action<Window>? configureWindow)
     {
         return ModalDialog.Show(owner, ShowDialogAsync, TaskDialogButton.Cancel);
 

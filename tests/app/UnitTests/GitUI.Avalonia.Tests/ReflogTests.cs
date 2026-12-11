@@ -191,8 +191,8 @@ public sealed class ReflogTests
     [AvaloniaTest]
     public void FormReflog_should_warn_before_resetting_a_dirty_checked_out_branch()
     {
-        StubMessageBoxHost messageBoxes = new() { Result = WinFormsShims.DialogResult.No };
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxes;
+        StubMessageBoxHost messageBoxes = new() { Result = DialogResult.No };
+        DesktopServices.MessageBoxHost = messageBoxes;
         ObjectId objectId = ObjectId.Parse("1111111111111111111111111111111111111111");
         IGitModule module = Substitute.For<IGitModule>();
         module.IsDirtyDir().Returns(true);
@@ -229,8 +229,8 @@ public sealed class ReflogTests
         File.AppendAllText(path, "unsaved");
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        WinFormsShims.IMessageBoxHost? previousHost = GetMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
+        IMessageBoxHost? previousHost = GetMessageBoxHost();
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
         using FormReflog form = new(commands);
         try
         {
@@ -265,7 +265,7 @@ public sealed class ReflogTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
             form.Close();
         }
     }
@@ -279,9 +279,9 @@ public sealed class ReflogTests
         GitModule module = CreateRepositoryWithTwoCommits();
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        StubMessageBoxHost messageBoxes = new() { Result = WinFormsShims.DialogResult.No };
-        WinFormsShims.IMessageBoxHost? previousHost = GetMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxes;
+        StubMessageBoxHost messageBoxes = new() { Result = DialogResult.No };
+        IMessageBoxHost? previousHost = GetMessageBoxHost();
+        DesktopServices.MessageBoxHost = messageBoxes;
         using FormReflog form = new(commands);
         try
         {
@@ -327,7 +327,7 @@ public sealed class ReflogTests
         finally
         {
             form.Close();
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
         }
     }
 
@@ -560,9 +560,9 @@ public sealed class ReflogTests
         commands.Module.Returns(module);
         using FormReflog form = new(commands);
         StubMessageBoxHost messages = new();
-        WinFormsShims.IMessageBoxHost? previousHost = GetMessageBoxHost();
+        IMessageBoxHost? previousHost = GetMessageBoxHost();
         Exception? unhandled = null;
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        DesktopServices.MessageBoxHost = messages;
         WinFormsShims.Application.ThreadException += Report;
         try
         {
@@ -586,18 +586,18 @@ public sealed class ReflogTests
         finally
         {
             WinFormsShims.Application.ThreadException -= Report;
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
         }
 
         void Report(object? sender, System.Threading.ThreadExceptionEventArgs args)
             => unhandled = args.Exception;
     }
 
-    private static WinFormsShims.IMessageBoxHost? GetMessageBoxHost()
+    private static IMessageBoxHost? GetMessageBoxHost()
     {
         try
         {
-            return WinFormsShims.ShimHost.MessageBoxHost;
+            return DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
@@ -636,19 +636,19 @@ public sealed class ReflogTests
         Assert.Fail("Timed out waiting for the reflog dialog to load.");
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
-        public WinFormsShims.DialogResult Result { get; set; }
-        public Func<WinFormsShims.DialogResult>? Respond { get; set; }
+        public DialogResult Result { get; set; }
+        public Func<DialogResult>? Respond { get; set; }
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
             return Respond?.Invoke() ?? Result;

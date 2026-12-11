@@ -42,7 +42,7 @@ public sealed class GourcePluginTests
     private ServiceContainer _serviceContainer = null!;
     private string _workingDirectory = null!;
     private StubMessageBoxHost _messageBoxes = null!;
-    private WinFormsShims.IMessageBoxHost? _originalMessageBoxHost;
+    private IMessageBoxHost? _originalMessageBoxHost;
     private WinFormsShims.IOsShell? _originalOsShell;
     private ExternalToolLauncher _originalToolLauncher = null!;
     private PlatformToolLocator _originalToolLocator = null!;
@@ -74,14 +74,14 @@ public sealed class GourcePluginTests
         _originalToolLauncher = ExternalToolLauncher.TestAccessor.Current;
         _originalToolLocator = PlatformToolLocator.TestAccessor.Current;
         _messageBoxes = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+        DesktopServices.MessageBoxHost = _messageBoxes;
         WinFormsShims.ShimHost.OsShell = new StubOsShell();
     }
 
     [TearDown]
     public void TearDown()
     {
-        WinFormsShims.ShimHost.MessageBoxHost = _originalMessageBoxHost ?? new StubMessageBoxHost();
+        DesktopServices.MessageBoxHost = _originalMessageBoxHost ?? new StubMessageBoxHost();
         WinFormsShims.ShimHost.OsShell = _originalOsShell ?? new StubOsShell();
         ExternalToolLauncher.TestAccessor.Current = _originalToolLauncher;
         PlatformToolLocator.TestAccessor.Current = _originalToolLocator;
@@ -107,7 +107,7 @@ public sealed class GourcePluginTests
                 return null;
             });
         const string hostProgram = "/host/bin/gource";
-        using GourceStart form = new(hostProgram, new GitUIEventArgs(ownerForm: null, commands), "--hide filenames");
+        using GourceStart form = new(hostProgram, new GitUIEventArgs(owner: null, commands), "--hide filenames");
 
         form.GetTestAccessor().Button1.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
 
@@ -141,7 +141,7 @@ public sealed class GourcePluginTests
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(CreateRepository());
 
-        plugin.Execute(new GitUIEventArgs(ownerForm: null, commands)).Should().BeFalse();
+        plugin.Execute(new GitUIEventArgs(owner: null, commands)).Should().BeFalse();
 
         _messageBoxes.Messages.Should().ContainSingle().Which.Should().Contain("not available in this Flatpak installation");
     }
@@ -219,11 +219,11 @@ public sealed class GourcePluginTests
         accessor.GourcePath.ValueOrDefault(settings).Should().Be(missingPath);
         accessor.GourceArguments.ValueOrDefault(settings).Should().Be("--seconds-per-day 0.5");
 
-        _messageBoxes.Result = WinFormsShims.DialogResult.No;
+        _messageBoxes.Result = DialogResult.No;
         accessor.ResetMissingConfiguredPath(null, missingPath).Should().Be(missingPath);
         accessor.GourcePath.ValueOrDefault(settings).Should().Be(missingPath);
 
-        _messageBoxes.Result = WinFormsShims.DialogResult.Yes;
+        _messageBoxes.Result = DialogResult.Yes;
         bool confined = AppPlatform.IsFlatpak;
         string confirmedPath = confined ? missingPath : string.Empty;
         accessor.ResetMissingConfiguredPath(null, missingPath).Should().Be(confirmedPath);
@@ -236,7 +236,7 @@ public sealed class GourcePluginTests
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
 
-        plugin.Execute(new GitUIEventArgs(ownerForm: null, commands)).Should().BeFalse();
+        plugin.Execute(new GitUIEventArgs(owner: null, commands)).Should().BeFalse();
         _messageBoxes.Messages.Should().ContainSingle()
             .Which.ReplaceLineEndings("\n").Should().Be(
                 "The current directory is not a valid git repository.\n\n"
@@ -289,7 +289,7 @@ public sealed class GourcePluginTests
         module.WorkingDir.Returns(_workingDirectory);
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        using GourceStart form = new(executablePath, new GitUIEventArgs(ownerForm: null, commands), "");
+        using GourceStart form = new(executablePath, new GitUIEventArgs(owner: null, commands), "");
         GourceStartTestSupport.Accessor accessor = form.GetTestAccessor();
         form.Show();
         Dispatcher.UIThread.RunJobs();
@@ -321,7 +321,7 @@ public sealed class GourcePluginTests
         GitModule module = CreateRepository();
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        GitUIEventArgs eventArgs = new(ownerForm: null, commands);
+        GitUIEventArgs eventArgs = new(owner: null, commands);
         string executablePath = Path.Combine(_workingDirectory, "gource");
         File.WriteAllText(executablePath, string.Empty);
         IAvatarProvider avatars = Substitute.For<IAvatarProvider>();
@@ -364,7 +364,7 @@ public sealed class GourcePluginTests
         WinFormsShims.ShimHost.OsShell = shell;
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(CreateRepository());
-        using GourceStart form = new(string.Empty, new GitUIEventArgs(ownerForm: null, commands), string.Empty);
+        using GourceStart form = new(string.Empty, new GitUIEventArgs(owner: null, commands), string.Empty);
         GourceStartTestSupport.Accessor accessor = form.GetTestAccessor();
 
         accessor.OpenProjectLink();
@@ -554,11 +554,11 @@ public sealed class GourcePluginTests
         return module;
     }
 
-    private static WinFormsShims.IMessageBoxHost? TryGetMessageBoxHost()
+    private static IMessageBoxHost? TryGetMessageBoxHost()
     {
         try
         {
-            return WinFormsShims.ShimHost.MessageBoxHost;
+            return DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
@@ -578,19 +578,19 @@ public sealed class GourcePluginTests
         }
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Result { get; set; } = WinFormsShims.DialogResult.OK;
+        public DialogResult Result { get; set; } = DialogResult.OK;
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
             return Result;

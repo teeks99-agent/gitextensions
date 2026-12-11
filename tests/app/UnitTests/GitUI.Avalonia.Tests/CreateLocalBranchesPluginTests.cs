@@ -19,7 +19,6 @@ using GitUI;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -114,8 +113,8 @@ public sealed class CreateLocalBranchesPluginTests
         using InitializedTestForm owner = new();
         GitUIEventArgs eventArgs = new(owner, commands);
         StubMessageBoxHost messageBoxHost = new();
-        WinFormsShims.IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxHost;
+        IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
+        DesktopServices.MessageBoxHost = messageBoxHost;
 
         try
         {
@@ -171,7 +170,7 @@ public sealed class CreateLocalBranchesPluginTests
         finally
         {
             owner.Close();
-            WinFormsShims.ShimHost.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
+            DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
     }
 
@@ -185,14 +184,14 @@ public sealed class CreateLocalBranchesPluginTests
         module.GitExecutable.RunCommand("update-ref refs/remotes/other/other-topic HEAD").Should().BeTrue();
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        using CreateLocalBranchesForm form = new(new GitUIEventArgs(ownerForm: null, commands));
+        using CreateLocalBranchesForm form = new(new GitUIEventArgs(owner: null, commands));
         TextBox remote = form.FindControl<TextBox>("_NO_TRANSLATE_Remote")!;
         Button create = form.FindControl<Button>("button1")!;
-        WinFormsShims.IMessageBoxHost host = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        WinFormsShims.IMessageBoxHost? original = TryGetMessageBoxHost();
+        IMessageBoxHost host = Substitute.For<IMessageBoxHost>();
+        IMessageBoxHost? original = TryGetMessageBoxHost();
         int messages = 0;
-        host.Show(form, Arg.Any<string>(), "Information", WinFormsShims.MessageBoxButtons.OK,
-                  WinFormsShims.MessageBoxIcon.Information, Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
+        host.Show(form, Arg.Any<string>(), "Information", MessageBoxButtons.OK,
+                  MessageBoxIcon.Information, Arg.Any<MessageBoxDefaultButton>())
             .Returns(_ =>
             {
                 if (++messages == 1)
@@ -217,9 +216,9 @@ public sealed class CreateLocalBranchesPluginTests
                     report.ShowDialog(form);
                 }
 
-                return WinFormsShims.DialogResult.OK;
+                return DialogResult.OK;
             });
-        WinFormsShims.ShimHost.MessageBoxHost = host;
+        DesktopServices.MessageBoxHost = host;
         try
         {
             form.Show();
@@ -235,7 +234,7 @@ public sealed class CreateLocalBranchesPluginTests
         finally
         {
             form.Close();
-            WinFormsShims.ShimHost.MessageBoxHost = original ?? new StubMessageBoxHost();
+            DesktopServices.MessageBoxHost = original ?? new StubMessageBoxHost();
         }
     }
 
@@ -256,11 +255,11 @@ public sealed class CreateLocalBranchesPluginTests
         return module;
     }
 
-    private static WinFormsShims.IMessageBoxHost? TryGetMessageBoxHost()
+    private static IMessageBoxHost? TryGetMessageBoxHost()
     {
         try
         {
-            return WinFormsShims.ShimHost.MessageBoxHost;
+            return DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
@@ -268,20 +267,20 @@ public sealed class CreateLocalBranchesPluginTests
         }
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 }

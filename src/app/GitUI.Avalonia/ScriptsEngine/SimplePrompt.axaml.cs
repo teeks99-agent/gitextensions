@@ -1,7 +1,7 @@
 using Avalonia.Input;
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.ScriptsEngine;
 
@@ -43,7 +43,7 @@ internal sealed partial class SimplePrompt : GitExtensionsForm, IUserInputPrompt
     private void btnOk_Click(object? sender, EventArgs e)
     {
         UserInput = txtUserInput.Text ?? string.Empty;
-        DialogResult = WinFormsShims.DialogResult.OK;
+        DialogResult = DialogResult.OK;
     }
 
     private void SimplePrompt_Shown(object? sender, EventArgs e)
@@ -60,7 +60,7 @@ internal sealed partial class SimplePrompt : GitExtensionsForm, IUserInputPrompt
 
         if (txtUserInput.SelectionStart == txtUserInput.SelectionEnd)
         {
-            DialogResult = WinFormsShims.DialogResult.Cancel;
+            DialogResult = DialogResult.Cancel;
         }
         else
         {

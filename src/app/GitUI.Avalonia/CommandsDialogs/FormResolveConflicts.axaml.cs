@@ -484,8 +484,8 @@ public partial class FormResolveConflicts : GitModuleForm
         {
             if (PlatformToolLocator.FindWindowsMergeScript(fileName, _mergeScripts, () => WinFormsShims.Application.ExecutablePath) is { } script
                 && MessageBoxes.Show(this, string.Format(_uskUseCustomMergeScript.Text, Path.GetFileName(script)),
-                                _uskUseCustomMergeScriptCaption.Text, WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) ==
-                    WinFormsShims.DialogResult.Yes)
+                                _uskUseCustomMergeScriptCaption.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) ==
+                    DialogResult.Yes)
             {
                 UseMergeWithScript(fileName, script, baseFileName, localFileName, remoteFileName);
                 return true;
@@ -493,7 +493,7 @@ public partial class FormResolveConflicts : GitModuleForm
         }
         catch (Exception ex)
         {
-            MessageBoxes.Show(this, "Merge using script failed.\n" + ex, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, "Merge using script failed.\n" + ex, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         return false;
@@ -518,14 +518,14 @@ public partial class FormResolveConflicts : GitModuleForm
 
         if (MessageBoxes.Show(this, string.Format(_askMergeConflictSolvedAfterCustomMergeScript.Text,
             FixPath(filePath)), _askMergeConflictSolvedCaption.Text,
-            WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) == WinFormsShims.DialogResult.Yes)
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
         {
             DateTime lastWriteTimeAfterMerge = File.Exists(filePath) ? File.GetLastWriteTime(filePath) : lastWriteTimeBeforeMerge;
 
             // The file is not modified, do not stage file and present warning
             if (lastWriteTimeBeforeMerge == lastWriteTimeAfterMerge)
             {
-                MessageBoxes.Show(this, _fileUnchangedAfterMerge.Text, "Information", WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxes.Show(this, _fileUnchangedAfterMerge.Text, "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
@@ -620,7 +620,7 @@ public partial class FormResolveConflicts : GitModuleForm
         if (itemType == ItemType.Submodule)
         {
             using FormMergeSubmodule form = new(UICommands, item.Filename);
-            if (form.ShowDialog(this) == WinFormsShims.DialogResult.OK && IsCurrentMergeToolOperation(module, cancellationToken))
+            if (form.ShowDialog(this) == DialogResult.OK && IsCurrentMergeToolOperation(module, cancellationToken))
             {
                 StageFile(item.Filename);
             }
@@ -649,8 +649,8 @@ public partial class FormResolveConflicts : GitModuleForm
                 if (FileHelper.IsBinaryFileName(module, item.Local.Filename))
                 {
                     if (MessageBoxes.Show(this, string.Format(_fileIsBinary.Text, _mergetool),
-                            TranslatedStrings.Warning, WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Warning,
-                            WinFormsShims.MessageBoxDefaultButton.Button2) == WinFormsShims.DialogResult.No)
+                            TranslatedStrings.Warning, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                            MessageBoxDefaultButton.Button2) == DialogResult.No)
                     {
                         if (IsCurrentMergeToolOperation(module, cancellationToken))
                         {
@@ -683,14 +683,14 @@ public partial class FormResolveConflicts : GitModuleForm
                 if (item.Base.Filename is null)
                 {
                     string text = string.Format(_noBaseRevision.Text, item.Filename);
-                    WinFormsShims.DialogResult result = MessageBoxes.Show(this, text, _noBaseFileMergeCaption.Text,
-                        WinFormsShims.MessageBoxButtons.YesNoCancel, WinFormsShims.MessageBoxIcon.Question);
-                    if (result == WinFormsShims.DialogResult.Yes)
+                    DialogResult result = MessageBoxes.Show(this, text, _noBaseFileMergeCaption.Text,
+                        MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                    if (result == DialogResult.Yes)
                     {
                         Use2WayMerge(ref arguments);
                     }
 
-                    if (result == WinFormsShims.DialogResult.Cancel || !IsCurrentMergeToolOperation(module, cancellationToken))
+                    if (result == DialogResult.Cancel || !IsCurrentMergeToolOperation(module, cancellationToken))
                     {
                         return;
                     }
@@ -728,7 +728,7 @@ public partial class FormResolveConflicts : GitModuleForm
                     {
                         string text = string.Format(_errorStartingMergetool.Text, _mergetoolPath);
                         MessageBoxes.Show(this, text, _noBaseFileMergeCaption.Text,
-                            WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
 
                     return;
@@ -760,7 +760,7 @@ public partial class FormResolveConflicts : GitModuleForm
                     (res.ExitCode == 0 && lastWriteTimeBeforeMerge == lastWriteTimeAfterMerge))
                 {
                     if (MessageBoxes.Show(this, _askMergeConflictSolved.Text, _askMergeConflictSolvedCaption.Text,
-                        WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) == WinFormsShims.DialogResult.Yes
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes
                         && IsCurrentMergeToolOperation(module, cancellationToken))
                     {
                         StageFile(item.Filename);
@@ -804,7 +804,7 @@ public partial class FormResolveConflicts : GitModuleForm
 
         if (string.IsNullOrEmpty(_mergetool))
         {
-            MessageBoxes.Show(this, _noMergeTool.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, _noMergeTool.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
 
@@ -838,7 +838,7 @@ public partial class FormResolveConflicts : GitModuleForm
                 // Cross-platform constraint: host executable paths must be checked in the host namespace.
                 if (!ExternalToolLauncher.Current.TryFindFullPath(_mergetoolPath, out string? fullPath))
                 {
-                    MessageBoxes.Show(this, _noMergeToolConfigured.Text, TranslatedStrings.Warning, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Warning);
+                    MessageBoxes.Show(this, _noMergeToolConfigured.Text, TranslatedStrings.Warning, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return false;
                 }
 
@@ -857,7 +857,7 @@ public partial class FormResolveConflicts : GitModuleForm
     private bool ShowAbortMessage()
     {
         if (MessageBoxes.Show(_abortCurrentOperation.Text, _resetCaption.Text,
-            WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) == WinFormsShims.DialogResult.Yes)
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
         {
             if (MessageBoxes.ConfirmSuppressible(this, _areYouSureYouWantDeleteFiles.Text, _areYouSureYouWantDeleteFilesCaption.Text, AppSettings.DontConfirmSecondAbortConfirmation, icon: TaskDialogIcon.Warning))
             {
@@ -1554,7 +1554,7 @@ public partial class FormResolveConflicts : GitModuleForm
             {
                 if (exportError is not null)
                 {
-                    MessageBoxes.Show(this, exportError, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxes.Show(this, exportError, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -1635,7 +1635,7 @@ public partial class FormResolveConflicts : GitModuleForm
                 exportError += $"{Environment.NewLine}{ex.Message}";
             }
 
-            MessageBoxes.Show(this, exportError, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, exportError, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

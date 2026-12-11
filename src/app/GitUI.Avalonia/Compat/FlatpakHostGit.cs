@@ -5,12 +5,12 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using GitCommands;
 using GitCommands.Git;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.Platform;
 using GitExtensions.Platform.Credentials;
 using GitExtensions.Platform.Git;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.Compat;
 
@@ -54,7 +54,7 @@ public static class FlatpakHostGit
         if (message is not null)
         {
             MessageBoxes.Show(owner: null, message, TranslatedStrings.Warning,
-                WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Warning);
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 

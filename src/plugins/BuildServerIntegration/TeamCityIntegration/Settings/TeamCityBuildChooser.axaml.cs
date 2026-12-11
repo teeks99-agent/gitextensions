@@ -3,10 +3,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using Microsoft;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace TeamCityIntegration.Settings;
 
@@ -163,20 +163,20 @@ public partial class TeamCityBuildChooser : GitExtensionsFormBase
             TeamCityProjectName = build.ParentProject;
             TeamCityBuildIdFilter = build.Id;
 
-            DialogResult = WinFormsShims.DialogResult.OK;
+            DialogResult = DialogResult.OK;
         }
     }
 
     private void buttonCancel_Click(object? sender, EventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.Cancel;
+        DialogResult = DialogResult.Cancel;
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        if (DialogResult == WinFormsShims.DialogResult.None)
+        if (DialogResult == DialogResult.None)
         {
-            SetDialogResultOnClose(WinFormsShims.DialogResult.Cancel);
+            SetDialogResultOnClose(DialogResult.Cancel);
         }
 
         base.OnClosing(e);

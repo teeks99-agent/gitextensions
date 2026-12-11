@@ -4,7 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using GitCommands.Settings;
-using WinFormsShims = GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitUI.Compat;
 
@@ -155,9 +155,9 @@ internal sealed class CredentialOptions
 
     private async Task ForgetAsync()
     {
-        WinFormsShims.IWin32Window? owner = ApplicationForms.FindTopLevel(_owner) as WinFormsShims.IWin32Window;
+        IDialogOwner? owner = ApplicationForms.FindTopLevel(_owner) as IDialogOwner;
         if (MessageBoxes.Show(owner, _messages.ForgetCredentialsQuestion, _messages.ForgetCredentials,
-                WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) != WinFormsShims.DialogResult.Yes)
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
         {
             return;
         }
@@ -165,7 +165,7 @@ internal sealed class CredentialOptions
         if (!await _forget())
         {
             MessageBoxes.Show(owner, _messages.ForgetCredentialsFailed, TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

@@ -1,8 +1,8 @@
 using Avalonia.Controls;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI.UserControls.RevisionGrid;
 using GitUIPluginInterfaces;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.HelperDialogs;
 
@@ -122,7 +122,7 @@ public partial class FormChooseCommit : GitModuleForm
         try
         {
             SelectedRevision = revision;
-            SetDialogResultOnClose(WinFormsShims.DialogResult.OK);
+            SetDialogResultOnClose(DialogResult.OK);
             Close();
         }
         finally
@@ -130,7 +130,7 @@ public partial class FormChooseCommit : GitModuleForm
             _acceptingRevision = false;
             if (IsVisible)
             {
-                DialogResult = WinFormsShims.DialogResult.None;
+                DialogResult = DialogResult.None;
                 revisionGrid_SelectionChanged(this, EventArgs.Empty);
             }
         }

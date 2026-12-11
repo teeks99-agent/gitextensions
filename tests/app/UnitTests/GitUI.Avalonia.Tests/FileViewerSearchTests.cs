@@ -22,7 +22,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -402,12 +401,12 @@ public sealed class FileViewerSearchTests
             load = Task.CompletedTask;
             return false;
         });
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo messageBoxHost = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        FieldInfo messageBoxHost = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? originalHost = messageBoxHost.GetValue(null);
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             owner.Show();
             await viewer.ViewTextAsync("sample.txt", originalText);
             FindAndReplaceForm form = viewer.GetAvaloniaTestAccessor().FindAndReplaceForm;

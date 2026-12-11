@@ -1,8 +1,8 @@
 ﻿using Avalonia.Controls;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 
@@ -161,8 +161,8 @@ public sealed partial class FormFixHome : GitExtensionsFormBase
         if (MessageBoxes.Show(
                 string.Format(_gitGlobalConfigNotFound.Text, _environment.GetEnvironmentVariable("HOME")),
                 _gitGlobalConfigNotFoundCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Error) == WinFormsShims.DialogResult.Yes)
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Error) == DialogResult.Yes)
         {
             ShowDialog(owner: null);
         }
@@ -243,7 +243,7 @@ public sealed partial class FormFixHome : GitExtensionsFormBase
             string? userHomeDir = _environment.GetEnvironmentVariable("HOME", EnvironmentVariableTarget.User);
             if (HasGlobalGitConfig(userHomeDir))
             {
-                MessageBoxes.Show(this, string.Format(_gitconfigFoundHome.Text, userHomeDir), "Information", WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxes.Show(this, string.Format(_gitconfigFoundHome.Text, userHomeDir), "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 defaultHome.IsChecked = true;
                 return;
             }
@@ -261,7 +261,7 @@ public sealed partial class FormFixHome : GitExtensionsFormBase
                        _environment.GetEnvironmentVariable("HOMEPATH");
             if (HasGlobalGitConfig(path))
             {
-                MessageBoxes.Show(this, string.Format(_gitconfigFoundHomedrive.Text, path), "Information", WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxes.Show(this, string.Format(_gitconfigFoundHomedrive.Text, path), "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 defaultHome.IsChecked = true;
                 return;
             }
@@ -278,7 +278,7 @@ public sealed partial class FormFixHome : GitExtensionsFormBase
             string? path = _environment.GetEnvironmentVariable("USERPROFILE");
             if (HasGlobalGitConfig(path))
             {
-                MessageBoxes.Show(this, string.Format(_gitconfigFoundUserprofile.Text, path), "Information", WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxes.Show(this, string.Format(_gitconfigFoundUserprofile.Text, path), "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 userprofileHome.IsVisible = true;
                 userprofileHome.IsChecked = true;
                 return;
@@ -297,7 +297,7 @@ public sealed partial class FormFixHome : GitExtensionsFormBase
             if (HasGlobalGitConfig(path))
             {
                 MessageBoxes.Show(this, string.Format(_gitconfigFoundPersonalFolder.Text, _environment.GetFolderPath(Environment.SpecialFolder.Personal)),
-                    "Information", WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Information);
+                    "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 otherHome.IsChecked = true;
                 otherHomeDir.Text = _environment.GetFolderPath(Environment.SpecialFolder.Personal);
             }
@@ -321,7 +321,7 @@ public sealed partial class FormFixHome : GitExtensionsFormBase
     {
         if (ApplySettings())
         {
-            SetDialogResultOnClose(WinFormsShims.DialogResult.OK);
+            SetDialogResultOnClose(DialogResult.OK);
             Close();
         }
     }

@@ -45,7 +45,6 @@ using DrawingPoint = System.Drawing.Point;
 using ToolStripDropDownItem = GitUI.Compat.WinFormsControls.ToolStripDropDownItem;
 using ToolStripMenuItem = GitUI.Compat.WinFormsControls.ToolStripMenuItem;
 using ToolStripSeparator = GitUI.Compat.WinFormsControls.ToolStripSeparator;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
@@ -727,7 +726,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
         using FormQuickGitRefSelector dlg = new();
         dlg.Init(actionLabel, gitRefs);
         dlg.Location = GetQuickItemSelectorLocation();
-        if (dlg.ShowDialog(GetOwner()) != WinFormsShims.DialogResult.OK
+        if (dlg.ShowDialog(GetOwner()) != DialogResult.OK
             || dlg.SelectedRef is not { } selectedRef
             || !IsCurrentDialogOwner(ownerWindow, commands, module))
         {
@@ -2209,8 +2208,8 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
             FormQuickGitRefSelector.QuickAction.Rename);
     }
 
-    private WinFormsShims.IWin32Window? GetOwner()
-        => ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window;
+    private IDialogOwner? GetOwner()
+        => ApplicationForms.FindTopLevel(this) as IDialogOwner;
 
     /// <summary>
     ///  Starts (re)loading the history of <paramref name="module"/> in the background,
@@ -2643,12 +2642,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
         IReadOnlyList<GitRevision> selectedRevisions = GetSelectedRevisions();
         if (selectedRevisions.Count > 0 && !selectedRevisions[0].IsArtificial)
         {
-            WinFormsShims.Form ProvideForm()
-            {
-                return new ModelessForm(new FormCommitDiff(UICommands, selectedRevisions[0].ObjectId));
-            }
-
-            UICommands.ShowModelessForm(GetOwner(), false, null, null, ProvideForm);
+            GitUICommands.ShowIndependentWindow(new FormCommitDiff(UICommands, selectedRevisions[0].ObjectId));
         }
         else if (selectedRevisions.Count == 0)
         {
@@ -2681,7 +2675,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
         UICommands.DoActionOnRepo(() =>
         {
             using FormResetCurrentBranch form = FormResetCurrentBranch.Create(UICommands, revision);
-            return form.ShowDialog(GetOwner()) == WinFormsShims.DialogResult.OK;
+            return form.ShowDialog(GetOwner()) == DialogResult.OK;
         });
     }
 
@@ -2711,7 +2705,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
         UICommands.DoActionOnRepo(() =>
         {
             using FormResetAnotherBranch form = FormResetAnotherBranch.Create(UICommands, revision);
-            return form.ShowDialog(GetOwner()) == WinFormsShims.DialogResult.OK;
+            return form.ShowDialog(GetOwner()) == DialogResult.OK;
         });
     }
 
@@ -2801,7 +2795,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
         {
             CanApply = () => IsCurrentDialogOwner(ownerWindow, commands, module),
         };
-        if (form.ShowDialog(GetOwner()) == WinFormsShims.DialogResult.OK && IsCurrentDialogOwner(ownerWindow, commands, module))
+        if (form.ShowDialog(GetOwner()) == DialogResult.OK && IsCurrentDialogOwner(ownerWindow, commands, module))
         {
             RefreshFilteredRevisions();
         }
@@ -4022,7 +4016,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
         IGitModule module = commands.Module;
         Window? ownerWindow = _ownerWindow;
         using FormCompareToBranch form = new(commands, headCommit.ObjectId);
-        if (form.ShowDialog(GetOwner()) == WinFormsShims.DialogResult.OK
+        if (form.ShowDialog(GetOwner()) == DialogResult.OK
             && IsCurrentDialogOwner(ownerWindow, commands, module))
         {
             Validates.NotNull(form.BranchName);
@@ -4042,7 +4036,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
         string currentBranch = Module.GetSelectedBranch();
         if (string.IsNullOrWhiteSpace(currentBranch) || CurrentCheckout.IsZero)
         {
-            MessageBoxes.Show(this, "No branch is currently selected", TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, "No branch is currently selected", TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -4065,7 +4059,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
     {
         if (_baseCommitToCompare is null)
         {
-            MessageBoxes.Show(this, _baseForCompareNotSelectedError.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, _baseForCompareNotSelectedError.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -4088,7 +4082,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
 
         if (baseCommit.ObjectId == ObjectId.WorkTreeId)
         {
-            MessageBoxes.Show(this, "Cannot diff working directory to itself", TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, "Cannot diff working directory to itself", TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -4106,7 +4100,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
         }
         else
         {
-            MessageBoxes.Show(this, "You must have two commits selected to compare", TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, "You must have two commits selected to compare", TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -4533,7 +4527,7 @@ public sealed partial class RevisionGridControl : GitModuleControl, ICheckRefs, 
         if (fileNames.Length > 10)
         {
             // Some users need to be protected against themselves!
-            MessageBoxes.Show(this, _droppingFilesBlocked.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, _droppingFilesBlocked.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 

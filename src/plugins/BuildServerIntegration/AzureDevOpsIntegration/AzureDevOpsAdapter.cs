@@ -8,6 +8,7 @@ using GitExtensions.Extensibility.BuildServerIntegration;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Settings;
 using GitUI;
+using GitUI.Compat;
 using GitUIPluginInterfaces.BuildServerIntegration;
 using Microsoft;
 using Microsoft.VisualStudio.Threading;
@@ -243,7 +244,7 @@ Detail of the error:");
                     Buttons = { btnOpenSettings, btnIgnore }
                 };
 
-                TaskDialogButton result = await TaskDialog.ShowDialogAsync(page);
+                TaskDialogButton result = TaskDialog.ShowDialog(owner: null, page);
                 if (result == btnOpenSettings)
                 {
                     _projectOnErrorKey = null;

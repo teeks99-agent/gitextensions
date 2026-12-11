@@ -25,7 +25,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -64,7 +63,7 @@ public sealed class RepositoryHostCreatePullRequestTests
         GitUI.ServiceContainerRegistry.RegisterServices(_serviceContainer);
 
         _messageBoxHost = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxHost;
+        DesktopServices.MessageBoxHost = _messageBoxHost;
         _originalGitHosters = [.. PluginRegistry.GitHosters];
         _workingDirectory = Path.Combine(
             Path.GetTempPath(),
@@ -844,20 +843,20 @@ public sealed class RepositoryHostCreatePullRequestTests
         System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 }

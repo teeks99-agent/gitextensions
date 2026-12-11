@@ -123,7 +123,7 @@ public sealed class ReleaseNotesGeneratorPluginTests
         module.GitExecutable.RunCommand(new GitArgumentBuilder("commit") { "--quiet", "-m", "Fix <tag> & output".Quote() }).Should().BeTrue();
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        GitUIEventArgs eventArgs = new(ownerForm: null, commands);
+        GitUIEventArgs eventArgs = new(owner: null, commands);
 
         using ReleaseNotesGeneratorForm form = new(eventArgs);
         form.FindControl<TextBox>("textBoxRevFrom")!.Text = fromRevision;
@@ -151,7 +151,7 @@ public sealed class ReleaseNotesGeneratorPluginTests
         ObjectId head = module.GetCurrentCheckout();
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        using ReleaseNotesGeneratorForm form = new(new GitUIEventArgs(ownerForm: null, commands));
+        using ReleaseNotesGeneratorForm form = new(new GitUIEventArgs(owner: null, commands));
         using IDisposable clipboardHost = DialogTestSupport.UseNativeClipboard(form);
         form.Show();
         try
@@ -205,7 +205,7 @@ public sealed class ReleaseNotesGeneratorPluginTests
             form.Close();
         }
 
-        using ReleaseNotesGeneratorForm reopened = new(new GitUIEventArgs(ownerForm: null, commands));
+        using ReleaseNotesGeneratorForm reopened = new(new GitUIEventArgs(owner: null, commands));
         reopened.Show();
         try
         {

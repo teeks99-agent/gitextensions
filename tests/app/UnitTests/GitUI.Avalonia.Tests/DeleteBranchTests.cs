@@ -18,7 +18,6 @@ using GitUI.CommandsDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -37,7 +36,7 @@ public sealed class DeleteBranchTests
 
         _originalDontConfirmDeleteUnmergedBranch = AppSettings.DontConfirmDeleteUnmergedBranch.Value;
         _messageBoxes = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+        DesktopServices.MessageBoxHost = _messageBoxes;
     }
 
     [TearDown]
@@ -143,7 +142,7 @@ public sealed class DeleteBranchTests
         (IGitUICommands commands, _) = CreateCommands("main", "feature");
         IGitCommand? executedCommand = null;
         commands.StartCommandLineProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Do<IGitCommand>(command => executedCommand = command))
             .Returns(true);
 
@@ -179,7 +178,7 @@ public sealed class DeleteBranchTests
             _messageBoxes.Messages.Should().ContainSingle()
                 .Which.Should().Contain("Cannot delete the branch “main”");
             commands.DidNotReceive().StartCommandLineProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Any<IGitCommand>());
         }
         finally
@@ -209,7 +208,7 @@ public sealed class DeleteBranchTests
             IGitUICommands commands = Substitute.For<IGitUICommands>();
             commands.Module.Returns(module);
             commands.StartCommandLineProcessDialog(
-                    Arg.Any<WinFormsShims.IWin32Window>(),
+                    Arg.Any<IDialogOwner>(),
                     Arg.Any<IGitCommand>())
                 .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<IGitCommand>(1).Arguments));
 
@@ -249,9 +248,9 @@ public sealed class DeleteBranchTests
 
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        commands.StartCommandLineProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<IGitCommand>())
+        commands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<IGitCommand>())
             .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<IGitCommand>(1).Arguments));
-        commands.StartCommandLineProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), null, "worktree prune")
+        commands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), null, "worktree prune")
             .Returns(_ => module.GitExecutable.RunCommand("worktree prune"));
 
         string protectedFile = Path.Combine(linked, "unrelated.txt");
@@ -338,7 +337,7 @@ public sealed class DeleteBranchTests
 
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        commands.StartCommandLineProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<IGitCommand>())
+        commands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<IGitCommand>())
             .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<IGitCommand>(1).Arguments));
         using FormDeleteBranch form = new(commands, ["linked"]);
         List<bool> worktreeQuestions = [];
@@ -386,7 +385,7 @@ public sealed class DeleteBranchTests
 
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        commands.StartCommandLineProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<IGitCommand>())
+        commands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<IGitCommand>())
             .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<IGitCommand>(1).Arguments));
 
         using FormDeleteBranch form = new(commands, ["linked"]);
@@ -503,20 +502,20 @@ public sealed class DeleteBranchTests
         return gitRef;
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 }

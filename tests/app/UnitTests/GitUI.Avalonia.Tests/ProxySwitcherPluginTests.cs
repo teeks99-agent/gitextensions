@@ -127,7 +127,7 @@ public sealed class ProxySwitcherPluginTests
 
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        GitUIEventArgs eventArgs = new(ownerForm: null, commands);
+        GitUIEventArgs eventArgs = new(owner: null, commands);
 
         using ProxySwitcherForm form = new(plugin, settings, eventArgs);
         CheckBox applyGlobally = form.FindControl<CheckBox>("ApplyGlobally_CheckBox")!;

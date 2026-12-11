@@ -5,12 +5,12 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitUI;
 using GitUI.CommandsDialogs.SettingsDialog.Pages;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -21,7 +21,7 @@ public sealed class FormFixHomeDiscoveryTests
     private AppSettingsTestScope _settings = null!;
     private IEnvironmentAbstraction _previousEnvironment = null!;
     private IEnvironmentAbstraction _environment = null!;
-    private WinFormsShims.IMessageBoxHost? _previousMessageBoxes;
+    private IMessageBoxHost? _previousMessageBoxes;
     private readonly List<Message> _messages = [];
     private Dictionary<string, string?> _previousProcessEnvironment = null!;
     private string _directory = null!;
@@ -50,7 +50,7 @@ public sealed class FormFixHomeDiscoveryTests
         FormFixHomeTestSupport.EnvironmentAbstraction = _environment;
         try
         {
-            _previousMessageBoxes = WinFormsShims.ShimHost.MessageBoxHost;
+            _previousMessageBoxes = DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
@@ -58,25 +58,25 @@ public sealed class FormFixHomeDiscoveryTests
         }
 
         _messages.Clear();
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
         messages.Show(
-                Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string?>(), Arg.Any<string?>(),
-                Arg.Any<WinFormsShims.MessageBoxButtons>(), Arg.Any<WinFormsShims.MessageBoxIcon>(),
-                Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
+                Arg.Any<IDialogOwner?>(), Arg.Any<string?>(), Arg.Any<string?>(),
+                Arg.Any<MessageBoxButtons>(), Arg.Any<MessageBoxIcon>(),
+                Arg.Any<MessageBoxDefaultButton>())
             .Returns(call =>
             {
-                WinFormsShims.MessageBoxButtons buttons = call.ArgAt<WinFormsShims.MessageBoxButtons>(3);
-                _messages.Add(new Message(call.ArgAt<string?>(1), buttons, call.ArgAt<WinFormsShims.MessageBoxIcon>(4)));
-                return buttons == WinFormsShims.MessageBoxButtons.YesNo ? WinFormsShims.DialogResult.No : WinFormsShims.DialogResult.OK;
+                MessageBoxButtons buttons = call.ArgAt<MessageBoxButtons>(3);
+                _messages.Add(new Message(call.ArgAt<string?>(1), buttons, call.ArgAt<MessageBoxIcon>(4)));
+                return buttons == MessageBoxButtons.YesNo ? DialogResult.No : DialogResult.OK;
             });
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        DesktopServices.MessageBoxHost = messages;
     }
 
     [TearDown]
     public void TearDown()
     {
         FormFixHomeTestSupport.EnvironmentAbstraction = _previousEnvironment;
-        WinFormsShims.ShimHost.MessageBoxHost = _previousMessageBoxes!;
+        DesktopServices.MessageBoxHost = _previousMessageBoxes!;
         foreach ((string name, string? value) in _previousProcessEnvironment)
         {
             Environment.SetEnvironmentVariable(name, value);
@@ -115,7 +115,7 @@ public sealed class FormFixHomeDiscoveryTests
 
         FormFixHome.CheckHomePath();
 
-        _messages.Should().ContainSingle().Which.Buttons.Should().Be(WinFormsShims.MessageBoxButtons.YesNo);
+        _messages.Should().ContainSingle().Which.Buttons.Should().Be(MessageBoxButtons.YesNo);
     }
 
     [AvaloniaTest]
@@ -125,7 +125,7 @@ public sealed class FormFixHomeDiscoveryTests
 
         FormFixHome.CheckHomePath();
 
-        _messages.Should().ContainSingle().Which.Buttons.Should().Be(WinFormsShims.MessageBoxButtons.YesNo);
+        _messages.Should().ContainSingle().Which.Buttons.Should().Be(MessageBoxButtons.YesNo);
     }
 
     [AvaloniaTest]
@@ -140,7 +140,7 @@ public sealed class FormFixHomeDiscoveryTests
         FormFixHome.CheckHomePath();
 
         Message message = _messages.Should().ContainSingle().Which;
-        message.Buttons.Should().Be(WinFormsShims.MessageBoxButtons.YesNo);
+        message.Buttons.Should().Be(MessageBoxButtons.YesNo);
         message.Text.Should().Contain(_currentHome);
     }
 
@@ -322,7 +322,7 @@ public sealed class FormFixHomeDiscoveryTests
         controls.OtherHome.IsChecked = true;
         controls.OtherHomeDirectory.Text = string.Empty;
         Button accept = form.FindControl<Button>("ok")!;
-        WinFormsShims.IMessageBoxHost original = WinFormsShims.ShimHost.MessageBoxHost;
+        IMessageBoxHost original = DesktopServices.MessageBoxHost;
         IClassicDesktopStyleApplicationLifetime desktop = Substitute.For<IClassicDesktopStyleApplicationLifetime>();
         desktop.MainWindow.Returns(form);
         int errors = 0;
@@ -341,7 +341,7 @@ public sealed class FormFixHomeDiscoveryTests
             }
         });
 
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(desktop);
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(desktop);
         try
         {
             Dispatcher.UIThread.RunJobs();
@@ -350,13 +350,13 @@ public sealed class FormFixHomeDiscoveryTests
             errors.Should().Be(1);
             controls.OtherHomeDirectory.Text.Should().BeEmpty();
             AppSettings.CustomHomeDir.Value.Should().BeEmpty();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+            form.DialogResult.Should().Be(DialogResult.None);
             form.IsVisible.Should().BeTrue();
         }
         finally
         {
             form.Close();
-            WinFormsShims.ShimHost.MessageBoxHost = original;
+            DesktopServices.MessageBoxHost = original;
         }
     }
 
@@ -369,7 +369,7 @@ public sealed class FormFixHomeDiscoveryTests
     private void AssertDiscovered(FormFixHome form, int candidate)
     {
         Message message = _messages.Should().ContainSingle().Which;
-        message.Icon.Should().Be(WinFormsShims.MessageBoxIcon.Information);
+        message.Icon.Should().Be(MessageBoxIcon.Information);
         message.Text.Should().Contain(_candidates[candidate]);
         FormFixHomeTestSupport.Accessor controls = form.GetTestAccessor();
         controls.DefaultHome.IsChecked.Should().Be(candidate is 0 or 1);
@@ -386,5 +386,5 @@ public sealed class FormFixHomeDiscoveryTests
         }
     }
 
-    private sealed record Message(string? Text, WinFormsShims.MessageBoxButtons Buttons, WinFormsShims.MessageBoxIcon Icon);
+    private sealed record Message(string? Text, MessageBoxButtons Buttons, MessageBoxIcon Icon);
 }

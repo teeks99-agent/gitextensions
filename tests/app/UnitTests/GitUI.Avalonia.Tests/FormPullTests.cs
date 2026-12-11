@@ -26,7 +26,6 @@ using GitUI.ScriptsEngine;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -64,8 +63,8 @@ public sealed class FormPullTests
         _dontConfirmUpdateSubmodulesOnCheckout = AppSettings.DontConfirmUpdateSubmodulesOnCheckout.Value;
         _formPullAction = AppSettings.FormPullAction;
         _updateSubmodulesOnCheckout = AppSettings.UpdateSubmodulesOnCheckout;
-        _messageBoxes = new StubMessageBoxHost { Result = WinFormsShims.DialogResult.No };
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+        _messageBoxes = new StubMessageBoxHost { Result = DialogResult.No };
+        DesktopServices.MessageBoxHost = _messageBoxes;
 
         _serviceContainer = new ServiceContainer();
         GitExtUtils.ServiceContainerRegistry.RegisterServices(_serviceContainer);
@@ -448,20 +447,20 @@ public sealed class FormPullTests
 
         form.Show();
         Dispatcher.UIThread.RunJobs();
-        WinFormsShims.DialogResult result = form.PullChanges(form);
+        DialogResult result = form.PullChanges(form);
 
         modal.Failure.Should().BeNull();
         modal.Count.Should().Be(closeBeforeGit ? 0 : 1);
         if (closeBeforeGit)
         {
-            result.Should().Be(WinFormsShims.DialogResult.Cancel);
+            result.Should().Be(DialogResult.Cancel);
             processes.Should().BeEmpty();
             events.Should().Equal(ScriptEvent.BeforePull, ScriptEvent.BeforeFetch);
             module.GetCurrentCheckout().Should().Be(localCommit);
         }
         else
         {
-            result.Should().Be(WinFormsShims.DialogResult.OK);
+            result.Should().Be(DialogResult.OK);
             processes.Should().ContainSingle().Which.ProcessArguments.Should().Contain("pull");
             events.Should().Equal(ScriptEvent.BeforePull, ScriptEvent.BeforeFetch, ScriptEvent.AfterFetch, ScriptEvent.AfterPull);
             module.GetCurrentCheckout().Should().Be(remoteCommit);
@@ -546,20 +545,20 @@ public sealed class FormPullTests
         {
             form.Show();
             Dispatcher.UIThread.RunJobs();
-            WinFormsShims.DialogResult result = form.PullAndShowDialogWhenFailed(closeBeforeGit ? null : form, "origin", GitPullAction.FetchPruneAll);
+            DialogResult result = form.PullAndShowDialogWhenFailed(closeBeforeGit ? null : form, "origin", GitPullAction.FetchPruneAll);
 
             modal.Failure.Should().BeNull();
             modal.Count.Should().Be(1);
             module.GetCurrentCheckout().Should().Be(localCommit);
             if (closeBeforeGit)
             {
-                result.Should().Be(WinFormsShims.DialogResult.Cancel);
+                result.Should().Be(DialogResult.Cancel);
                 processes.Should().BeEmpty();
                 module.RevParse($"refs/remotes/origin/{branch}").Should().Be(localCommit);
             }
             else
             {
-                result.Should().Be(WinFormsShims.DialogResult.OK);
+                result.Should().Be(DialogResult.OK);
                 processes.Should().ContainSingle().Which.ProcessArguments.Should().Contain("fetch").And.Contain("--prune");
                 module.RevParse($"refs/remotes/origin/{branch}").Should().Be(remoteCommit);
             }
@@ -611,7 +610,7 @@ public sealed class FormPullTests
         }, TimeSpan.FromMilliseconds(25));
         form.Show();
 
-        form.PullChanges(form).Should().Be(WinFormsShims.DialogResult.OK);
+        form.PullChanges(form).Should().Be(DialogResult.OK);
 
         prompt.Failure.Should().BeNull();
         prompt.Count.Should().Be(1);
@@ -663,7 +662,7 @@ public sealed class FormPullTests
             accessor.Rebase.IsChecked = true;
             noTags.IsChecked = true;
             unshallow.IsChecked = true;
-            form.PullChanges(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PullChanges(form).Should().Be(DialogResult.OK);
             string rebaseArguments = recorder.Arguments.Should().ContainSingle().Which;
             rebaseArguments.Should().Contain("pull");
             rebaseArguments.Should().Contain("--rebase");
@@ -674,7 +673,7 @@ public sealed class FormPullTests
             allTags.IsChecked = true;
             accessor.PruneTags.IsChecked = true;
             form.FindControl<ComboBox>("Branches")!.Text = string.Empty;
-            form.PullChanges(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PullChanges(form).Should().Be(DialogResult.OK);
             recorder.Arguments.Should().HaveCount(2);
             string fetchArguments = recorder.Arguments[1];
             fetchArguments.Should().Contain("fetch");
@@ -704,7 +703,7 @@ public sealed class FormPullTests
             form.FindControl<ComboBox>("comboBoxPullSource")!.Text = _bareRemoteDirectory;
             form.FindControl<ComboBox>("Branches")!.Text = branch;
 
-            form.PullChanges(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PullChanges(form).Should().Be(DialogResult.OK);
             form.ErrorOccurred.Should().BeFalse();
             module.GetCurrentCheckout().Should().Be(remoteCommit);
             scriptEvents.Events.Should().Equal(
@@ -732,7 +731,7 @@ public sealed class FormPullTests
         {
             form.GetTestAccessor().AutoStash.IsChecked = true;
 
-            form.PullChanges(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PullChanges(form).Should().Be(DialogResult.OK);
             form.ErrorOccurred.Should().BeFalse();
             module.GetCurrentCheckout().Should().Be(remoteCommit);
             File.ReadAllLines(localFile).Should().Equal("local edit");
@@ -766,7 +765,7 @@ public sealed class FormPullTests
         {
             form.GetTestAccessor().AutoStash.IsChecked = true;
 
-            form.PullChanges(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PullChanges(form).Should().Be(DialogResult.OK);
 
             form.ErrorOccurred.Should().BeFalse();
             confirmation.Count.Should().Be(1);
@@ -810,7 +809,7 @@ public sealed class FormPullTests
             });
             form.GetTestAccessor().AutoStash.IsChecked = true;
 
-            form.PullChanges(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PullChanges(form).Should().Be(DialogResult.OK);
 
             observer.Count.Should().Be(1);
             observer.Failure.Should().BeNull();
@@ -875,7 +874,7 @@ public sealed class FormPullTests
                 return true;
             }, TimeSpan.FromMilliseconds(25));
 
-            form.PullChanges(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PullChanges(form).Should().Be(DialogResult.OK);
             completed.Should().BeTrue("the conflicting pull process should finish");
             form.ErrorOccurred.Should().BeTrue();
             module.InTheMiddleOfConflictedMerge().Should().BeTrue(
@@ -905,7 +904,7 @@ public sealed class FormPullTests
         FormPull form = new(new GitUICommands(_serviceContainer, module), module.GetSelectedBranch(), "origin", GitPullAction.Merge);
         try
         {
-            form.PullChanges(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PullChanges(form).Should().Be(DialogResult.OK);
             form.ErrorOccurred.Should().BeFalse();
             module.GetSubmodule("deps/sample").IsValidGitWorkingDir().Should().BeTrue();
         }
@@ -1033,7 +1032,7 @@ public sealed class FormPullTests
             else
             {
                 _messageBoxes.OnQuestion = form.Close;
-                _messageBoxes.Result = WinFormsShims.DialogResult.Yes;
+                _messageBoxes.Result = DialogResult.Yes;
             }
         }
         finally
@@ -1049,29 +1048,29 @@ public sealed class FormPullTests
         form.Close();
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Result { get; set; }
+        public DialogResult Result { get; set; }
         public Action? OnQuestion { get; set; }
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            if (buttons is WinFormsShims.MessageBoxButtons.YesNo or WinFormsShims.MessageBoxButtons.YesNoCancel)
+            if (buttons is MessageBoxButtons.YesNo or MessageBoxButtons.YesNoCancel)
             {
                 OnQuestion?.Invoke();
                 return Result;
             }
 
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 }

@@ -4,7 +4,6 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using GitExtensions.Extensibility.Settings;
 using GitUI.Compat;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.SettingControlBindings;
 

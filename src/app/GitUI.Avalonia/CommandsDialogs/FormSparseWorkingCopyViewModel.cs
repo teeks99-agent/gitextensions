@@ -5,7 +5,6 @@ using GitCommands;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI.HelperDialogs;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -18,7 +17,7 @@ public class FormSparseWorkingCopyViewModel : INotifyPropertyChanged
     private readonly IGitUICommands _gitCommands;
 
     // The native working copy refresh retains the settings window that requested it.
-    private readonly WinFormsShims.IWin32Window? _owner;
+    private readonly IDialogOwner? _owner;
 
     private bool _isRefreshWorkingCopyOnSave = true /* on by default, otherwise index bitmap won't be updated */;
 
@@ -42,7 +41,7 @@ public class FormSparseWorkingCopyViewModel : INotifyPropertyChanged
     {
     }
 
-    internal FormSparseWorkingCopyViewModel(IGitUICommands gitCommands, WinFormsShims.IWin32Window? owner)
+    internal FormSparseWorkingCopyViewModel(IGitUICommands gitCommands, IDialogOwner? owner)
     {
         _gitCommands = gitCommands ?? throw new ArgumentNullException(nameof(gitCommands));
         _owner = owner;
@@ -161,11 +160,11 @@ public class FormSparseWorkingCopyViewModel : INotifyPropertyChanged
         // Re-apply tree to the index
         // TODO: check how it affects the uncommitted working copy changes
         // Cross-platform constraint: WinForms Form.ActiveForm has no Avalonia equivalent; use the settings window, or resolve the active desktop window for standalone models.
-        WinFormsShims.IWin32Window? owner = _owner;
+        IDialogOwner? owner = _owner;
         if (owner is null && Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            owner = desktop.Windows.FirstOrDefault(window => window.IsActive) as WinFormsShims.IWin32Window
-                ?? desktop.MainWindow as WinFormsShims.IWin32Window;
+            owner = desktop.Windows.FirstOrDefault(window => window.IsActive) as IDialogOwner
+                ?? desktop.MainWindow as IDialogOwner;
         }
 
         using FormRemoteProcess fromProcess = new(_gitCommands, RefreshWorkingCopyCommandName);

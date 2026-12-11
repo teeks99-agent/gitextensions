@@ -16,6 +16,7 @@ using Avalonia.VisualTree;
 using GitCommands;
 using GitCommands.Git;
 using GitCommands.UserRepositoryHistory;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitExtUtils;
@@ -28,7 +29,6 @@ using NSubstitute;
 using MediaColor = Avalonia.Media.Color;
 using SourceColumnHeader = GitUI.Compat.WinFormsControls.ColumnHeader;
 using SourceDataGridView = GitUI.Compat.WinFormsControls.DataGridView;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -58,7 +58,7 @@ public sealed class RemotesTests
         GitUI.ServiceContainerRegistry.RegisterServices(_serviceContainer);
 
         _messageBoxes = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+        DesktopServices.MessageBoxHost = _messageBoxes;
 
         _workingDirectory = Path.Combine(Path.GetTempPath(), $"GitExtensions.Avalonia.RemotesTests-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_workingDirectory);
@@ -243,7 +243,7 @@ public sealed class RemotesTests
             form.FindControl<ComboBox>("Url")!.Text = url;
 
             // Answer "No" to the auto-configure question.
-            _messageBoxes.NextYesNoResult = WinFormsShims.DialogResult.No;
+            _messageBoxes.NextYesNoResult = DialogResult.No;
             accessor.Save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             module.GetRemoteNames().Should().Contain("origin");
@@ -262,7 +262,7 @@ public sealed class RemotesTests
             module.GetRemoteNames().Should().Contain("origin");
 
             // Delete after confirming.
-            _messageBoxes.NextYesNoResult = WinFormsShims.DialogResult.Yes;
+            _messageBoxes.NextYesNoResult = DialogResult.Yes;
             accessor.Delete.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             module.GetRemoteNames().Should().BeEmpty();
             form.FindControl<ListBox>("Remotes")!.ItemCount.Should().Be(0);
@@ -394,7 +394,7 @@ public sealed class RemotesTests
         FormRemotesTestSupport.Accessor accessor = form.GetRemoteTestAccessor();
 
         int confirmations = 0;
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         using IDisposable modal = DialogTestSupport.OnMessageBoxOpened(dialog =>
         {
             confirmations++;
@@ -429,7 +429,7 @@ public sealed class RemotesTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+            DesktopServices.MessageBoxHost = _messageBoxes;
             form.Close();
         }
     }
@@ -455,7 +455,7 @@ public sealed class RemotesTests
             ComboBox push = form.FindControl<ComboBox>("comboBoxPushUrl")!;
             separate.IsChecked = true;
             push.Text = pushUrl;
-            _messageBoxes.NextYesNoResult = WinFormsShims.DialogResult.No;
+            _messageBoxes.NextYesNoResult = DialogResult.No;
             accessor.Save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             module.GitExecutable.GetOutput("remote get-url origin").Trim().Should().Be(fetchUrl);
@@ -497,7 +497,7 @@ public sealed class RemotesTests
             accessor.RemoteName.Text.Should().Be("origin");
             accessor.RemoteName.Text = newName;
             form.FindControl<ComboBox>("Url")!.Text = editedUrl;
-            _messageBoxes.NextYesNoResult = WinFormsShims.DialogResult.No;
+            _messageBoxes.NextYesNoResult = DialogResult.No;
             if (lockConfig)
             {
                 File.WriteAllText(lockPath, string.Empty);
@@ -1200,32 +1200,32 @@ public sealed class RemotesTests
     }
 
     /// <summary>Answers yes/no questions with a configurable result, everything else with OK.</summary>
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult NextYesNoResult { get; set; } = WinFormsShims.DialogResult.Yes;
+        public DialogResult NextYesNoResult { get; set; } = DialogResult.Yes;
 
         public Action? BeforeYesNo { get; set; }
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            if (buttons is WinFormsShims.MessageBoxButtons.YesNo or WinFormsShims.MessageBoxButtons.YesNoCancel)
+            if (buttons is MessageBoxButtons.YesNo or MessageBoxButtons.YesNoCancel)
             {
                 BeforeYesNo?.Invoke();
             }
 
             return buttons switch
             {
-                WinFormsShims.MessageBoxButtons.YesNo or WinFormsShims.MessageBoxButtons.YesNoCancel => NextYesNoResult,
-                _ => WinFormsShims.DialogResult.OK,
+                MessageBoxButtons.YesNo or MessageBoxButtons.YesNoCancel => NextYesNoResult,
+                _ => DialogResult.OK,
             };
         }
     }

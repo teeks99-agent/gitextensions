@@ -42,7 +42,7 @@ public sealed class BackgroundFetchPluginTests
         plugin.Unregister(commands);
 
         postSettings.Should().NotBeNull();
-        postSettings!.Invoking(handler => handler(commands, new GitUIPostActionEventArgs(ownerForm: null, commands, actionDone: true)))
+        postSettings!.Invoking(handler => handler(commands, new GitUIPostActionEventArgs(owner: null, commands, actionDone: true)))
             .Should().NotThrow();
     }
 

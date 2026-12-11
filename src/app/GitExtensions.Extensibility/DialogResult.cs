@@ -1,7 +1,7 @@
-namespace GitExtensions.Shims.WinForms;
+﻿namespace GitExtensions.Extensibility;
 
 /// <summary>
-///  Stand-in for <c>System.Windows.Forms.DialogResult</c>; values match WinForms.
+///  The button that closed a dialog or message box. The values are those of WinForms.
 /// </summary>
 public enum DialogResult
 {

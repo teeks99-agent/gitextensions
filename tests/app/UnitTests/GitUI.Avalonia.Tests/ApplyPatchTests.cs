@@ -21,7 +21,6 @@ using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -229,8 +228,8 @@ public sealed class ApplyPatchTests
         module.ApplyPatch(Arg.Any<string>(), Arg.Any<ArgumentString>()).Returns(_ => throw new AssertionException("An empty patch directory reached Git."));
         IGitUICommands commands = Substitute.For<IGitUICommands>();
         commands.Module.Returns(module);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
         using FormApplyPatch form = new(commands);
         if (fileMode)
@@ -246,14 +245,14 @@ public sealed class ApplyPatchTests
 
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             form.Show();
             form.PatchFileMode.IsChecked.Should().Be(fileMode);
             form.PatchDirMode.IsChecked.Should().Be(!fileMode);
             form.Apply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             messages.Received(1).Show(form, "Please select a patch to apply", GitUI.TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error, WinFormsShims.MessageBoxDefaultButton.Button1);
+                MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
             module.DidNotReceiveWithAnyArgs().GetPathForGitExecution(default);
             module.DidNotReceiveWithAnyArgs().ApplyPatch(default!, default);
         }
@@ -366,14 +365,14 @@ public sealed class ApplyPatchTests
         module.GitExecutable.RunCommand("switch --quiet -c apply-mailbox-base HEAD^").Should().BeTrue();
         File.WriteAllText(patchFile, "This file does not contain a Git mailbox patch.");
 
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
         using FormApplyPatch form = new(new GitUICommands(_serviceContainer, module));
         form.SetPatchDir(patchDirectory);
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             form.Show();
 
             Action apply = () => form.Apply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -386,7 +385,7 @@ public sealed class ApplyPatchTests
             module.InTheMiddleOfPatch().Should().BeTrue();
             File.ReadAllText(trackedFile).Should().Be("initial line\n");
             messages.Received(1).Show(form, Arg.Is<string>(text => text.Contains("git am --abort", StringComparison.Ordinal)),
-                GitUI.TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error, WinFormsShims.MessageBoxDefaultButton.Button1);
+                GitUI.TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
 
             form.Abort.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             module.InTheMiddleOfPatch().Should().BeFalse();

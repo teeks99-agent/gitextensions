@@ -5,7 +5,6 @@ using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Settings;
 using GitExtensions.Platform;
 using GitExtensions.Platform.Ssh;
-using GitExtensions.Shims.WinForms;
 using GitUI.ConsoleEmulation;
 using GitUI.Infrastructure;
 using ResourceManager;
@@ -42,7 +41,7 @@ Do you want to register the host's fingerprint and restart the process?");
         Commands = commands ?? throw new ArgumentNullException(nameof(commands));
     }
 
-    public static bool ShowDialog(IWin32Window? owner, IGitUICommands commands, ArgumentString arguments)
+    public static bool ShowDialog(IDialogOwner? owner, IGitUICommands commands, ArgumentString arguments)
     {
         using FormRemoteProcess formRemoteProcess = new(commands, arguments);
         formRemoteProcess.ShowDialog(owner);
@@ -140,7 +139,7 @@ Do you want to register the host's fingerprint and restart the process?");
         return base.HandleOnExit(ref isError);
     }
 
-    public static bool AskForCacheHostkey(IWin32Window owner, string remoteUrl)
+    public static bool AskForCacheHostkey(IDialogOwner owner, string remoteUrl)
     {
         if (!string.IsNullOrEmpty(remoteUrl) && MessageBoxes.CacheHostkey(owner))
         {

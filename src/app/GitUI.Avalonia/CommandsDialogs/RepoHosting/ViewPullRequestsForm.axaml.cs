@@ -22,7 +22,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using GitUIPluginInterfaces.RepositoryHosts;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.RepoHosting;
 
@@ -131,8 +130,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                 this,
                 ex.Exception.ToString(),
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             this.UnMask();
         };
         _pullRequestsList.SizeChanged += _pullRequestsList_Resize;
@@ -220,8 +219,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                     this,
                     string.Format(TranslatedStrings.RemoteInError, remote.Error!.Message, remote.DisplayData),
                     _strRemoteIgnore.Text,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
 
             SelectHostedRepositoryForCurrentRemote();
@@ -238,8 +237,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                     this,
                     ex.ToString(),
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
         finally
@@ -321,8 +320,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                     this,
                     _strFailedToFetchPullData.Text + Environment.NewLine + ex.Message,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }
@@ -492,8 +491,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                     this,
                     _strCouldNotLoadDiscussion.Text + Environment.NewLine + ex.Message,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
                 LoadDiscussion(null);
             }
         }
@@ -572,8 +571,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                     this,
                     _strUnableUnderstandPatch.Text,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
         catch (Exception ex)
@@ -585,8 +584,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                     this,
                     _strFailedToLoadDiffData.Text + Environment.NewLine + ex.Message,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }
@@ -775,8 +774,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                             ex.Message,
                             existingRemote.DisplayData),
                         _strRemoteIgnore.Text,
-                        WinFormsShims.MessageBoxButtons.OK,
-                        WinFormsShims.MessageBoxIcon.Error);
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
                     return;
                 }
 
@@ -787,8 +786,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                         this,
                         string.Format(_strRemoteAlreadyExist.Text, remoteName, hostedRepository.CloneUrl, remoteUrl),
                         TranslatedStrings.Error,
-                        WinFormsShims.MessageBoxButtons.OK,
-                        WinFormsShims.MessageBoxIcon.Error);
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
                     return;
                 }
             }
@@ -801,8 +800,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                         this,
                         error,
                         string.Format(_strCouldNotAddRemote.Text, remoteName, remoteUrl),
-                        WinFormsShims.MessageBoxButtons.OK,
-                        WinFormsShims.MessageBoxIcon.Error);
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
                     return;
                 }
 
@@ -891,8 +890,8 @@ public partial class ViewPullRequestsForm : GitModuleForm
                     this,
                     _strFailedToClosePullRequest.Text + Environment.NewLine + ex.Message,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }

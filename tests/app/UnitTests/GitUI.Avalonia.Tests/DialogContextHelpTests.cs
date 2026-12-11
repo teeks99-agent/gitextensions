@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
 using GitCommands.Git;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Platform.Desktop;
 using GitExtUtils;
@@ -143,7 +144,10 @@ public sealed class DialogContextHelpTests
         GitExtensions.ServiceContainerRegistry.RegisterServices(services);
         string directory = Path.Combine(Path.GetTempPath(), $"GitExtensions.ContextHelp-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
-        FieldInfo[] fields = typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
+        FieldInfo[] fields = [
+            .. typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
+            .. typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
+        ];
         object?[] previousServices = fields.Select(field => field.GetValue(null)).ToArray();
         var previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
         GitExtensionsDialog? form = null;

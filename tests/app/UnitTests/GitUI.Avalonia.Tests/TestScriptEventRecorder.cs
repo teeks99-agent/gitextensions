@@ -1,6 +1,6 @@
 using System.ComponentModel.Design;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
-using GitExtensions.Shims.WinForms;
 using GitUI.ScriptsEngine;
 using GitUIPluginInterfaces;
 using ResourceManager;
@@ -22,7 +22,7 @@ internal sealed class TestScriptEventRecorder : IScriptsRunner
     }
 
     public bool RunEventScripts<THostForm>(ScriptEvent scriptEvent, THostForm form)
-        where THostForm : IGitModuleForm, IScriptOptionsForm, IWin32Window
+        where THostForm : IGitModuleForm, IScriptOptionsForm, IDialogOwner
     {
         Events.Add(scriptEvent);
         return !CancelledEvents.Contains(scriptEvent);
@@ -30,7 +30,7 @@ internal sealed class TestScriptEventRecorder : IScriptsRunner
 
     public bool RunScript(
         ScriptInfo scriptInfo,
-        IWin32Window owner,
+        IDialogOwner owner,
         IGitUICommands commands,
         IScriptOptionsProvider scriptOptionsProvider)
         => true;

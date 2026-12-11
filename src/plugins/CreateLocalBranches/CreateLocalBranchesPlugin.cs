@@ -20,7 +20,7 @@ public class CreateLocalBranchesPlugin : GitPluginBase, IGitPluginForRepository
     public override bool Execute(GitUIEventArgs args)
     {
         using CreateLocalBranchesForm frm = new(args);
-        frm.ShowDialog(args.OwnerForm);
+        frm.ShowDialog(args.Owner);
 
         return true;
     }

@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Plugins;
 using GitExtensions.Extensibility.Settings;
@@ -12,6 +13,7 @@ using GitExtensions.Plugins.Gource.Properties;
 using GitUI;
 using GitUI.Compat;
 using ResourceManager;
+using MessageBoxes = GitUI.MessageBoxes;
 
 namespace GitExtensions.Plugins.Gource;
 
@@ -67,12 +69,12 @@ public class GourcePlugin : GitPluginBase, IGitPluginForRepository
     {
         if (!args.GitModule.IsValidGitWorkingDir())
         {
-            MessageBoxes.ShowError(args.OwnerForm, _currentDirectoryIsNotValidGit.Text);
+            MessageBoxes.ShowError(args.Owner, _currentDirectoryIsNotValidGit.Text);
             return false;
         }
 
         string pathToGource = _gourcePath.ValueOrDefault(Settings);
-        pathToGource = ResetMissingConfiguredPath(args.OwnerForm, pathToGource);
+        pathToGource = ResetMissingConfiguredPath(args.Owner, pathToGource);
         if (string.IsNullOrEmpty(pathToGource))
         {
             try
@@ -81,7 +83,7 @@ public class GourcePlugin : GitPluginBase, IGitPluginForRepository
             }
             catch (PlatformNotSupportedException exception)
             {
-                MessageBoxes.FailedToRunShell(args.OwnerForm, "Gource", exception);
+                MessageBoxes.FailedToRunShell(args.Owner, "Gource", exception);
                 return false;
             }
         }
@@ -90,42 +92,42 @@ public class GourcePlugin : GitPluginBase, IGitPluginForRepository
         if (string.IsNullOrEmpty(pathToGource) && ShouldOfferAutomaticDownload)
         {
             if (MessageBoxes.Show(
-                    args.OwnerForm, _doYouWantDownloadGource.Text, _download.Text,
+                    args.Owner, _doYouWantDownloadGource.Text, _download.Text,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
             {
-                string gourceUrl = ThreadHelper.JoinableTaskFactory.Run(() => SearchForGourceUrlAsync(args.OwnerForm));
+                string gourceUrl = ThreadHelper.JoinableTaskFactory.Run(() => SearchForGourceUrlAsync(args.Owner));
 
                 if (string.IsNullOrEmpty(gourceUrl))
                 {
-                    MessageBoxes.ShowError(args.OwnerForm, _cannotFindGource.Text);
+                    MessageBoxes.ShowError(args.Owner, _cannotFindGource.Text);
                     return false;
                 }
 
                 string downloadDir = Path.GetTempPath();
                 string fileName = Path.Join(downloadDir, "gource.zip");
-                int downloadSize = ThreadHelper.JoinableTaskFactory.Run(() => DownloadFileAsync(args.OwnerForm, gourceUrl, fileName));
+                int downloadSize = ThreadHelper.JoinableTaskFactory.Run(() => DownloadFileAsync(args.Owner, gourceUrl, fileName));
                 if (downloadSize > 0)
                 {
-                    MessageBoxes.Show(args.OwnerForm, string.Format(_bytesDownloaded.Text, downloadSize), "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBoxes.Show(args.Owner, string.Format(_bytesDownloaded.Text, downloadSize), "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     Directory.CreateDirectory(Path.Join(downloadDir, "gource"));
-                    UnZipFiles(args.OwnerForm, fileName, Path.Join(downloadDir, "gource"), true);
+                    UnZipFiles(args.Owner, fileName, Path.Join(downloadDir, "gource"), true);
 
                     string newGourcePath = Path.Join(downloadDir, "gource\\gource.exe");
                     if (File.Exists(newGourcePath))
                     {
-                        MessageBoxes.Show(args.OwnerForm, _gourceDownloadedAndUnzipped.Text, "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBoxes.Show(args.Owner, _gourceDownloadedAndUnzipped.Text, "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         pathToGource = newGourcePath;
                     }
                 }
                 else
                 {
-                    MessageBoxes.ShowError(args.OwnerForm, _downloadingFailed.Text);
+                    MessageBoxes.ShowError(args.Owner, _downloadingFailed.Text);
                 }
             }
         }
 
         using GourceStart gourceStart = new(pathToGource, args, _gourceArguments.ValueOrDefault(Settings));
-        gourceStart.ShowDialog(args.OwnerForm);
+        gourceStart.ShowDialog(args.Owner);
         Settings.SetValue(_gourceArguments.Name, gourceStart.GourceArguments);
         Settings.SetValue(_gourcePath.Name, gourceStart.PathToGource);
 
@@ -134,7 +136,7 @@ public class GourcePlugin : GitPluginBase, IGitPluginForRepository
 
     #endregion
 
-    private string ResetMissingConfiguredPath(IWin32Window? owner, string pathToGource)
+    private string ResetMissingConfiguredPath(IDialogOwner? owner, string pathToGource)
     {
         // Cross-platform constraint: validate configured host executables at launch inside Flatpak.
         if (!string.IsNullOrEmpty(pathToGource) && !AppPlatform.IsFlatpak && !File.Exists(pathToGource))
@@ -153,7 +155,7 @@ public class GourcePlugin : GitPluginBase, IGitPluginForRepository
         return pathToGource;
     }
 
-    private static void UnZipFiles(IWin32Window? owner, string zipPathAndFile, string outputFolder, bool deleteZipFile)
+    private static void UnZipFiles(IDialogOwner? owner, string zipPathAndFile, string outputFolder, bool deleteZipFile)
     {
         try
         {
@@ -201,11 +203,11 @@ public class GourcePlugin : GitPluginBase, IGitPluginForRepository
         }
     }
 
-    private static async Task<int> DownloadFileAsync(IWin32Window? owner, string remoteFilename, string localFilename)
+    private static async Task<int> DownloadFileAsync(IDialogOwner? owner, string remoteFilename, string localFilename)
         => await DownloadFileAsync(owner, remoteFilename, localFilename, _httpClient);
 
     private static async Task<int> DownloadFileAsync(
-        IWin32Window? owner,
+        IDialogOwner? owner,
         string remoteFilename,
         string localFilename,
         HttpClient httpClient)
@@ -226,10 +228,10 @@ public class GourcePlugin : GitPluginBase, IGitPluginForRepository
         }
     }
 
-    private static async Task<string> SearchForGourceUrlAsync(IWin32Window? owner)
+    private static async Task<string> SearchForGourceUrlAsync(IDialogOwner? owner)
         => await SearchForGourceUrlAsync(owner, _httpClient);
 
-    private static async Task<string> SearchForGourceUrlAsync(IWin32Window? owner, HttpClient httpClient)
+    private static async Task<string> SearchForGourceUrlAsync(IDialogOwner? owner, HttpClient httpClient)
     {
         // All Gource releases do not have binary releases, use a fallback
         const string latestApiUrl = "https://api.github.com/repos/acaudwell/Gource/releases/latest";

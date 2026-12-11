@@ -29,7 +29,6 @@ using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -519,14 +518,14 @@ public sealed class VerifyTests
         factory.CreateProvider(Arg.Any<TopLevel>()).Returns(storage);
         using IDisposable locator = FileRevealTests.InstallStorageFactory(factory);
         using ServiceContainer services = new(_serviceContainer);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo host = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        FieldInfo host = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = host.GetValue(null);
         using FormVerify form = new(new GitUICommands(services, module));
         choosingForm = form;
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             form.Show();
             FormVerifyTestSupport.Accessor accessor = form.GetTestAccessor();
             accessor.ShowOther.IsChecked = true;
@@ -598,7 +597,7 @@ public sealed class VerifyTests
 
         using FormVerify form = new(new GitUICommands(_serviceContainer, module));
         Button remove = form.FindControl<Button>("Remove")!;
-        FieldInfo field = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo field = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = field.GetValue(null);
         int confirmations = 0;
         int pruneProcesses = 0;
@@ -629,7 +628,7 @@ public sealed class VerifyTests
             }
         });
 
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         try
         {
             form.Show();

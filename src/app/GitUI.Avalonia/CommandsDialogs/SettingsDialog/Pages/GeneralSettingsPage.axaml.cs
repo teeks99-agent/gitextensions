@@ -3,11 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using GitCommands;
 using GitCommands.UserRepositoryHistory;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Settings;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 
@@ -153,7 +153,7 @@ public sealed partial class GeneralSettingsPage : SettingsPageWithHeader
 
     private void DefaultCloneDestinationBrowseClick(object? sender, RoutedEventArgs e)
     {
-        WinFormsShims.IWin32Window owner = (ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window)!;
+        IDialogOwner owner = (ApplicationForms.FindTopLevel(this) as IDialogOwner)!;
         string? userSelectedPath = OsShellUtil.PickFolder(owner, cbDefaultCloneDestination.Text);
         if (userSelectedPath is not null)
         {

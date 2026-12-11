@@ -3,8 +3,8 @@ using System.Text;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using GitCommands;
+using GitExtensions.Extensibility;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog;
 
@@ -96,13 +96,13 @@ public sealed partial class FormAvailableEncodings : GitExtensionsFormBase
             AppSettings.AvailableEncodings[encoding.WebName] = encoding;
         }
 
-        DialogResult = WinFormsShims.DialogResult.OK;
+        DialogResult = DialogResult.OK;
         Close();
     }
 
     private void ButtonCancel_Click(object? sender, EventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.Cancel;
+        DialogResult = DialogResult.Cancel;
         Close();
     }
 

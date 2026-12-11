@@ -942,12 +942,12 @@ public sealed class ConsoleAndOutputTests
         AppSettings.ConsoleEmulatorName.Value = "PlainText";
         System.Reflection.FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField(
             "_osShell", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
-        System.Reflection.FieldInfo messageBoxField = typeof(WinFormsShims.ShimHost).GetField(
+        System.Reflection.FieldInfo messageBoxField = typeof(DesktopServices).GetField(
             "_messageBoxHost", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
         object? previousMessageBox = messageBoxField.GetValue(null);
         WinFormsShims.IOsShell shell = Substitute.For<WinFormsShims.IOsShell>();
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
         const string link = "https://example.invalid/path?q=value";
         const string error = "The desktop shell failed.";
         if (launchThrows)
@@ -960,7 +960,7 @@ public sealed class ConsoleAndOutputTests
         }
 
         WinFormsShims.ShimHost.OsShell = shell;
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        DesktopServices.MessageBoxHost = messages;
         try
         {
             using ServiceContainer serviceContainer = CreateServiceContainer();
@@ -977,12 +977,12 @@ public sealed class ConsoleAndOutputTests
             if (launchThrows)
             {
                 messages.Received(1).Show(
-                    Arg.Any<WinFormsShims.IWin32Window?>(),
+                    Arg.Any<IDialogOwner?>(),
                     error,
                     Arg.Any<string>(),
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error,
-                    Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error,
+                    Arg.Any<MessageBoxDefaultButton>());
             }
             else
             {

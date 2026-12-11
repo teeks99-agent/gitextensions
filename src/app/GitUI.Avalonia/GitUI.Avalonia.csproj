@@ -33,12 +33,6 @@
          so portable GitUI files can be linked below without source changes. Files that also
          use Avalonia's Point/Size alias per file. -->
     <Using Include="System.Drawing" />
-    <!-- Exact aliases used by linked WinForms-shaped script contracts. Importing the whole
-         shim namespace would also introduce Button/Control and collide with Avalonia. -->
-    <Using Include="GitExtensions.Shims.WinForms.IWin32Window" Alias="IWin32Window" />
-    <Using Include="GitExtensions.Shims.WinForms.DialogResult" Alias="DialogResult" />
-    <Using Include="GitExtensions.Shims.WinForms.MessageBoxButtons" Alias="MessageBoxButtons" />
-    <Using Include="GitExtensions.Shims.WinForms.MessageBoxIcon" Alias="MessageBoxIcon" />
     <Using Include="GitUI.Compat.WinFormsControls.DataGridView" Alias="DataGridView" />
   </ItemGroup>
 

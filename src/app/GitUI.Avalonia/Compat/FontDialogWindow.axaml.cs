@@ -3,7 +3,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using GitExtensions.Extensibility;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.Compat;
 
@@ -61,13 +60,13 @@ public partial class FontDialogWindow : GitExtensionsFormBase
         chkBold.IsCheckedChanged += (_, _) => UpdatePreview();
         chkItalic.IsCheckedChanged += (_, _) => UpdatePreview();
         btnOk.Click += (_, _) => AcceptSelection();
-        btnCancel.Click += (_, _) => DialogResult = WinFormsShims.DialogResult.Cancel;
+        btnCancel.Click += (_, _) => DialogResult = DialogResult.Cancel;
     }
 
     private void AcceptSelection()
     {
         SelectedFont = CreateSelectedFont();
-        DialogResult = WinFormsShims.DialogResult.OK;
+        DialogResult = DialogResult.OK;
     }
 
     private FontDescription CreateSelectedFont()

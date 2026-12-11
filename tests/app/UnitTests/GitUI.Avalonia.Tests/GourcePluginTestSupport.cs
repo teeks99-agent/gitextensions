@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Settings;
 using GitExtensions.Plugins.Gource;
 using GitUI.Avatars;
@@ -19,20 +20,20 @@ internal static class GourcePluginTestSupport
 
         public StringSetting GourceArguments => GetGourceArguments(plugin);
 
-        public string ResetMissingConfiguredPath(IWin32Window? owner, string pathToGource)
+        public string ResetMissingConfiguredPath(IDialogOwner? owner, string pathToGource)
             => ResetMissingConfiguredPathCore(plugin, owner, pathToGource);
 
         public static Task<int> DownloadFileAsync(
-            IWin32Window? owner,
+            IDialogOwner? owner,
             string remoteFilename,
             string localFilename,
             HttpClient httpClient)
             => DownloadFileCoreAsync(null, owner, remoteFilename, localFilename, httpClient);
 
-        public static Task<string> SearchForGourceUrlAsync(IWin32Window? owner, HttpClient httpClient)
+        public static Task<string> SearchForGourceUrlAsync(IDialogOwner? owner, HttpClient httpClient)
             => SearchForGourceUrlCoreAsync(null, owner, httpClient);
 
-        public static void UnZipFiles(IWin32Window? owner, string zipPathAndFile, string outputFolder, bool deleteZipFile)
+        public static void UnZipFiles(IDialogOwner? owner, string zipPathAndFile, string outputFolder, bool deleteZipFile)
             => UnZipFilesCore(null, owner, zipPathAndFile, outputFolder, deleteZipFile);
     }
 
@@ -43,23 +44,23 @@ internal static class GourcePluginTestSupport
     private static extern ref readonly StringSetting GetGourceArguments(GourcePlugin plugin);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "ResetMissingConfiguredPath")]
-    private static extern string ResetMissingConfiguredPathCore(GourcePlugin plugin, IWin32Window? owner, string pathToGource);
+    private static extern string ResetMissingConfiguredPathCore(GourcePlugin plugin, IDialogOwner? owner, string pathToGource);
 
     [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "DownloadFileAsync")]
     private static extern Task<int> DownloadFileCoreAsync(
         GourcePlugin? target,
-        IWin32Window? owner,
+        IDialogOwner? owner,
         string remoteFilename,
         string localFilename,
         HttpClient httpClient);
 
     [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "SearchForGourceUrlAsync")]
-    private static extern Task<string> SearchForGourceUrlCoreAsync(GourcePlugin? target, IWin32Window? owner, HttpClient httpClient);
+    private static extern Task<string> SearchForGourceUrlCoreAsync(GourcePlugin? target, IDialogOwner? owner, HttpClient httpClient);
 
     [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "UnZipFiles")]
     private static extern void UnZipFilesCore(
         GourcePlugin? target,
-        IWin32Window? owner,
+        IDialogOwner? owner,
         string zipPathAndFile,
         string outputFolder,
         bool deleteZipFile);

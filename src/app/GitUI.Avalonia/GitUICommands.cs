@@ -14,7 +14,6 @@ using GitExtensions.Platform;
 using GitExtensions.Platform.Desktop;
 using GitExtensions.Platform.Host;
 using GitExtensions.Platform.Terminal;
-using GitExtensions.Shims.WinForms;
 using GitExtUtils;
 using GitUI.CommandsDialogs;
 using GitUI.CommandsDialogs.RepoHosting;
@@ -103,7 +102,7 @@ public sealed class GitUICommands : IGitUICommands
     {
         if (!Module.IsValidGitWorkingDir())
         {
-            MessageBoxes.NotValidGitDirectory(owner as IWin32Window);
+            MessageBoxes.NotValidGitDirectory(owner as IDialogOwner);
             return false;
         }
 
@@ -114,11 +113,11 @@ public sealed class GitUICommands : IGitUICommands
     {
         BatchScript.Run(batchFile, (process, arguments) =>
         {
-            IWin32Window? owner = null;
+            IDialogOwner? owner = null;
             if (AvaloniaApplication.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                owner = desktop.Windows.FirstOrDefault(window => window.IsActive) as IWin32Window
-                    ?? desktop.MainWindow as IWin32Window;
+                owner = desktop.Windows.FirstOrDefault(window => window.IsActive) as IDialogOwner
+                    ?? desktop.MainWindow as IDialogOwner;
             }
 
             FormProcess.ShowDialog(
@@ -132,7 +131,7 @@ public sealed class GitUICommands : IGitUICommands
         });
     }
 
-    public bool StartCommandLineProcessDialog(IWin32Window? owner, IGitCommand command)
+    public bool StartCommandLineProcessDialog(IDialogOwner? owner, IGitCommand command)
     {
         bool success = command.AccessesRemote
             ? FormRemoteProcess.ShowDialog(owner, this, command.Arguments)
@@ -146,22 +145,22 @@ public sealed class GitUICommands : IGitUICommands
         return success;
     }
 
-    public bool StartCommandLineProcessDialog(IWin32Window? owner, string? command, ArgumentString arguments)
+    public bool StartCommandLineProcessDialog(IDialogOwner? owner, string? command, ArgumentString arguments)
     {
         return FormProcess.ShowDialog(owner, this, arguments, Module.WorkingDir, input: null, useDialogSettings: true, process: command);
     }
 
-    public bool StartGitCommandProcessDialog(IWin32Window? owner, ArgumentString arguments)
+    public bool StartGitCommandProcessDialog(IDialogOwner? owner, ArgumentString arguments)
     {
         return FormProcess.ShowDialog(owner, this, arguments, Module.WorkingDir, input: null, useDialogSettings: true);
     }
 
-    public bool StartDeleteBranchDialog(IWin32Window? owner, string branch)
+    public bool StartDeleteBranchDialog(IDialogOwner? owner, string branch)
     {
         return StartDeleteBranchDialog(owner, new[] { branch });
     }
 
-    public bool StartDeleteBranchDialog(IWin32Window? owner, IEnumerable<string> branches)
+    public bool StartDeleteBranchDialog(IDialogOwner? owner, IEnumerable<string> branches)
     {
         return DoActionOnRepo(owner, action: () =>
         {
@@ -171,7 +170,7 @@ public sealed class GitUICommands : IGitUICommands
         }, changesRepo: false);
     }
 
-    public bool StartDeleteRemoteBranchDialog(IWin32Window? owner, string remoteBranch)
+    public bool StartDeleteRemoteBranchDialog(IDialogOwner? owner, string remoteBranch)
     {
         return DoActionOnRepo(owner, action: () =>
         {
@@ -181,7 +180,7 @@ public sealed class GitUICommands : IGitUICommands
         }, changesRepo: false);
     }
 
-    public bool StartCheckoutRevisionDialog(IWin32Window? owner, string? revision = null)
+    public bool StartCheckoutRevisionDialog(IDialogOwner? owner, string? revision = null)
     {
         return DoActionOnRepo(owner, action: () =>
         {
@@ -191,7 +190,7 @@ public sealed class GitUICommands : IGitUICommands
         }, preEvent: PreCheckoutRevision, postEvent: PostCheckoutRevision);
     }
 
-    public bool StartResetCurrentBranchDialog(IWin32Window? owner, string branch)
+    public bool StartResetCurrentBranchDialog(IDialogOwner? owner, string branch)
     {
         ObjectId objectId = Module.RevParse(branch);
         if (objectId.IsZero)
@@ -204,7 +203,7 @@ public sealed class GitUICommands : IGitUICommands
         return form.ShowDialog(owner) == DialogResult.OK;
     }
 
-    public bool StashSave(IWin32Window? owner, bool includeUntrackedFiles, bool keepIndex = false, string message = "", IReadOnlyList<string>? selectedFiles = null)
+    public bool StashSave(IDialogOwner? owner, bool includeUntrackedFiles, bool keepIndex = false, string message = "", IReadOnlyList<string>? selectedFiles = null)
     {
         bool Action()
         {
@@ -220,7 +219,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StashStaged(IWin32Window? owner)
+    public bool StashStaged(IDialogOwner? owner)
     {
         bool Action()
         {
@@ -233,7 +232,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StashPop(IWin32Window? owner, string stashName = "")
+    public bool StashPop(IDialogOwner? owner, string stashName = "")
     {
         bool Action()
         {
@@ -247,7 +246,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StashDrop(IWin32Window? owner, string stashName)
+    public bool StashDrop(IDialogOwner? owner, string stashName)
     {
         bool Action()
         {
@@ -260,7 +259,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StashApply(IWin32Window? owner, string stashName)
+    public bool StashApply(IDialogOwner? owner, string stashName)
     {
         bool Action()
         {
@@ -274,7 +273,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool WorktreeDelete(IWin32Window? owner, string worktreePath)
+    public bool WorktreeDelete(IDialogOwner? owner, string worktreePath)
     {
         // The main worktree holds the repository in a ".git" directory, while a linked worktree only
         // has a ".git" file pointing into it, so deleting the former destroys the repository - which
@@ -344,7 +343,7 @@ public sealed class GitUICommands : IGitUICommands
         });
     }
 
-    public bool WorktreeSwitch(IWin32Window? owner, string worktreePath)
+    public bool WorktreeSwitch(IDialogOwner? owner, string worktreePath)
     {
         if (!MessageBoxes.ConfirmSuppressible(owner, string.Format(TranslatedStrings.SwitchWorktreeConfirmation, worktreePath), TranslatedStrings.SwitchWorktreeCaption, AppSettings.DontConfirmSwitchWorktree))
         {
@@ -377,7 +376,7 @@ public sealed class GitUICommands : IGitUICommands
             MessageBoxIcon.Error);
     }
 
-    public bool WorktreeCreate(IWin32Window? owner, string mainWorktreePath)
+    public bool WorktreeCreate(IDialogOwner? owner, string mainWorktreePath)
     {
         return DoActionOnRepo(owner, action: () =>
         {
@@ -394,12 +393,12 @@ public sealed class GitUICommands : IGitUICommands
         });
     }
 
-    private static FormBrowse? FindFormBrowse(IWin32Window? window)
+    private static FormBrowse? FindFormBrowse(IDialogOwner? window)
     {
         // The owner may be a child control (e.g. the repository objects tree), so resolve its containing form first.
         if (window is Avalonia.Controls.Control control and not Window)
         {
-            window = ApplicationForms.FindTopLevel(control) as IWin32Window;
+            window = ApplicationForms.FindTopLevel(control) as IDialogOwner;
         }
 
         if (window is FormBrowse browse)
@@ -423,8 +422,12 @@ public sealed class GitUICommands : IGitUICommands
         return null;
     }
 
-    public void ShowModelessForm(IWin32Window? owner, bool requiresValidWorkingDir,
-        EventHandler<GitUIEventArgs>? preEvent, EventHandler<GitUIPostActionEventArgs>? postEvent, Func<Form> provideForm)
+    /// <summary>
+    ///  Shows the window that <paramref name="provideForm"/> creates as an independent window,
+    ///  raising <paramref name="preEvent"/> before and <paramref name="postEvent"/> when it closes.
+    /// </summary>
+    public void ShowModelessForm(IDialogOwner? owner, bool requiresValidWorkingDir,
+        EventHandler<GitUIEventArgs>? preEvent, EventHandler<GitUIPostActionEventArgs>? postEvent, Func<Window> provideForm)
     {
         if (requiresValidWorkingDir && !RequiresValidWorkingDir(owner))
         {
@@ -436,10 +439,7 @@ public sealed class GitUICommands : IGitUICommands
             return;
         }
 
-        // The shared plugin interface still returns a shim Form on the portable target.
-        Window form = provideForm() is ModelessForm native
-            ? native.Window
-            : throw new ArgumentException("The form factory must supply a ModelessForm.", nameof(provideForm));
+        Window form = provideForm();
 
         void FormClosed(object? sender, EventArgs e)
         {
@@ -448,6 +448,15 @@ public sealed class GitUICommands : IGitUICommands
         }
 
         form.Closed += FormClosed;
+        ShowIndependentWindow(form);
+    }
+
+    /// <summary>
+    ///  Shows a window with a taskbar button of its own, which stays open when the window that
+    ///  opened it closes.
+    /// </summary>
+    internal static void ShowIndependentWindow(Window form)
+    {
         form.ShowInTaskbar = true;
 
         // The first native window adopts the desktop lifetime instead of blocking the startup dispatcher.
@@ -455,7 +464,7 @@ public sealed class GitUICommands : IGitUICommands
     }
 
     private async Task AddUpstreamRemoteAsync(
-        IWin32Window? owner,
+        IDialogOwner? owner,
         IRepositoryHostPlugin gitHoster,
         JoinableTaskFactory mainThreadFactory,
         CancellationToken cancellationToken)
@@ -503,7 +512,7 @@ public sealed class GitUICommands : IGitUICommands
     /// <param name="action">Action to do. Return true to indicate that the action was successfully done.</param>
     /// <returns>true if action was successfully done, false otherwise.</returns>
     private bool DoActionOnRepo(
-        IWin32Window? owner,
+        IDialogOwner? owner,
         [InstantHandle] Func<bool> action,
         bool requiresValidWorkingDir = true,
         bool changesRepo = true,
@@ -547,7 +556,7 @@ public sealed class GitUICommands : IGitUICommands
     public bool DoActionOnRepo(Func<bool> action)
         => DoActionOnRepo(owner: null, action, requiresValidWorkingDir: false);
 
-    public bool StartCheckoutBranch(IWin32Window? owner, string branch = "", bool remote = false, IReadOnlyList<ObjectId>? containObjectIds = null)
+    public bool StartCheckoutBranch(IDialogOwner? owner, string branch = "", bool remote = false, IReadOnlyList<ObjectId>? containObjectIds = null)
     {
         return DoActionOnRepo(owner, action: () =>
         {
@@ -556,10 +565,10 @@ public sealed class GitUICommands : IGitUICommands
         }, preEvent: PreCheckoutBranch, postEvent: PostCheckoutBranch);
     }
 
-    public bool StartCheckoutBranch(IWin32Window? owner, IReadOnlyList<ObjectId>? containObjectIds)
+    public bool StartCheckoutBranch(IDialogOwner? owner, IReadOnlyList<ObjectId>? containObjectIds)
         => StartCheckoutBranch(owner, string.Empty, remote: false, containObjectIds);
 
-    public bool StartCheckoutRemoteBranch(IWin32Window? owner, string branch)
+    public bool StartCheckoutRemoteBranch(IDialogOwner? owner, string branch)
     {
         return StartCheckoutBranch(owner, branch, true);
     }
@@ -613,7 +622,7 @@ public sealed class GitUICommands : IGitUICommands
         return true;
     }
 
-    public bool StartCompareRevisionsDialog(IWin32Window? owner = null)
+    public bool StartCompareRevisionsDialog(IDialogOwner? owner = null)
     {
         bool Action()
         {
@@ -633,7 +642,7 @@ public sealed class GitUICommands : IGitUICommands
     /// <param name="firstDisplayStr">The text shown for the BASE revision.</param>
     /// <param name="secondDisplayStr">The text shown for the Compare revision.</param>
     /// <returns><see langword="true"/> if the dialog was shown; otherwise <see langword="false"/>.</returns>
-    public bool StartCompareRevisionsDialog(IWin32Window? owner, ObjectId firstId, ObjectId secondId, string firstDisplayStr, string secondDisplayStr)
+    public bool StartCompareRevisionsDialog(IDialogOwner? owner, ObjectId firstId, ObjectId secondId, string firstDisplayStr, string secondDisplayStr)
     {
         bool Action()
         {
@@ -645,7 +654,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartAddFilesDialog(IWin32Window? owner, string? addFiles = null)
+    public bool StartAddFilesDialog(IDialogOwner? owner, string? addFiles = null)
     {
         bool Action()
         {
@@ -657,7 +666,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartCreateBranchDialog(IWin32Window? owner, string? branch)
+    public bool StartCreateBranchDialog(IDialogOwner? owner, string? branch)
     {
         ObjectId objectId = Module.RevParse(branch!);
         if (objectId.IsZero)
@@ -669,7 +678,7 @@ public sealed class GitUICommands : IGitUICommands
         return StartCreateBranchDialog(owner, objectId);
     }
 
-    public bool StartCreateBranchDialog(IWin32Window? owner = null, ObjectId objectId = default, string? newBranchNamePrefix = null)
+    public bool StartCreateBranchDialog(IDialogOwner? owner = null, ObjectId objectId = default, string? newBranchNamePrefix = null)
     {
         if (Module.IsBareRepository() || objectId.IsArtificial)
         {
@@ -683,7 +692,7 @@ public sealed class GitUICommands : IGitUICommands
         });
     }
 
-    public bool StartCloneDialog(IWin32Window? owner, string? url = null, bool openedFromProtocolHandler = false, EventHandler<GitModuleEventArgs>? gitModuleChanged = null)
+    public bool StartCloneDialog(IDialogOwner? owner, string? url = null, bool openedFromProtocolHandler = false, EventHandler<GitModuleEventArgs>? gitModuleChanged = null)
     {
         bool Action()
         {
@@ -695,12 +704,12 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, requiresValidWorkingDir: false, changesRepo: false);
     }
 
-    public bool StartCloneDialog(IWin32Window? owner, string url, EventHandler<GitModuleEventArgs> gitModuleChanged)
+    public bool StartCloneDialog(IDialogOwner? owner, string url, EventHandler<GitModuleEventArgs> gitModuleChanged)
     {
         return StartCloneDialog(owner, url, false, gitModuleChanged);
     }
 
-    public bool StartCleanupRepositoryDialog(IWin32Window? owner = null, string? path = null)
+    public bool StartCleanupRepositoryDialog(IDialogOwner? owner = null, string? path = null)
     {
         using CommandsDialogs.FormCleanupRepository form = new(this);
         form.SetPathArgument(path);
@@ -709,7 +718,7 @@ public sealed class GitUICommands : IGitUICommands
         return true;
     }
 
-    public bool StartSquashCommitDialog(IWin32Window? owner, GitRevision revision)
+    public bool StartSquashCommitDialog(IDialogOwner? owner, GitRevision revision)
     {
         bool Action()
         {
@@ -721,7 +730,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartFixupCommitDialog(IWin32Window? owner, GitRevision revision)
+    public bool StartFixupCommitDialog(IDialogOwner? owner, GitRevision revision)
     {
         bool Action()
         {
@@ -733,7 +742,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartAmendCommitDialog(IWin32Window? owner, GitRevision revision)
+    public bool StartAmendCommitDialog(IDialogOwner? owner, GitRevision revision)
     {
         bool Action()
         {
@@ -745,7 +754,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartCommitDialog(IWin32Window? owner, string? commitMessage = null, bool showOnlyWhenChanges = false)
+    public bool StartCommitDialog(IDialogOwner? owner, string? commitMessage = null, bool showOnlyWhenChanges = false)
     {
         if (Module.IsBareRepository())
         {
@@ -812,7 +821,7 @@ public sealed class GitUICommands : IGitUICommands
         }
     }
 
-    public bool StartInitializeDialog(IWin32Window? owner = null, string? dir = null, EventHandler<GitModuleEventArgs>? gitModuleChanged = null)
+    public bool StartInitializeDialog(IDialogOwner? owner = null, string? dir = null, EventHandler<GitModuleEventArgs>? gitModuleChanged = null)
     {
         bool Action()
         {
@@ -826,19 +835,19 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, requiresValidWorkingDir: false, changesRepo: false);
     }
 
-    public bool StartPullDialogAndPullImmediately(IWin32Window? owner = null, string? remoteBranch = null, string? remote = null, GitPullAction pullAction = GitPullAction.None)
+    public bool StartPullDialogAndPullImmediately(IDialogOwner? owner = null, string? remoteBranch = null, string? remote = null, GitPullAction pullAction = GitPullAction.None)
         => StartPullDialogAndPullImmediately(out _, owner, remoteBranch, remote, pullAction);
 
     /// <param name="pullCompleted">true if pull completed with no errors.</param>
     /// <returns>if revision grid should be refreshed.</returns>
-    public bool StartPullDialogAndPullImmediately(out bool pullCompleted, IWin32Window? owner = null, string? remoteBranch = null, string? remote = null, GitPullAction pullAction = GitPullAction.None)
+    public bool StartPullDialogAndPullImmediately(out bool pullCompleted, IDialogOwner? owner = null, string? remoteBranch = null, string? remote = null, GitPullAction pullAction = GitPullAction.None)
         => StartPullDialogInternal(owner, pullOnShow: true, out pullCompleted, remoteBranch, remote, pullAction);
 
-    public bool StartPullDialog(IWin32Window? owner = null, string? remoteBranch = null, string? remote = null, GitPullAction pullAction = GitPullAction.None)
+    public bool StartPullDialog(IDialogOwner? owner = null, string? remoteBranch = null, string? remote = null, GitPullAction pullAction = GitPullAction.None)
         => StartPullDialogInternal(owner, pullOnShow: false, out _, remoteBranch, remote, pullAction);
 
     private bool StartPullDialogInternal(
-        IWin32Window? owner,
+        IDialogOwner? owner,
         bool pullOnShow,
         out bool pullCompleted,
         string? remoteBranch,
@@ -860,7 +869,7 @@ public sealed class GitUICommands : IGitUICommands
         return done;
     }
 
-    public bool StartViewPatchDialog(IWin32Window? owner, string? patchFile = null)
+    public bool StartViewPatchDialog(IDialogOwner? owner, string? patchFile = null)
     {
         bool Action()
         {
@@ -894,7 +903,7 @@ public sealed class GitUICommands : IGitUICommands
         return StartViewPatchDialog(null, patchFile);
     }
 
-    public bool StartSparseWorkingCopyDialog(IWin32Window? owner)
+    public bool StartSparseWorkingCopyDialog(IDialogOwner? owner)
     {
         bool Action()
         {
@@ -916,7 +925,7 @@ public sealed class GitUICommands : IGitUICommands
         _commitTemplateManager.Unregister(key);
     }
 
-    public bool StartFormatPatchDialog(IWin32Window? owner = null)
+    public bool StartFormatPatchDialog(IDialogOwner? owner = null)
     {
         bool Action()
         {
@@ -928,7 +937,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, changesRepo: false);
     }
 
-    public bool StartStashDialog(IWin32Window? owner = null, bool manageStashes = true, string? initialStash = null)
+    public bool StartStashDialog(IDialogOwner? owner = null, bool manageStashes = true, string? initialStash = null)
     {
         bool Action()
         {
@@ -947,7 +956,7 @@ public sealed class GitUICommands : IGitUICommands
     /// <param name="workTreeFiles">Worktree files, to determine the status for the popup dialog.</param>
     /// <param name="onlyWorkTree">Only reset worktree files.</param>
     /// <returns><see langword="true"/> if executed.</returns>
-    public bool StartResetChangesDialog(IWin32Window? owner, IReadOnlyCollection<GitItemStatus> workTreeFiles, bool onlyWorkTree)
+    public bool StartResetChangesDialog(IDialogOwner? owner, IReadOnlyCollection<GitItemStatus> workTreeFiles, bool onlyWorkTree)
     {
         // Show a form asking the user if they want to reset the changes.
         FormResetChanges.ActionEnum resetType = FormResetChanges.ShowResetDialog(owner, hasExistingFiles: workTreeFiles.Any(item => !item.IsNew), hasNewFiles: workTreeFiles.Any(item => item.IsNew));
@@ -1032,7 +1041,7 @@ public sealed class GitUICommands : IGitUICommands
         return true;
     }
 
-    public bool StartRevertCommitDialog(IWin32Window? owner, GitRevision revision)
+    public bool StartRevertCommitDialog(IDialogOwner? owner, GitRevision revision)
     {
         bool Action()
         {
@@ -1043,7 +1052,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartResolveConflictsDialog(IWin32Window? owner = null, bool offerCommit = true)
+    public bool StartResolveConflictsDialog(IDialogOwner? owner = null, bool offerCommit = true)
     {
         bool Action()
         {
@@ -1055,7 +1064,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartCherryPickDialog(IWin32Window? owner = null, GitRevision? revision = null)
+    public bool StartCherryPickDialog(IDialogOwner? owner = null, GitRevision? revision = null)
     {
         bool Action()
         {
@@ -1066,7 +1075,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartCherryPickDialog(IWin32Window? owner, IEnumerable<GitRevision> revisions)
+    public bool StartCherryPickDialog(IDialogOwner? owner, IEnumerable<GitRevision> revisions)
     {
         ArgumentNullException.ThrowIfNull(revisions);
 
@@ -1115,7 +1124,7 @@ public sealed class GitUICommands : IGitUICommands
     /// <summary>Start Merge dialog, using the specified branch.</summary>
     /// <param name="owner">Owner of the dialog.</param>
     /// <param name="branch">Branch to merge into the current branch.</param>
-    public bool StartMergeBranchDialog(IWin32Window? owner, string? branch)
+    public bool StartMergeBranchDialog(IDialogOwner? owner, string? branch)
     {
         bool Action()
         {
@@ -1127,7 +1136,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, changesRepo: false);
     }
 
-    public bool StartCreateTagDialog(IWin32Window? owner = null, GitRevision? revision = null)
+    public bool StartCreateTagDialog(IDialogOwner? owner = null, GitRevision? revision = null)
     {
         if (revision?.IsArtificial is true)
         {
@@ -1141,7 +1150,7 @@ public sealed class GitUICommands : IGitUICommands
         });
     }
 
-    public bool StartDeleteTagDialog(IWin32Window? owner, string? tag)
+    public bool StartDeleteTagDialog(IDialogOwner? owner, string? tag)
     {
         bool Action()
         {
@@ -1152,7 +1161,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartEditGitIgnoreDialog(IWin32Window? owner, bool localExcludes)
+    public bool StartEditGitIgnoreDialog(IDialogOwner? owner, bool localExcludes)
     {
         bool Action()
         {
@@ -1164,7 +1173,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, changesRepo: false, postEvent: PostEditGitIgnore);
     }
 
-    public bool StartAddToGitIgnoreDialog(IWin32Window? owner, bool localExclude, params string[] filePattern)
+    public bool StartAddToGitIgnoreDialog(IDialogOwner? owner, bool localExclude, params string[] filePattern)
     {
         bool Action()
         {
@@ -1176,7 +1185,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, changesRepo: false, postEvent: PostEditGitIgnore);
     }
 
-    public bool StartSettingsDialog(IWin32Window? owner, SettingsPageReference? initialPage = null)
+    public bool StartSettingsDialog(IDialogOwner? owner, SettingsPageReference? initialPage = null)
     {
         bool Action()
             => FormSettings.ShowSettingsDialog(this, owner, initialPage) is DialogResult.OK;
@@ -1199,7 +1208,7 @@ public sealed class GitUICommands : IGitUICommands
     /// <param name="revision">Revision to create an archive from.</param>
     /// <param name="revision2">Revision for differential archive.</param>
     /// <param name="path">Files path for archive.</param>
-    public bool StartArchiveDialog(IWin32Window? owner = null, GitRevision? revision = null, GitRevision? revision2 = null, string? path = null)
+    public bool StartArchiveDialog(IDialogOwner? owner = null, GitRevision? revision = null, GitRevision? revision2 = null, string? path = null)
     {
         return DoActionOnRepo(owner, action: () =>
         {
@@ -1214,7 +1223,7 @@ public sealed class GitUICommands : IGitUICommands
         }, changesRepo: false);
     }
 
-    public bool StartMailMapDialog(IWin32Window? owner = null)
+    public bool StartMailMapDialog(IDialogOwner? owner = null)
     {
         bool Action()
         {
@@ -1226,7 +1235,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, changesRepo: false);
     }
 
-    public bool StartVerifyDatabaseDialog(IWin32Window? owner = null)
+    public bool StartVerifyDatabaseDialog(IDialogOwner? owner = null)
     {
         bool Action()
         {
@@ -1240,7 +1249,7 @@ public sealed class GitUICommands : IGitUICommands
     }
 
     /// <inheritdoc/>
-    public bool StartRemotesDialog(IWin32Window? owner, string? preselectRemote = null, string? preselectLocal = null)
+    public bool StartRemotesDialog(IDialogOwner? owner, string? preselectRemote = null, string? preselectLocal = null)
     {
         bool Action()
         {
@@ -1256,7 +1265,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartRebase(IWin32Window? owner, string onto)
+    public bool StartRebase(IDialogOwner? owner, string onto)
     {
         return StartRebaseDialog(
             owner,
@@ -1267,7 +1276,7 @@ public sealed class GitUICommands : IGitUICommands
             startRebaseImmediately: true);
     }
 
-    public bool StartTheContinueRebaseDialog(IWin32Window? owner)
+    public bool StartTheContinueRebaseDialog(IDialogOwner? owner)
     {
         return StartRebaseDialog(
             owner,
@@ -1278,7 +1287,7 @@ public sealed class GitUICommands : IGitUICommands
             startRebaseImmediately: false);
     }
 
-    public bool StartInteractiveRebase(IWin32Window? owner, string onto)
+    public bool StartInteractiveRebase(IDialogOwner? owner, string onto)
     {
         return StartRebaseDialog(
             owner,
@@ -1289,7 +1298,7 @@ public sealed class GitUICommands : IGitUICommands
             startRebaseImmediately: true);
     }
 
-    public bool StartRebaseDialogWithAdvOptions(IWin32Window? owner, string onto, string from = "")
+    public bool StartRebaseDialogWithAdvOptions(IDialogOwner? owner, string onto, string from = "")
     {
         return StartRebaseDialog(
             owner,
@@ -1300,7 +1309,7 @@ public sealed class GitUICommands : IGitUICommands
             startRebaseImmediately: false);
     }
 
-    public bool StartRebaseDialog(IWin32Window? owner, string? onto)
+    public bool StartRebaseDialog(IDialogOwner? owner, string? onto)
     {
         return StartRebaseDialog(
             owner,
@@ -1312,7 +1321,7 @@ public sealed class GitUICommands : IGitUICommands
     }
 
     public bool StartRebaseDialog(
-        IWin32Window? owner,
+        IDialogOwner? owner,
         string? from,
         string? to,
         string? onto,
@@ -1329,7 +1338,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartRenameDialog(IWin32Window? owner, string branch)
+    public bool StartRenameDialog(IDialogOwner? owner, string branch)
     {
         bool Action()
         {
@@ -1340,7 +1349,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartSubmodulesDialog(IWin32Window? owner)
+    public bool StartSubmodulesDialog(IDialogOwner? owner)
     {
         bool Action()
         {
@@ -1352,7 +1361,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public bool StartUpdateSubmodulesDialog(IWin32Window? owner, string submoduleLocalPath = "")
+    public bool StartUpdateSubmodulesDialog(IDialogOwner? owner, string submoduleLocalPath = "")
     {
         bool Action()
         {
@@ -1362,7 +1371,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, postEvent: PostUpdateSubmodules);
     }
 
-    public bool StartUpdateSubmoduleDialog(IWin32Window? owner, string submoduleLocalPath, string submoduleParentPath)
+    public bool StartUpdateSubmoduleDialog(IDialogOwner? owner, string submoduleLocalPath, string submoduleParentPath)
     {
         bool Action()
         {
@@ -1373,7 +1382,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, postEvent: PostUpdateSubmodules);
     }
 
-    public bool StartSyncSubmodulesDialog(IWin32Window? owner)
+    public bool StartSyncSubmodulesDialog(IDialogOwner? owner)
     {
         bool Action()
         {
@@ -1383,7 +1392,7 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action);
     }
 
-    public void UpdateSubmodules(IWin32Window? owner)
+    public void UpdateSubmodules(IDialogOwner? owner)
     {
         if (!Module.HasSubmodules())
         {
@@ -1398,7 +1407,7 @@ public sealed class GitUICommands : IGitUICommands
         }
     }
 
-    private static void ShowModelessWindow(Window form, IWin32Window? owner)
+    private static void ShowModelessWindow(Window form, IDialogOwner? owner)
     {
         if (AvaloniaApplication.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
             && desktop.MainWindow is null)
@@ -1419,27 +1428,27 @@ public sealed class GitUICommands : IGitUICommands
         }
     }
 
-    public bool StartGeneralSettingsDialog(IWin32Window? owner)
+    public bool StartGeneralSettingsDialog(IDialogOwner? owner)
         => StartSettingsDialog(owner, CommandsDialogs.SettingsDialog.Pages.GeneralSettingsPage.GetPageReference());
 
-    public bool StartPluginSettingsDialog(IWin32Window? owner)
+    public bool StartPluginSettingsDialog(IDialogOwner? owner)
         => StartSettingsDialog(owner, CommandsDialogs.SettingsDialog.PluginsSettingsGroup.GetPageReference());
 
-    public bool StartRepoSettingsDialog(IWin32Window? owner) => StartSettingsDialog(owner);
+    public bool StartRepoSettingsDialog(IDialogOwner? owner) => StartSettingsDialog(owner);
 
     /// <summary>
     /// Open Browse - main GUI including dashboard.
     /// </summary>
     /// <param name="owner">current window owner.</param>
     /// <param name="args">The start up arguments.</param>
-    public bool StartBrowseDialog(IWin32Window? owner, BrowseArguments? args = null)
+    public bool StartBrowseDialog(IDialogOwner? owner, BrowseArguments? args = null)
     {
         FormBrowse form = new(this, args ?? new BrowseArguments());
         ShowModelessWindow(form, owner);
         return true;
     }
 
-    public void StartFileHistoryDialog(IWin32Window? owner, string fileName, GitRevision? revision = null, bool filterByRevision = false, bool showBlame = false)
+    public void StartFileHistoryDialog(IDialogOwner? owner, string fileName, GitRevision? revision = null, bool filterByRevision = false, bool showBlame = false)
     {
         DoActionOnRepo(owner, action: () =>
         {
@@ -1463,7 +1472,7 @@ public sealed class GitUICommands : IGitUICommands
         }, changesRepo: false);
     }
 
-    public void OpenWithDifftool(IWin32Window? owner, IReadOnlyList<GitRevision?> revisions, string fileName, string? oldFileName, RevisionDiffKind diffKind, bool isTracked, string? customTool = null)
+    public void OpenWithDifftool(IDialogOwner? owner, IReadOnlyList<GitRevision?> revisions, string fileName, string? oldFileName, RevisionDiffKind diffKind, bool isTracked, string? customTool = null)
     {
         // Note: Order in revisions is that first clicked is last in array
         if (!RevisionDiffInfoProvider.TryGet(revisions, diffKind, out string? firstRevision, out string? secondRevision, out string? error))
@@ -1476,7 +1485,7 @@ public sealed class GitUICommands : IGitUICommands
         }
     }
 
-    public bool StartPushDialog(IWin32Window? owner, bool pushOnShow, bool forceWithLease, out bool pushCompleted, string? branchName = null)
+    public bool StartPushDialog(IDialogOwner? owner, bool pushOnShow, bool forceWithLease, out bool pushCompleted, string? branchName = null)
     {
         bool pushed = false;
         bool done = DoActionOnRepo(owner, action: () =>
@@ -1498,10 +1507,10 @@ public sealed class GitUICommands : IGitUICommands
         return done;
     }
 
-    public bool StartPushDialog(IWin32Window? owner, bool pushOnShow)
+    public bool StartPushDialog(IDialogOwner? owner, bool pushOnShow)
         => StartPushDialog(owner, pushOnShow, forceWithLease: false, out _);
 
-    public bool StartApplyPatchDialog(IWin32Window? owner, string? patchFile = null)
+    public bool StartApplyPatchDialog(IDialogOwner? owner, string? patchFile = null)
     {
         return DoActionOnRepo(owner, action: () =>
         {
@@ -1520,7 +1529,7 @@ public sealed class GitUICommands : IGitUICommands
         }, changesRepo: false);
     }
 
-    public bool StartEditGitAttributesDialog(IWin32Window? owner = null)
+    public bool StartEditGitAttributesDialog(IDialogOwner? owner = null)
     {
         bool Action()
         {
@@ -1532,24 +1541,24 @@ public sealed class GitUICommands : IGitUICommands
         return DoActionOnRepo(owner, Action, changesRepo: false);
     }
 
-    private bool InvokeEvent(IWin32Window? ownerForm, EventHandler<GitUIEventArgs>? gitUIEventHandler)
+    private bool InvokeEvent(IDialogOwner? owner, EventHandler<GitUIEventArgs>? gitUIEventHandler)
     {
         try
         {
-            GitUIEventArgs eventArgs = new(ownerForm, this);
+            GitUIEventArgs eventArgs = new(owner, this);
             gitUIEventHandler?.Invoke(this, eventArgs);
             return !eventArgs.Cancel;
         }
         catch (Exception ex)
         {
-            MessageBoxes.ShowError(ownerForm, $"{ex.Message}{Environment.NewLine}{ex.StackTrace}", "Error");
+            MessageBoxes.ShowError(owner, $"{ex.Message}{Environment.NewLine}{ex.StackTrace}", "Error");
             return false;
         }
     }
 
-    private void InvokePostEvent(IWin32Window? ownerForm, bool actionDone, EventHandler<GitUIPostActionEventArgs>? gitUIEventHandler)
+    private void InvokePostEvent(IDialogOwner? owner, bool actionDone, EventHandler<GitUIPostActionEventArgs>? gitUIEventHandler)
     {
-        gitUIEventHandler?.Invoke(this, new GitUIPostActionEventArgs(ownerForm, this, actionDone));
+        gitUIEventHandler?.Invoke(this, new GitUIPostActionEventArgs(owner, this, actionDone));
     }
 
     private void WrapRepoHostingCall(string name, IRepositoryHostPlugin gitHoster, Action<IRepositoryHostPlugin> call)
@@ -1573,7 +1582,7 @@ public sealed class GitUICommands : IGitUICommands
         }
     }
 
-    public void StartCloneForkFromHoster(IWin32Window? owner, IRepositoryHostPlugin gitHoster, EventHandler<GitModuleEventArgs>? gitModuleChanged)
+    public void StartCloneForkFromHoster(IDialogOwner? owner, IRepositoryHostPlugin gitHoster, EventHandler<GitModuleEventArgs>? gitModuleChanged)
     {
         WrapRepoHostingCall(TranslatedStrings.ForkCloneRepo, gitHoster, gh =>
         {
@@ -1582,7 +1591,7 @@ public sealed class GitUICommands : IGitUICommands
         });
     }
 
-    public void StartPullRequestsDialog(IWin32Window? owner, IRepositoryHostPlugin gitHoster)
+    public void StartPullRequestsDialog(IDialogOwner? owner, IRepositoryHostPlugin gitHoster)
     {
         WrapRepoHostingCall(
             TranslatedStrings.ViewPullRequest,
@@ -1601,7 +1610,7 @@ public sealed class GitUICommands : IGitUICommands
             });
     }
 
-    public void AddUpstreamRemote(IWin32Window? owner, IRepositoryHostPlugin gitHoster)
+    public void AddUpstreamRemote(IDialogOwner? owner, IRepositoryHostPlugin gitHoster)
     {
         WrapRepoHostingCall(
             TranslatedStrings.AddUpstreamRemote,
@@ -1630,7 +1639,7 @@ public sealed class GitUICommands : IGitUICommands
             });
     }
 
-    public void StartCreatePullRequest(IWin32Window? owner)
+    public void StartCreatePullRequest(IDialogOwner? owner)
     {
         List<IRepositoryHostPlugin> relevantHosts =
             [.. PluginRegistry.GitHosters.Where(hoster => hoster.GitModuleIsRelevantToMe())];
@@ -1660,7 +1669,7 @@ public sealed class GitUICommands : IGitUICommands
     }
 
     public void StartCreatePullRequest(
-        IWin32Window? owner,
+        IDialogOwner? owner,
         IRepositoryHostPlugin gitHoster,
         string? chooseRemote = null,
         string? chooseBranch = null)
@@ -2124,20 +2133,20 @@ public sealed class GitUICommands : IGitUICommands
             // when the filter gets set.
 
             ShowModelessForm(owner: null, requiresValidWorkingDir: true, preEvent: null, postEvent: null,
-                () => new ModelessForm(new FormBrowse(commands: this, new BrowseArguments
+                () => new FormBrowse(commands: this, new BrowseArguments
                 {
                     RevFilter = filterByRevision ? revision?.ObjectId.ToString() : null,
                     PathFilter = fileName,
                     SelectedId = revision?.ObjectId ?? default,
                     IsFileHistoryMode = true
-                })));
+                }));
         }
         else
         {
             // NOTE: fileHistoryFileName must be quoted.
 
             ShowModelessForm(owner: null, requiresValidWorkingDir: true, preEvent: null, postEvent: null,
-                () => new ModelessForm(new FormFileHistory(this, fileName.QuoteNE(), revision, filterByRevision, showBlame)));
+                () => new FormFileHistory(this, fileName.QuoteNE(), revision, filterByRevision, showBlame));
         }
 
         return true;
@@ -2249,8 +2258,8 @@ public sealed class GitUICommands : IGitUICommands
         }
     }
 
-    public void RaisePostBrowseInitialize(IWin32Window? owner) => InvokeEvent(owner, PostBrowseInitialize);
-    public void RaisePostRegisterPlugin(IWin32Window? owner) => InvokeEvent(owner, PostRegisterPlugin);
+    public void RaisePostBrowseInitialize(IDialogOwner? owner) => InvokeEvent(owner, PostBrowseInitialize);
+    public void RaisePostRegisterPlugin(IDialogOwner? owner) => InvokeEvent(owner, PostRegisterPlugin);
 
     public IGitRemoteCommand CreateRemoteCommand()
     {
@@ -2281,7 +2290,7 @@ public sealed class GitUICommands : IGitUICommands
 
     private sealed class GitRemoteCommand : IGitRemoteCommand
     {
-        public object? OwnerForm { get; set; }
+        public IDialogOwner? Owner { get; set; }
         public string? Remote { get; set; }
         public string? Title { get; set; }
         public string? CommandText { get; set; }
@@ -2316,7 +2325,7 @@ public sealed class GitUICommands : IGitUICommands
             }
 
             form.HandleOnExitCallback = HandleOnExit;
-            form.ShowDialog(OwnerForm as IWin32Window);
+            form.ShowDialog(Owner);
 
             ErrorOccurred = form.ErrorOccurred();
             CommandOutput = form.GetOutputString();

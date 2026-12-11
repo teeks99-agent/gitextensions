@@ -80,14 +80,14 @@ internal static class DialogTestSupport
 
     private sealed class MessageBoxHostScope : IDisposable
     {
-        private static readonly FieldInfo _hostField = typeof(WinFormsShims.ShimHost)
+        private static readonly FieldInfo _hostField = typeof(DesktopServices)
             .GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
 
         private readonly object? _previous = _hostField.GetValue(null);
 
         public MessageBoxHostScope()
         {
-            WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
+            DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
         }
 
         public void Dispose() => _hostField.SetValue(null, _previous);
@@ -200,7 +200,7 @@ internal static class DialogTestSupport
 
     private sealed class NativeFolderPickerScope : IDisposable
     {
-        private static readonly FieldInfo PickerField = typeof(WinFormsShims.ShimHost)
+        private static readonly FieldInfo PickerField = typeof(DesktopServices)
             .GetField("_folderPicker", BindingFlags.Static | BindingFlags.NonPublic)!;
 
         private readonly object? _previousPicker = PickerField.GetValue(null);
@@ -222,7 +222,7 @@ internal static class DialogTestSupport
             _storageScope = FileRevealTests.InstallStorageFactory(factory);
             IClassicDesktopStyleApplicationLifetime desktop = Substitute.For<IClassicDesktopStyleApplicationLifetime>();
             desktop.MainWindow.Returns(owner);
-            WinFormsShims.ShimHost.FolderPicker = new AvaloniaFolderPicker(desktop);
+            DesktopServices.FolderPicker = new AvaloniaFolderPicker(desktop);
         }
 
         public void Dispose()

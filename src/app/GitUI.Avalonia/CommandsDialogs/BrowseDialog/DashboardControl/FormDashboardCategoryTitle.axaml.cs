@@ -1,7 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using GitExtensions.Extensibility;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.BrowseDialog.DashboardControl;
 
@@ -61,23 +61,23 @@ public partial class FormDashboardCategoryTitle : GitExtensionsForm
 
         if (string.IsNullOrEmpty(name))
         {
-            MessageBoxes.Show(this, _categoryNameRequiredText.Text, lblCategoryName.Text ?? string.Empty, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, _categoryNameRequiredText.Text, lblCategoryName.Text ?? string.Empty, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
         if (_existingCategories.Contains(name, StringComparer.Ordinal))
         {
-            MessageBoxes.Show(this, _categoryNameExistsText.Text, lblCategoryName.Text ?? string.Empty, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, _categoryNameExistsText.Text, lblCategoryName.Text ?? string.Empty, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
         Category = name;
-        DialogResult = WinFormsShims.DialogResult.OK;
+        DialogResult = DialogResult.OK;
     }
 
     private void btnCancel_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.Cancel;
+        DialogResult = DialogResult.Cancel;
     }
 
     private void txtCategoryName_TextChanged(object? sender, AvaloniaPropertyChangedEventArgs e)

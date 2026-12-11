@@ -5,7 +5,6 @@ using GitExtensions.Extensibility.Git;
 using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.BrowseDialog;
 
@@ -57,7 +56,7 @@ public sealed partial class FormBisect : GitModuleForm
         // A rejected Git command leaves the native dialog available for recovery.
         if (success && revisions.Count > 1)
         {
-            if (MessageBoxes.Show(this, _bisectStart.Text, Text ?? string.Empty, WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) == WinFormsShims.DialogResult.Yes
+            if (MessageBoxes.Show(this, _bisectStart.Text, Text ?? string.Empty, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes
                 && BisectRange(revisions[0].ObjectId, revisions[^1].ObjectId))
             {
                 Close();

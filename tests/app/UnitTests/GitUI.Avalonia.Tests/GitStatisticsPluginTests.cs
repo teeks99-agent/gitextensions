@@ -182,7 +182,7 @@ public sealed class GitStatisticsPluginTests
             PluginRegistry.Register(commands);
             GitStatisticsPlugin plugin = PluginRegistry.Plugins.OfType<GitStatisticsPlugin>().Single();
 
-            plugin.Execute(new GitUIEventArgs(ownerForm: null, commands)).Should().BeFalse();
+            plugin.Execute(new GitUIEventArgs(owner: null, commands)).Should().BeFalse();
             observation.Should().NotBeNull("the real plugin must open its statistics window");
             await observation!;
         }

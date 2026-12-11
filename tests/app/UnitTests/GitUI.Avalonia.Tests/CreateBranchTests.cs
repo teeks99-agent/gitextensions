@@ -23,7 +23,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -362,7 +361,7 @@ public sealed class CreateBranchTests
             module.GetRefs(RefsFilter.Heads).Select(branch => branch.LocalName).Should().NotContain("later");
             module.GetCurrentCheckout().Should().Be(checkout ? target : original);
             commands.Received(checkout && !close ? 1 : 0).UpdateSubmodules(form);
-            form.DialogResult.Should().Be(close ? WinFormsShims.DialogResult.None : WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(close ? DialogResult.None : DialogResult.OK);
         }
         finally
         {
@@ -378,7 +377,7 @@ public sealed class CreateBranchTests
         module.GetCurrentCheckout().Returns(originalId);
         ArgumentString? executedArguments = null;
         commands.StartGitCommandProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Do<ArgumentString>(arguments => executedArguments = arguments))
             .Returns(true);
 
@@ -396,7 +395,7 @@ public sealed class CreateBranchTests
 
         executedArguments.Should().NotBeNull();
         executedArguments!.Value.ToString().Should().Be($"checkout -b \"feature/new\" {RevisionId}");
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
         module.Received(1).CheckBranchFormat("feature/new");
         commands.Received(1).UpdateSubmodules(form);
     }
@@ -407,7 +406,7 @@ public sealed class CreateBranchTests
         (IGitUICommands commands, IGitModule module) = CreateCommands();
         module.GetCurrentCheckout().Returns(RevisionId);
         commands.StartGitCommandProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Any<ArgumentString>())
             .Returns(true);
 
@@ -418,8 +417,8 @@ public sealed class CreateBranchTests
         branchName.Text = "feature/current";
         create.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
-        commands.DidNotReceive().UpdateSubmodules(Arg.Any<WinFormsShims.IWin32Window>());
+        form.DialogResult.Should().Be(DialogResult.OK);
+        commands.DidNotReceive().UpdateSubmodules(Arg.Any<IDialogOwner>());
     }
 
     [AvaloniaTest]
@@ -436,7 +435,7 @@ public sealed class CreateBranchTests
         commands.GetService(typeof(IGitBranchNameNormaliser)).Returns(normaliser);
         ArgumentString? executedArguments = null;
         commands.StartGitCommandProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Do<ArgumentString>(arguments => executedArguments = arguments))
             .Returns(true);
 
@@ -451,7 +450,7 @@ public sealed class CreateBranchTests
 
         executedArguments.Should().NotBeNull();
         executedArguments!.Value.ToString().Should().Be("checkout --orphan new-root");
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -481,7 +480,7 @@ public sealed class CreateBranchTests
             IGitUICommands commands = Substitute.For<IGitUICommands>();
             commands.Module.Returns(module);
             commands.GetService(Arg.Any<Type>()).Returns(call => services.GetService(call.Arg<Type>()));
-            commands.StartGitCommandProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<ArgumentString>())
+            commands.StartGitCommandProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<ArgumentString>())
                 .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<ArgumentString>(1)));
 
             FormCreateBranch form = new(commands, revisionId);
@@ -496,7 +495,7 @@ public sealed class CreateBranchTests
             checkout.IsChecked = false;
             create.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             module.GetRefs(RefsFilter.Heads).Select(gitRef => gitRef.Name).Should().Contain("avalonia-smoke");
         }
         finally
@@ -554,7 +553,7 @@ public sealed class CreateBranchTests
             IGitUICommands commands = Substitute.For<IGitUICommands>();
             commands.Module.Returns(module);
             commands.GetService(Arg.Any<Type>()).Returns(call => services.GetService(call.Arg<Type>()));
-            commands.StartGitCommandProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<ArgumentString>())
+            commands.StartGitCommandProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<ArgumentString>())
                 .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<ArgumentString>(1)));
 
             using FormCreateBranch form = new(commands, initial);
@@ -569,7 +568,7 @@ public sealed class CreateBranchTests
             {
                 File.Exists(trackedFile).Should().BeTrue("the clear option must preserve unpublished edits");
                 File.ReadAllText(trackedFile).Should().Be("local edit");
-                form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+                form.DialogResult.Should().Be(DialogResult.None);
                 form.IsVisible.Should().BeTrue();
                 module.GetCurrentCheckout().Should().Be(initial);
                 module.GitExecutable.GetOutput("symbolic-ref --short HEAD").Trim().Should().Be(initialBranch);
@@ -577,7 +576,7 @@ public sealed class CreateBranchTests
                 return;
             }
 
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             module.GitExecutable.GetOutput("symbolic-ref --short HEAD").Trim().Should().Be("new-root");
             File.Exists(trackedFile).Should().Be(!clear);
             module.GitExecutable.GetOutput("ls-files -- nested/tracked.txt").Trim().Should().Be(clear ? string.Empty : "nested/tracked.txt");

@@ -1,7 +1,7 @@
 ﻿using Avalonia.Controls;
 using BugReporter;
 using BugReporter.Serialization;
-using GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitUI.Compat;
 
@@ -36,7 +36,7 @@ internal sealed class AvaloniaBugReportLauncher : IBugReportLauncher
         bool focusDetails)
     {
         using BugReportForm form = new();
-        return form.ShowDialog(owner as IWin32Window, new SerializableException(exception), exceptionInfo,
+        return form.ShowDialog(owner as IDialogOwner, new SerializableException(exception), exceptionInfo,
             environmentInfo, canIgnore, showIgnore, focusDetails);
     }
 }

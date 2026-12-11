@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitUI;
 
@@ -9,7 +9,7 @@ namespace GitUI;
 public partial class FormPuttyError : GitExtensionsForm
 {
     /// <summary>Shows the "SSH error" dialog modally, and returns the path to the key, if one was loaded.</summary>
-    public static bool AskForKey(IWin32Window parent, [NotNullWhen(returnValue: true)] out string? keyPath)
+    public static bool AskForKey(IDialogOwner parent, [NotNullWhen(returnValue: true)] out string? keyPath)
     {
         using FormPuttyError form = new();
         DialogResult result = form.ShowDialog(parent);

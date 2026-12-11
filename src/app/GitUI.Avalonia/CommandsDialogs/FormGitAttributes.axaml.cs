@@ -6,7 +6,6 @@ using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -119,7 +118,7 @@ public partial class FormGitAttributes : GitModuleForm
         catch (Exception ex)
         {
             MessageBoxes.Show(this, _cannotAccessGitattributes.Text + Environment.NewLine + ex.Message,
-                _cannotAccessGitattributesCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                _cannotAccessGitattributesCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
     }
@@ -139,16 +138,16 @@ public partial class FormGitAttributes : GitModuleForm
 
             if (!IsFileUpToDate())
             {
-                switch (MessageBoxes.Show(this, _saveFileQuestion.Text, _saveFileQuestionCaption.Text, WinFormsShims.MessageBoxButtons.YesNoCancel, WinFormsShims.MessageBoxIcon.Question))
+                switch (MessageBoxes.Show(this, _saveFileQuestion.Text, _saveFileQuestionCaption.Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question))
                 {
-                    case WinFormsShims.DialogResult.Yes:
+                    case DialogResult.Yes:
                         if (SaveFile())
                         {
                             needToClose = true;
                         }
 
                         break;
-                    case WinFormsShims.DialogResult.No:
+                    case DialogResult.No:
                         needToClose = true;
                         break;
                 }
@@ -172,7 +171,7 @@ public partial class FormGitAttributes : GitModuleForm
             return;
         }
 
-        MessageBoxes.Show(this, _noWorkingDir.Text, _noWorkingDirCaption.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+        MessageBoxes.Show(this, _noWorkingDir.Text, _noWorkingDirCaption.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         Close();
     }
 

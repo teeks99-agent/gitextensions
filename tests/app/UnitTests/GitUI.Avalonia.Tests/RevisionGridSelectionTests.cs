@@ -829,17 +829,17 @@ public sealed class RevisionGridSelectionTests
     [TestCase(true)]
     public void Navigate_history_should_report_a_filtered_target_and_preserve_the_remaining_history(bool forward)
     {
-        WinFormsShims.IMessageBoxHost? previousHost = null;
+        IMessageBoxHost? previousHost = null;
         try
         {
-            previousHost = WinFormsShims.ShimHost.MessageBoxHost;
+            previousHost = DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
         }
 
-        WinFormsShims.IMessageBoxHost host = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        WinFormsShims.ShimHost.MessageBoxHost = host;
+        IMessageBoxHost host = Substitute.For<IMessageBoxHost>();
+        DesktopServices.MessageBoxHost = host;
         try
         {
             GitRevision[] revisions =
@@ -873,12 +873,12 @@ public sealed class RevisionGridSelectionTests
 
             control.GetSelectedRevisions().Should().Equal(forward ? revisions[0] : revisions[2]);
             host.Received(1).Show(
-                Arg.Any<WinFormsShims.IWin32Window?>(),
+                Arg.Any<IDialogOwner?>(),
                 Arg.Is<string?>(text => text != null && text.Contains(revisions[1].ObjectId.ToShortString())),
                 Arg.Is<string?>(caption => !string.IsNullOrWhiteSpace(caption)),
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error,
-                WinFormsShims.MessageBoxDefaultButton.Button1);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error,
+                MessageBoxDefaultButton.Button1);
 
             if (forward)
             {
@@ -894,7 +894,7 @@ public sealed class RevisionGridSelectionTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost ?? Substitute.For<WinFormsShims.IMessageBoxHost>();
+            DesktopServices.MessageBoxHost = previousHost ?? Substitute.For<IMessageBoxHost>();
         }
     }
 

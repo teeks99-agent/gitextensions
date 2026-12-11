@@ -6,10 +6,10 @@ using CommonTestUtils;
 using GitCommands;
 using GitExtensions;
 using GitExtensions.Compat;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform.Desktop;
 using GitUI.Compat;
 using GitUI.NBugReports;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -164,7 +164,7 @@ public sealed class ApplicationStartupTests
     public void Dispatcher_should_keep_the_window_usable_after_the_user_ignores_a_UI_exception()
     {
         const string failure = "Recoverable dispatcher failure";
-        Func<WinFormsShims.IWin32Window?, TaskDialogPage, TaskDialogButton> previousPresenter = GitExtensionsTests.BugReportTestSupport.TaskDialogPresenter;
+        Func<IDialogOwner?, TaskDialogPage, TaskDialogButton> previousPresenter = GitExtensionsTests.BugReportTestSupport.TaskDialogPresenter;
         int reports = 0;
         GitExtensionsTests.BugReportTestSupport.TaskDialogPresenter = (_, page) =>
         {

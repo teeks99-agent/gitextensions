@@ -55,7 +55,7 @@ public sealed class FormPushTests
         _serviceContainer.AddService<IRepositoryDescriptionProvider>(repositoryDescriptionProvider);
         GitCommands.ServiceContainerRegistry.RegisterServices(_serviceContainer);
         GitUI.ServiceContainerRegistry.RegisterServices(_serviceContainer);
-        WinFormsShims.ShimHost.MessageBoxHost = new StubMessageBoxHost { Result = WinFormsShims.DialogResult.Yes };
+        DesktopServices.MessageBoxHost = new StubMessageBoxHost { Result = DialogResult.Yes };
 
         string testId = Guid.NewGuid().ToString("N");
         _workingDirectory = Path.Combine(Path.GetTempPath(), $"GitExtensions.Avalonia.PushTests-{testId}");
@@ -282,7 +282,7 @@ public sealed class FormPushTests
     {
         GitModule module = CreateRepositoryAndRemote();
         StubMessageBoxHost messages = new();
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        DesktopServices.MessageBoxHost = messages;
         using FormPush form = new(new GitUICommands(_serviceContainer, module));
         form.Show();
         try
@@ -361,7 +361,7 @@ public sealed class FormPushTests
 
             createPullRequest.IsEnabled.Should().BeTrue();
             createPullRequest.IsChecked = true;
-            form.PushAndShowDialogWhenFailed(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PushAndShowDialogWhenFailed(form).Should().Be(DialogResult.OK);
             recorder.Arguments.Should().ContainSingle();
             if (expectedUrl is null)
             {
@@ -581,7 +581,7 @@ public sealed class FormPushTests
             {
                 origin.RevParse(reference).Should().Be(module.GetCurrentCheckout());
                 events.Should().Equal(ScriptEvent.BeforePush, ScriptEvent.AfterPush);
-                form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+                form.DialogResult.Should().Be(DialogResult.OK);
             }
         }
         finally
@@ -603,7 +603,7 @@ public sealed class FormPushTests
         ComboBox remoteBranch = form.FindControl<ComboBox>("RemoteBranch")!;
         ComboBox recursiveSubmodules = form.FindControl<ComboBox>("RecursiveSubmodules")!;
         int confirmations = 0;
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         using IDisposable modal = DialogTestSupport.OnMessageBoxOpened(dialog =>
         {
             confirmations++;
@@ -653,7 +653,7 @@ public sealed class FormPushTests
 
             GitModule remoteModule = new(_serviceContainer.GetRequiredService<IGitExecutorProvider>(), _bareRemoteDirectory);
             remoteModule.RevParse($"refs/heads/{branch}").Should().Be(localCommit);
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             scriptEvents.Events.Should().Equal(ScriptEvent.BeforePush, ScriptEvent.AfterPush);
         }
         finally
@@ -769,7 +769,7 @@ public sealed class FormPushTests
                 if (changeRemoteWhilePending)
                 {
                     owner.FindControl<Button>("Push")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                    result = pushCompleted = owner.DialogResult == WinFormsShims.DialogResult.OK;
+                    result = pushCompleted = owner.DialogResult == DialogResult.OK;
                 }
                 else
                 {
@@ -860,26 +860,26 @@ public sealed class FormPushTests
         return module;
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Result { get; set; }
+        public DialogResult Result { get; set; }
         public Action? DuringShow { get; set; }
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
             DuringShow?.Invoke();
-            return buttons is WinFormsShims.MessageBoxButtons.YesNo or WinFormsShims.MessageBoxButtons.YesNoCancel
+            return buttons is MessageBoxButtons.YesNo or MessageBoxButtons.YesNoCancel
                 ? Result
-                : WinFormsShims.DialogResult.OK;
+                : DialogResult.OK;
         }
     }
 
@@ -916,7 +916,7 @@ public sealed class FormPushTests
             recursiveSubmodules.SelectedIndex = 2;
             forceWithLease.IsChecked = true;
             form.FindControl<CheckBox>("ReplaceTrackingReference")!.IsChecked = true;
-            form.PushAndShowDialogWhenFailed(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PushAndShowDialogWhenFailed(form).Should().Be(DialogResult.OK);
             string branchArguments = recorder.Arguments.Should().ContainSingle().Which;
             branchArguments.Should().Contain("--force-with-lease");
             branchArguments.Should().Contain("--recurse-submodules=on-demand");
@@ -925,21 +925,21 @@ public sealed class FormPushTests
 
             branches.SelectedItem = "[ All ]";
             branches.Text = "[ All ]";
-            form.PushAndShowDialogWhenFailed(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PushAndShowDialogWhenFailed(form).Should().Be(DialogResult.OK);
             recorder.Arguments.Should().HaveCount(2);
             recorder.Arguments[1].Should().Contain("--all");
 
             tabs.SelectedItem = tagTab;
             tags.Text = "v1.0";
             forceTags.IsChecked = true;
-            form.PushAndShowDialogWhenFailed(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PushAndShowDialogWhenFailed(form).Should().Be(DialogResult.OK);
             recorder.Arguments.Should().HaveCount(3);
             string tagArguments = recorder.Arguments[2];
             tagArguments.Should().Contain("push -f --progress");
             tagArguments.Should().Contain("tag v1.0");
 
             tags.Text = "[ All ]";
-            form.PushAndShowDialogWhenFailed(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PushAndShowDialogWhenFailed(form).Should().Be(DialogResult.OK);
             recorder.Arguments.Should().HaveCount(4);
             recorder.Arguments[3].Should().Contain("--tags");
         }
@@ -1180,7 +1180,7 @@ public sealed class FormPushTests
             ActionCell(feature, 4).IsChecked = true;
             ActionCell(remoteOnly, 5).IsChecked = true;
 
-            form.PushAndShowDialogWhenFailed(form).Should().Be(WinFormsShims.DialogResult.OK);
+            form.PushAndShowDialogWhenFailed(form).Should().Be(DialogResult.OK);
             string arguments = recorder.Arguments.Should().ContainSingle().Which;
             arguments.Should().Contain($"refs/heads/{currentBranch}:refs/heads/{currentBranch}");
             arguments.Should().Contain("+refs/heads/feature:refs/heads/feature");

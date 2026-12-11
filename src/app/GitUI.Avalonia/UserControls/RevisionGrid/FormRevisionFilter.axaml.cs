@@ -1,9 +1,9 @@
 using Avalonia.Controls;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI.Compat;
 using ResourceManager;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.UserControls.RevisionGrid;
 
@@ -150,7 +150,7 @@ public partial class FormRevisionFilter : GitExtensionsDialog
     {
         if (CanApply?.Invoke() == false)
         {
-            DialogResult = WinFormsShims.DialogResult.Cancel;
+            DialogResult = DialogResult.Cancel;
             return;
         }
 
@@ -182,7 +182,7 @@ public partial class FormRevisionFilter : GitExtensionsDialog
         _filterInfo.ShowSimplifyByDecoration = SimplifyByDecorationCheck.IsChecked == true;
         _filterInfo.ShowFullHistory = FullHistoryCheck.IsChecked == true;
         _filterInfo.ShowSimplifyMerges = SimplifyMergesCheck.IsChecked == true;
-        DialogResult = WinFormsShims.DialogResult.OK;
+        DialogResult = DialogResult.OK;
     }
 
     internal TestAccessor GetTestAccessor()

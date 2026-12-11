@@ -5,7 +5,6 @@ using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUIPluginInterfaces;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.HelperDialogs;
 
@@ -112,8 +111,8 @@ public partial class FormResetCurrentBranch : GitModuleForm
                     this,
                     _resetHardWarning.Text,
                     _resetCaption.Text,
-                    WinFormsShims.MessageBoxButtons.YesNo,
-                    WinFormsShims.MessageBoxIcon.Exclamation) == WinFormsShims.DialogResult.Yes)
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Exclamation) == DialogResult.Yes)
             {
                 if (UpdateDisplayedBranchIfChanged())
                 {
@@ -151,7 +150,7 @@ public partial class FormResetCurrentBranch : GitModuleForm
         }
 
         commands.RepoChangedNotifier.Notify();
-        DialogResult = success ? WinFormsShims.DialogResult.OK : WinFormsShims.DialogResult.Cancel;
+        DialogResult = success ? DialogResult.OK : DialogResult.Cancel;
         Close();
 
         bool RunReset(ResetMode mode)
@@ -161,7 +160,7 @@ public partial class FormResetCurrentBranch : GitModuleForm
 
     private void Cancel_Click(object? sender, EventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.Cancel;
+        DialogResult = DialogResult.Cancel;
         Close();
     }
 

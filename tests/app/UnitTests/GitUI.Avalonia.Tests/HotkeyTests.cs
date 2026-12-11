@@ -24,7 +24,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -606,10 +605,10 @@ public sealed class HotkeyTests
     public void FormBrowse_should_route_left_panel_hotkeys_when_the_repository_tree_has_focus()
     {
         bool showAheadBehindData = AppSettings.ShowAheadBehindData;
-        WinFormsShims.IMessageBoxHost? messageBoxHost;
+        IMessageBoxHost? messageBoxHost;
         try
         {
-            messageBoxHost = WinFormsShims.ShimHost.MessageBoxHost;
+            messageBoxHost = DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
@@ -617,7 +616,7 @@ public sealed class HotkeyTests
         }
 
         AppSettings.ShowAheadBehindData.Value = false;
-        WinFormsShims.ShimHost.MessageBoxHost = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        DesktopServices.MessageBoxHost = Substitute.For<IMessageBoxHost>();
         (FormBrowse form, IGitUICommands commands, _) = CreateBrowseForm(
             browseHotkeys: [],
             revisionHotkeys: [],
@@ -652,7 +651,7 @@ public sealed class HotkeyTests
         {
             form.Close();
             AppSettings.ShowAheadBehindData.Value = showAheadBehindData;
-            WinFormsShims.ShimHost.MessageBoxHost = messageBoxHost!;
+            DesktopServices.MessageBoxHost = messageBoxHost!;
         }
     }
 
@@ -689,7 +688,7 @@ public sealed class HotkeyTests
             form.fileToolStripMenuItem.IsSubMenuOpen.Should().BeTrue();
             scriptsRunner.DidNotReceive().RunScript(
                 Arg.Any<ScriptInfo>(),
-                Arg.Any<IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Any<IGitUICommands>(),
                 Arg.Any<IScriptOptionsProvider>());
         }
@@ -731,7 +730,7 @@ public sealed class HotkeyTests
 
             scriptsRunner.DidNotReceive().RunScript(
                 Arg.Any<ScriptInfo>(),
-                Arg.Any<IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Any<IGitUICommands>(),
                 Arg.Any<IScriptOptionsProvider>());
         }
@@ -866,7 +865,7 @@ public sealed class HotkeyTests
         IScriptsManager scriptsManager = Substitute.For<IScriptsManager>();
         scriptsManager.GetScripts().Returns(new System.ComponentModel.BindingList<ScriptInfo>([script]));
         IScriptsRunner scriptsRunner = Substitute.For<IScriptsRunner>();
-        scriptsRunner.RunScript(script, Arg.Any<IWin32Window>(), Arg.Any<IGitUICommands>(), Arg.Any<IScriptOptionsProvider>()).Returns(true);
+        scriptsRunner.RunScript(script, Arg.Any<IDialogOwner>(), Arg.Any<IGitUICommands>(), Arg.Any<IScriptOptionsProvider>()).Returns(true);
         (FormBrowse form, IGitUICommands commands, _) = CreateBrowseForm(
             browseHotkeys: [],
             revisionHotkeys: [],

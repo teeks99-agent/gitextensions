@@ -4,7 +4,6 @@ using GitExtensions.Extensibility.Git;
 using GitExtUtils;
 using GitUI.HelperDialogs;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -92,7 +91,7 @@ public sealed partial class FormMergeSubmodule : GitModuleForm
 
         if (result.ExitedSuccessfully && IsVisible && ReferenceEquals(Module, module))
         {
-            DialogResult = WinFormsShims.DialogResult.OK;
+            DialogResult = DialogResult.OK;
             Close();
         }
     }

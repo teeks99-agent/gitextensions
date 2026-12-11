@@ -1,17 +1,17 @@
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
-using GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitUI.Compat;
 
 /// <summary>
-///  Implements the shim <see cref="IFolderPicker"/> over the Avalonia storage provider
+///  Implements <see cref="IFolderPicker"/> over the Avalonia storage provider
 ///  (which uses the XDG desktop portal on Linux).
 /// </summary>
 public sealed class AvaloniaFolderPicker(IClassicDesktopStyleApplicationLifetime desktop) : IFolderPicker
 {
-    public string? PickFolder(IWin32Window? owner, string? selectedPath)
+    public string? PickFolder(IDialogOwner? owner, string? selectedPath)
     {
         return DispatcherPump.Wait(() =>
         {

@@ -9,7 +9,6 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -139,8 +138,8 @@ public sealed partial class FormArchive : GitModuleForm
                 this,
                 _noRevisionSelected.Text,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Exclamation);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Exclamation);
             return;
         }
 
@@ -154,8 +153,8 @@ public sealed partial class FormArchive : GitModuleForm
                 this,
                 compareRevisions ? TranslatedStrings.NoChanges : "Enter at least one path to archive.",
                 _saveFileDialogCaption.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Exclamation);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Exclamation);
             return;
         }
 
@@ -193,7 +192,7 @@ public sealed partial class FormArchive : GitModuleForm
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBoxes.Show(this, ex.Message, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, ex.Message, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -283,7 +282,7 @@ public sealed partial class FormArchive : GitModuleForm
     private void btnChooseRevision_Click(object? sender, EventArgs e)
     {
         using FormChooseCommit chooseForm = new(UICommands, SelectedRevision?.Guid);
-        if (chooseForm.ShowDialog(this) == WinFormsShims.DialogResult.OK && chooseForm.SelectedRevision is not null)
+        if (chooseForm.ShowDialog(this) == DialogResult.OK && chooseForm.SelectedRevision is not null)
         {
             SelectedRevision = chooseForm.SelectedRevision;
         }
@@ -302,7 +301,7 @@ public sealed partial class FormArchive : GitModuleForm
     private void btnDiffChooseRevision_Click(object? sender, EventArgs e)
     {
         using FormChooseCommit chooseForm = new(UICommands, DiffSelectedRevision?.Guid ?? string.Empty);
-        if (chooseForm.ShowDialog(this) == WinFormsShims.DialogResult.OK && chooseForm.SelectedRevision is not null)
+        if (chooseForm.ShowDialog(this) == DialogResult.OK && chooseForm.SelectedRevision is not null)
         {
             DiffSelectedRevision = chooseForm.SelectedRevision;
         }

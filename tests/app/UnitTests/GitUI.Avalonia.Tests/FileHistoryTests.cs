@@ -38,7 +38,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -155,15 +154,15 @@ public sealed class FileHistoryTests
         string.IsNullOrEmpty(module.WorkingDir).Should().Be(emptyDirectory);
         module.IsValidGitWorkingDir().Should().BeFalse();
         GitUICommands commands = new(_serviceContainer, module);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo host = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        FieldInfo host = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)
             ?? throw new AssertionException("The shim message host is required for the real command error route.");
         object? originalHost = host.GetValue(null);
         List<Window> windows = [];
         using IDisposable opened = Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => windows.Add(window));
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
 
             commands.RunCommand(["GitExtensions.Avalonia", command, "tracked.txt"]).Should().BeTrue();
 
@@ -292,7 +291,7 @@ public sealed class FileHistoryTests
     public void ShowModelessForm_should_respect_the_original_pre_event_cancellation()
     {
         using GitModuleTestHelper repository = new("modeless-cancel");
-        IGitUICommands commands = new GitUICommands(_serviceContainer, repository.Module);
+        GitUICommands commands = new(_serviceContainer, repository.Module);
         using FormCreateBranch owner = new();
         bool preEventInvoked = false;
 
@@ -302,7 +301,7 @@ public sealed class FileHistoryTests
             (_, args) =>
             {
                 preEventInvoked = true;
-                args.OwnerForm.Should().BeSameAs(owner);
+                args.Owner.Should().BeSameAs(owner);
                 args.Cancel = true;
             },
             (_, _) => Assert.Fail("A canceled form must not raise its post event."),
@@ -315,7 +314,7 @@ public sealed class FileHistoryTests
     public void ShowModelessForm_should_report_success_once_at_close()
     {
         using GitModuleTestHelper repository = new("modeless-close");
-        IGitUICommands commands = new GitUICommands(_serviceContainer, repository.Module);
+        GitUICommands commands = new(_serviceContainer, repository.Module);
         using FormCreateBranch owner = new();
         Window window = new() { ShowInTaskbar = false };
         List<GitUIPostActionEventArgs> postEvents = [];
@@ -327,7 +326,7 @@ public sealed class FileHistoryTests
                 requiresValidWorkingDir: true,
                 preEvent: null,
                 (_, args) => postEvents.Add(args),
-                () => new ModelessForm(window));
+                () => window);
 
             window.IsVisible.Should().BeTrue();
             window.ShowInTaskbar.Should().BeTrue();
@@ -342,7 +341,7 @@ public sealed class FileHistoryTests
 
             window.Close();
             GitUIPostActionEventArgs completed = postEvents.Should().ContainSingle().Which;
-            completed.OwnerForm.Should().BeSameAs(owner);
+            completed.Owner.Should().BeSameAs(owner);
             completed.GitUICommands.Should().BeSameAs(commands);
             completed.ActionDone.Should().BeTrue();
         }
@@ -1023,14 +1022,14 @@ public sealed class FileHistoryTests
         using IDisposable locator = FileRevealTests.InstallStorageFactory(factory);
         IGitUICommands commands = CreateCommands(module);
 
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo host = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        FieldInfo host = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = host.GetValue(null);
         using FormFileHistory form = new(commands, "tracked.txt");
         choosingForm = form;
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             form.Show();
             RevisionGridControl revisionGrid = form.FindControl<RevisionGridControl>("RevisionGrid")!;
             if (isArtificial)
@@ -1057,7 +1056,7 @@ public sealed class FileHistoryTests
             if (workspaceDisappears)
             {
                 messages.Received(1).Show(form, Arg.Is<string>(message => message.Contains("tracked.txt")), GitUI.TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error, WinFormsShims.MessageBoxDefaultButton.Button1);
+                    MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
             }
 
             Directory.EnumerateFiles(_workingDirectory, ".gitextensions-*.tmp").Should().BeEmpty();

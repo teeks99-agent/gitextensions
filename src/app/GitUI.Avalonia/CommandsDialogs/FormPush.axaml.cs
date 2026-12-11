@@ -26,7 +26,6 @@ using Microsoft;
 using ResourceManager;
 using ColumnHeader = GitUI.Compat.WinFormsControls.ColumnHeader;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -155,14 +154,14 @@ public sealed partial class FormPush : GitModuleForm
     /// </summary>
     private List<ConfigFileRemote>? UserGitRemotes { get; set; }
 
-    public WinFormsShims.DialogResult PushAndShowDialogWhenFailed(WinFormsShims.IWin32Window? owner = null)
+    public DialogResult PushAndShowDialogWhenFailed(IDialogOwner? owner = null)
     {
         if (!PushChanges(owner))
         {
             return ShowDialog(owner);
         }
 
-        return WinFormsShims.DialogResult.OK;
+        return DialogResult.OK;
     }
 
     private bool CheckIfRemoteExist()
@@ -176,8 +175,8 @@ public sealed partial class FormPush : GitModuleForm
                 this,
                 _configureRemote.Text,
                 _errorPushToRemoteCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNo,
-                WinFormsShims.MessageBoxIcon.Error) == WinFormsShims.DialogResult.Yes)
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Error) == DialogResult.Yes)
         {
             OpenRemotesDialogAndRefreshList(selectedRemoteName: null);
             return UserGitRemotes?.Count > 0;
@@ -255,8 +254,8 @@ public sealed partial class FormPush : GitModuleForm
         bool success = PushChanges(this);
 
         DialogResult = success
-            ? WinFormsShims.DialogResult.OK
-            : WinFormsShims.DialogResult.None;
+            ? DialogResult.OK
+            : DialogResult.None;
     }
 
     private void BindRemotesDropDown(string? selectedRemoteName)
@@ -291,7 +290,7 @@ public sealed partial class FormPush : GitModuleForm
         => GetRemoteBranches(remote).Any(reference => reference.LocalName == branch)
             || _gitRefs.Any(reference => reference.IsHead && reference.Name == branch && reference.TrackingRemote == remote);
 
-    private bool PushChanges(WinFormsShims.IWin32Window? owner)
+    private bool PushChanges(IDialogOwner? owner)
     {
         PushRequest request = new(UICommands, Module);
         ErrorOccurred = false;
@@ -309,7 +308,7 @@ public sealed partial class FormPush : GitModuleForm
                     && !Uri.IsWellFormedUriString(destination, UriKind.Absolute)
                     && !Regex.IsMatch(destination, @"^[^\s@]+@[^\s:]+:.+$", RegexOptions.None, RegexTimeout)))
             {
-                MessageBoxes.Show(owner, _selectDestinationDirectory.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxes.Show(owner, _selectDestinationDirectory.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
         }
@@ -347,7 +346,7 @@ public sealed partial class FormPush : GitModuleForm
         string tag = TagComboBox.Text?.Trim() ?? string.Empty;
         if (pushTab == TagTab && tag.Length == 0)
         {
-            MessageBoxes.Show(owner, _selectTag.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(owner, _selectTag.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
 
@@ -367,7 +366,7 @@ public sealed partial class FormPush : GitModuleForm
                 || string.IsNullOrWhiteSpace(remoteBranch)
                 || remoteBranch == DetachedHeadParser.DetachedBranch))
         {
-            MessageBoxes.Show(owner, _noCurrentBranch.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(owner, _noCurrentBranch.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
 
@@ -527,21 +526,21 @@ public sealed partial class FormPush : GitModuleForm
                 return true;
             }
 
-            WinFormsShims.DialogResult choice = MessageBoxes.Show(
+            DialogResult choice = MessageBoxes.Show(
                 owner,
                 _useForceWithLeaseInstead.Text,
                 "Question",
-                WinFormsShims.MessageBoxButtons.YesNoCancel,
-                WinFormsShims.MessageBoxIcon.Question,
-                WinFormsShims.MessageBoxDefaultButton.Button1);
-            if (choice == WinFormsShims.DialogResult.Yes)
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button1);
+            if (choice == DialogResult.Yes)
             {
                 ForcePushBranches.IsChecked = false;
                 ckForceWithLease.IsChecked = true;
                 forceOption = pushTab == TagTab ? ForcePushOptions.Force : ForcePushOptions.ForceWithLease;
             }
 
-            return choice != WinFormsShims.DialogResult.Cancel;
+            return choice != DialogResult.Cancel;
         }
 
         bool? ShouldUpdateTrackingReference()
@@ -566,17 +565,17 @@ public sealed partial class FormPush : GitModuleForm
                 return track;
             }
 
-            WinFormsShims.DialogResult result = MessageBoxes.Show(
+            DialogResult result = MessageBoxes.Show(
                 owner,
                 string.Format(_updateTrackingReference.Text, selectedLocalBranch!.Name, remoteBranch),
                 _pushCaption.Text,
-                WinFormsShims.MessageBoxButtons.YesNoCancel,
-                WinFormsShims.MessageBoxIcon.Question,
-                WinFormsShims.MessageBoxDefaultButton.Button1);
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button1);
             return result switch
             {
-                WinFormsShims.DialogResult.Yes => true,
-                WinFormsShims.DialogResult.No => false,
+                DialogResult.Yes => true,
+                DialogResult.No => false,
                 _ => null,
             };
         }
@@ -702,7 +701,7 @@ public sealed partial class FormPush : GitModuleForm
     }
 
     private (GitPullAction PullAction, bool ForcePush) AskForAutoPullOnPushRejectedAction(
-        WinFormsShims.IWin32Window owner,
+        IDialogOwner owner,
         bool allOptions)
     {
         GitPullAction? pullAction = AppSettings.AutoPullOnPushRejectedAction;

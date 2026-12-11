@@ -32,7 +32,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -49,8 +48,8 @@ public sealed class DiffPatchDialogTests
         ThreadHelper.JoinableTaskContext = new JoinableTaskContext();
         _folderPicker = new StubFolderPicker();
         _messageBoxes = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.FolderPicker = _folderPicker;
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+        DesktopServices.FolderPicker = _folderPicker;
+        DesktopServices.MessageBoxHost = _messageBoxes;
     }
 
     [AvaloniaTest]
@@ -480,7 +479,7 @@ public sealed class DiffPatchDialogTests
         accessor.Compare.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
         form.BranchName.Should().Be("feature/parity");
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -494,7 +493,7 @@ public sealed class DiffPatchDialogTests
         accessor.Compare.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
         form.BranchName.Should().BeNull();
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+        form.DialogResult.Should().Be(DialogResult.None);
     }
 
     [AvaloniaTest]
@@ -1000,7 +999,7 @@ public sealed class DiffPatchDialogTests
         _messageBoxes.Requests.Should().ContainSingle().Which.Should().Match<MessageRequest>(
             request => ReferenceEquals(request.Owner, form)
                        && request.Caption == "Patch result"
-                       && request.Icon == WinFormsShims.MessageBoxIcon.Information);
+                       && request.Icon == MessageBoxIcon.Information);
     }
 
     [AvaloniaTest]
@@ -1202,7 +1201,7 @@ public sealed class DiffPatchDialogTests
         module.DidNotReceiveWithAnyArgs().FormatPatch(default!, default!, default!);
         _messageBoxes.Messages.Should().ContainSingle().Which.Should().Be("You need to select at least one revision");
         _messageBoxes.Requests.Should().ContainSingle().Which.Should().Match<MessageRequest>(
-            request => request.Caption == "Patch error" && request.Icon == WinFormsShims.MessageBoxIcon.Error);
+            request => request.Caption == "Patch error" && request.Icon == MessageBoxIcon.Error);
     }
 
     [AvaloniaTest]
@@ -1224,7 +1223,7 @@ public sealed class DiffPatchDialogTests
         module.Received(1).FormatPatch(string.Empty, head.ToString(), outputPath);
         _messageBoxes.Messages.Should().ContainSingle().Which.Should().Be("Unable to create patch file(s)");
         _messageBoxes.Requests.Should().ContainSingle().Which.Should().Match<MessageRequest>(
-            request => request.Caption == "Patch error" && request.Icon == WinFormsShims.MessageBoxIcon.Error);
+            request => request.Caption == "Patch error" && request.Icon == MessageBoxIcon.Error);
     }
 
     [AvaloniaTest]
@@ -1256,7 +1255,7 @@ public sealed class DiffPatchDialogTests
             _messageBoxes.Requests.Should().ContainSingle().Which.Should().Match<MessageRequest>(
                 request => ReferenceEquals(request.Owner, form)
                            && request.Caption == "Patch error"
-                           && request.Icon == WinFormsShims.MessageBoxIcon.Error);
+                           && request.Icon == MessageBoxIcon.Error);
             _messageBoxes.Messages.Single().Should().Contain("Unable to create patch file(s)").And.Contain("blocked");
             form.IsVisible.Should().BeTrue();
             accessor.OutputPath.Text.Should().Be(blockedPath);
@@ -1314,7 +1313,7 @@ public sealed class DiffPatchDialogTests
             {
                 accessor.FormatPatch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-                _messageBoxes.Requests.Should().ContainSingle().Which.Icon.Should().Be(WinFormsShims.MessageBoxIcon.Error);
+                _messageBoxes.Requests.Should().ContainSingle().Which.Icon.Should().Be(MessageBoxIcon.Error);
                 _messageBoxes.Messages.Single().Should().Contain("0001-first.patch").And.Contain("0002-second.patch");
                 form.IsVisible.Should().BeTrue();
                 File.Exists(Path.Combine(outputPath, "0001-first.patch")).Should().BeTrue();
@@ -1344,14 +1343,14 @@ public sealed class DiffPatchDialogTests
                     dialog.ClickControl(dialog.GetLogicalDescendants().OfType<Button>().Single());
                 }
             });
-            WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+            DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
             try
             {
                 accessor.FormatPatch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             }
             finally
             {
-                WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+                DesktopServices.MessageBoxHost = _messageBoxes;
             }
 
             prompts.Should().Be(1);
@@ -1467,37 +1466,37 @@ public sealed class DiffPatchDialogTests
         return (commands, module);
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
         public List<MessageRequest> Requests { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
             Requests.Add(new MessageRequest(owner, text, caption, icon));
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 
     private sealed record MessageRequest(
-        WinFormsShims.IWin32Window? Owner,
+        IDialogOwner? Owner,
         string? Text,
         string? Caption,
-        WinFormsShims.MessageBoxIcon Icon);
+        MessageBoxIcon Icon);
 
-    private sealed class StubFolderPicker : WinFormsShims.IFolderPicker
+    private sealed class StubFolderPicker : IFolderPicker
     {
-        public List<WinFormsShims.IWin32Window?> Owners { get; } = [];
+        public List<IDialogOwner?> Owners { get; } = [];
         public string? Result { get; set; }
 
-        public string? PickFolder(WinFormsShims.IWin32Window? owner, string? selectedPath)
+        public string? PickFolder(IDialogOwner? owner, string? selectedPath)
         {
             Owners.Add(owner);
             return Result;

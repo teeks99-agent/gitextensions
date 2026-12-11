@@ -8,7 +8,6 @@ using GitExtensions.Extensibility.Git;
 using GitUI.Compat;
 using GitUI.HelperDialogs;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -90,7 +89,7 @@ public partial class FormCleanupRepository : GitModuleForm
 
     private void Cleanup_Click(object? sender, EventArgs e)
     {
-        if (MessageBoxes.Show(this, _reallyCleanupQuestion.Text, _reallyCleanupQuestionCaption.Text, WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) == WinFormsShims.DialogResult.Yes)
+        if (MessageBoxes.Show(this, _reallyCleanupQuestion.Text, _reallyCleanupQuestionCaption.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
         {
             CleanUp(dryRun: false);
         }

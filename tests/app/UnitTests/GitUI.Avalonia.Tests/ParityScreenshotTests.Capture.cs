@@ -1310,7 +1310,7 @@ public sealed partial class ParityScreenshotTests
     {
         AvaloniaSynchronizationContext.InstallIfNeeded();
         ThreadHelper.JoinableTaskContext = new JoinableTaskContext();
-        GitExtensions.Shims.WinForms.ShimHost.MessageBoxHost = new StubMessageBoxHost();
+        DesktopServices.MessageBoxHost = new StubMessageBoxHost();
         GitExtensions.Shims.WinForms.ShimHost.Clipboard = new CaptureClipboard();
 
         CapturePlan plan = CapturePlan.Load(GetCapturePlanPath());

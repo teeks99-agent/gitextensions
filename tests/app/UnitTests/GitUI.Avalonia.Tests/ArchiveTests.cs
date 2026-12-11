@@ -22,7 +22,6 @@ using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -160,12 +159,12 @@ public sealed class ArchiveTests
         choosingForm = form;
         ArchiveControls controls = new(form);
         bool emptyFilter = action is "No differential paths" or "No explicit paths";
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             form.Show();
             if (action == "No differential paths")
             {
@@ -191,9 +190,9 @@ public sealed class ArchiveTests
                     form,
                     action == "No differential paths" ? "No changes" : "Enter at least one path to archive.",
                     "Save archive as",
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Exclamation,
-                    Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Exclamation,
+                    Arg.Any<MessageBoxDefaultButton>());
                 controls.PathFilter.IsChecked.Should().Be(action == "No explicit paths");
                 controls.RevisionFilter.IsChecked.Should().Be(action == "No differential paths");
                 return;
@@ -227,8 +226,8 @@ public sealed class ArchiveTests
                 form.SelectedRevision!.ObjectId.Should().Be(targetRevision);
                 messages.Received(1).Show(
                     form, Arg.Any<string>(), GitUI.TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error,
-                    Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                    MessageBoxButtons.OK, MessageBoxIcon.Error,
+                    Arg.Any<MessageBoxDefaultButton>());
 
                 File.Delete(marker);
                 Directory.Delete(destination);

@@ -22,7 +22,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ColumnHeader = GitUI.Compat.WinFormsControls.ColumnHeader;
 using FlowLayoutPanel = GitUI.Compat.WinFormsControls.FlowLayoutPanel;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -32,9 +31,9 @@ public sealed class RepositoryHostForkCloneTests
 {
     private ServiceContainer _serviceContainer = null!;
     private StubMessageBoxHost _messageBoxHost = null!;
-    private WinFormsShims.IMessageBoxHost? _originalMessageBoxHost;
+    private IMessageBoxHost? _originalMessageBoxHost;
     private StubFolderPicker _folderPicker = null!;
-    private WinFormsShims.IFolderPicker? _originalFolderPicker;
+    private IFolderPicker? _originalFolderPicker;
 
     [SetUp]
     public void SetUp()
@@ -56,17 +55,17 @@ public sealed class RepositoryHostForkCloneTests
 
         _originalMessageBoxHost = TryGetMessageBoxHost();
         _messageBoxHost = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxHost;
+        DesktopServices.MessageBoxHost = _messageBoxHost;
         _originalFolderPicker = TryGetFolderPicker();
         _folderPicker = new StubFolderPicker();
-        WinFormsShims.ShimHost.FolderPicker = _folderPicker;
+        DesktopServices.FolderPicker = _folderPicker;
     }
 
     [TearDown]
     public void TearDown()
     {
-        WinFormsShims.ShimHost.MessageBoxHost = _originalMessageBoxHost ?? new StubMessageBoxHost();
-        WinFormsShims.ShimHost.FolderPicker = _originalFolderPicker ?? new StubFolderPicker();
+        DesktopServices.MessageBoxHost = _originalMessageBoxHost ?? new StubMessageBoxHost();
+        DesktopServices.FolderPicker = _originalFolderPicker ?? new StubFolderPicker();
         _serviceContainer.Dispose();
     }
 
@@ -769,7 +768,7 @@ public sealed class RepositoryHostForkCloneTests
             GitModule sourceModule = CreateCommittedRepository(sourceDirectory, "main");
             IGitUICommands commands = CreateCommands(sourceModule);
             commands.StartGitCommandProcessDialog(
-                    Arg.Any<WinFormsShims.IWin32Window>(),
+                    Arg.Any<IDialogOwner>(),
                     Arg.Any<ArgumentString>())
                 .Returns(call => sourceModule.GitExecutable.RunCommand(call.ArgAt<ArgumentString>(1)));
             IGitModule? selectedModule = null;
@@ -818,7 +817,7 @@ public sealed class RepositoryHostForkCloneTests
             GitModule sourceModule = CreateCommittedRepository(sourceDirectory, "main");
             IGitUICommands commands = CreateCommands(sourceModule);
             commands.StartGitCommandProcessDialog(
-                    Arg.Any<WinFormsShims.IWin32Window>(),
+                    Arg.Any<IDialogOwner>(),
                     Arg.Any<ArgumentString>())
                 .Returns(false);
             bool moduleChanged = false;
@@ -903,11 +902,11 @@ public sealed class RepositoryHostForkCloneTests
         return repository;
     }
 
-    private static WinFormsShims.IMessageBoxHost? TryGetMessageBoxHost()
+    private static IMessageBoxHost? TryGetMessageBoxHost()
     {
         try
         {
-            return WinFormsShims.ShimHost.MessageBoxHost;
+            return DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
@@ -915,11 +914,11 @@ public sealed class RepositoryHostForkCloneTests
         }
     }
 
-    private static WinFormsShims.IFolderPicker? TryGetFolderPicker()
+    private static IFolderPicker? TryGetFolderPicker()
     {
         try
         {
-            return WinFormsShims.ShimHost.FolderPicker;
+            return DesktopServices.FolderPicker;
         }
         catch (InvalidOperationException)
         {
@@ -927,33 +926,33 @@ public sealed class RepositoryHostForkCloneTests
         }
     }
 
-    private sealed class StubFolderPicker : WinFormsShims.IFolderPicker
+    private sealed class StubFolderPicker : IFolderPicker
     {
         public string? Result { get; set; }
 
         public List<string?> RequestedPaths { get; } = [];
 
-        public string? PickFolder(WinFormsShims.IWin32Window? owner, string? selectedPath)
+        public string? PickFolder(IDialogOwner? owner, string? selectedPath)
         {
             RequestedPaths.Add(selectedPath);
             return Result;
         }
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 }

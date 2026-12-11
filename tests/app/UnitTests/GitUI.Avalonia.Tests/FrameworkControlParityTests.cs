@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using GitExtensions.Extensibility;
 using GitExtensions.ParityCapture;
 using GitUI.Compat;
 using NSubstitute;
@@ -527,14 +528,14 @@ public sealed class FrameworkControlParityTests
         System.Reflection.FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField(
             "_osShell", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousShell = shellField.GetValue(null);
-        System.Reflection.FieldInfo messageField = typeof(WinFormsShims.ShimHost).GetField(
+        System.Reflection.FieldInfo messageField = typeof(DesktopServices).GetField(
             "_messageBoxHost", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousMessages = messageField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = NSubstitute.Substitute.For<WinFormsShims.IMessageBoxHost>();
-        messages.Show(NSubstitute.Arg.Any<WinFormsShims.IWin32Window?>(), NSubstitute.Arg.Any<string>(),
-            NSubstitute.Arg.Any<string>(), NSubstitute.Arg.Any<WinFormsShims.MessageBoxButtons>(),
-            NSubstitute.Arg.Any<WinFormsShims.MessageBoxIcon>(), NSubstitute.Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
-            .Returns(WinFormsShims.DialogResult.Yes);
+        IMessageBoxHost messages = NSubstitute.Substitute.For<IMessageBoxHost>();
+        messages.Show(NSubstitute.Arg.Any<IDialogOwner?>(), NSubstitute.Arg.Any<string>(),
+            NSubstitute.Arg.Any<string>(), NSubstitute.Arg.Any<MessageBoxButtons>(),
+            NSubstitute.Arg.Any<MessageBoxIcon>(), NSubstitute.Arg.Any<MessageBoxDefaultButton>())
+            .Returns(DialogResult.Yes);
         WinFormsShims.IOsShell shell = NSubstitute.Substitute.For<WinFormsShims.IOsShell>();
         string? launchedUrl = null;
         shell.TryLaunch(NSubstitute.Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri)
@@ -584,15 +585,15 @@ public sealed class FrameworkControlParityTests
         try
         {
             WinFormsShims.ShimHost.OsShell = shell;
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             owner.Show();
-            WinFormsShims.DialogResult result = new AvaloniaBugReportLauncher().Show(
+            DialogResult result = new AvaloniaBugReportLauncher().Show(
                 owner, new InvalidOperationException("failure details"), "Command: git", "OS: test",
                 canIgnore: true, showIgnore: true, focusDetails: false);
 
             observationFailure.Should().BeNull();
             reports.Should().Be(1);
-            result.Should().Be(WinFormsShims.DialogResult.Abort);
+            result.Should().Be(DialogResult.Abort);
             shell.Received(1).TryLaunch(NSubstitute.Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri);
             launchedUrl.Should().NotBeNull();
             new Uri(launchedUrl!).GetLeftPart(UriPartial.Path).Should().Be("https://github.com/begota98/gitextensions/issues/new");
@@ -626,22 +627,22 @@ public sealed class FrameworkControlParityTests
     [Test]
     public void Message_box_should_preserve_button_order_default_and_close_results()
     {
-        AvaloniaMessageBoxHost.TestAccessor.GetChoices(WinFormsShims.MessageBoxButtons.AbortRetryIgnore)
+        AvaloniaMessageBoxHost.TestAccessor.GetChoices(MessageBoxButtons.AbortRetryIgnore)
             .Should().Equal(
-                WinFormsShims.DialogResult.Abort,
-                WinFormsShims.DialogResult.Retry,
-                WinFormsShims.DialogResult.Ignore);
-        AvaloniaMessageBoxHost.TestAccessor.GetChoices(WinFormsShims.MessageBoxButtons.YesNoCancel)
+                DialogResult.Abort,
+                DialogResult.Retry,
+                DialogResult.Ignore);
+        AvaloniaMessageBoxHost.TestAccessor.GetChoices(MessageBoxButtons.YesNoCancel)
             .Should().Equal(
-                WinFormsShims.DialogResult.Yes,
-                WinFormsShims.DialogResult.No,
-                WinFormsShims.DialogResult.Cancel);
-        AvaloniaMessageBoxHost.TestAccessor.GetDefaultIndex(WinFormsShims.MessageBoxDefaultButton.Button3, buttonCount: 3)
+                DialogResult.Yes,
+                DialogResult.No,
+                DialogResult.Cancel);
+        AvaloniaMessageBoxHost.TestAccessor.GetDefaultIndex(MessageBoxDefaultButton.Button3, buttonCount: 3)
             .Should().Be(2);
-        AvaloniaMessageBoxHost.TestAccessor.GetCancelResult(WinFormsShims.MessageBoxButtons.YesNo)
-            .Should().Be(WinFormsShims.DialogResult.No);
-        AvaloniaMessageBoxHost.TestAccessor.GetCancelResult(WinFormsShims.MessageBoxButtons.OKCancel)
-            .Should().Be(WinFormsShims.DialogResult.Cancel);
+        AvaloniaMessageBoxHost.TestAccessor.GetCancelResult(MessageBoxButtons.YesNo)
+            .Should().Be(DialogResult.No);
+        AvaloniaMessageBoxHost.TestAccessor.GetCancelResult(MessageBoxButtons.OKCancel)
+            .Should().Be(DialogResult.Cancel);
     }
 
     private static T Find<T>(Control root, string name)

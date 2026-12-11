@@ -42,7 +42,7 @@ public sealed class ResolveConflictsTests
 
         // The "no mergetool configured" warning (and similar) must not block the test run.
         _messageBoxes = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+        DesktopServices.MessageBoxHost = _messageBoxes;
     }
 
     [AvaloniaTest]
@@ -137,7 +137,7 @@ public sealed class ResolveConflictsTests
                 });
                 if (closeDuringBinaryWarning)
                 {
-                    WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
+                    DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
                 }
 
                 form.OpenMergetool.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
@@ -177,7 +177,7 @@ public sealed class ResolveConflictsTests
             }
             finally
             {
-                WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+                DesktopServices.MessageBoxHost = _messageBoxes;
                 toolExit.TrySetResult(0);
                 form.Close();
             }
@@ -1086,8 +1086,8 @@ public sealed class ResolveConflictsTests
         bool result = MergeConflictHandler.HandleMergeConflicts(commands, owner: null, offerCommit: false, offerUpdateSubmodules: false);
 
         result.Should().BeFalse();
-        commands.DidNotReceive().StartResolveConflictsDialog(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<bool>());
-        commands.DidNotReceive().UpdateSubmodules(Arg.Any<WinFormsShims.IWin32Window?>());
+        commands.DidNotReceive().StartResolveConflictsDialog(Arg.Any<IDialogOwner?>(), Arg.Any<bool>());
+        commands.DidNotReceive().UpdateSubmodules(Arg.Any<IDialogOwner?>());
     }
 
     [Test]
@@ -1138,23 +1138,23 @@ public sealed class ResolveConflictsTests
     }
 
     /// <summary>Answers every message box with its default-affirmative result.</summary>
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
             return buttons switch
             {
-                WinFormsShims.MessageBoxButtons.YesNo or WinFormsShims.MessageBoxButtons.YesNoCancel => WinFormsShims.DialogResult.Yes,
-                _ => WinFormsShims.DialogResult.OK,
+                MessageBoxButtons.YesNo or MessageBoxButtons.YesNoCancel => DialogResult.Yes,
+                _ => DialogResult.OK,
             };
         }
     }

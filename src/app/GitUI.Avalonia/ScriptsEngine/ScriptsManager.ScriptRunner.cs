@@ -29,7 +29,7 @@ partial class ScriptsManager
         [GeneratedRegex(@"\{plugin.(?<name>.+)\}", RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture)]
         private static partial Regex PluginRegex { get; }
 
-        public static bool RunScript(ScriptInfo script, IWin32Window owner, IGitUICommands commands, IScriptOptionsProvider scriptOptionsProvider)
+        public static bool RunScript(ScriptInfo script, IDialogOwner owner, IGitUICommands commands, IScriptOptionsProvider scriptOptionsProvider)
         {
             try
             {
@@ -45,7 +45,7 @@ partial class ScriptsManager
             string scriptName,
             string? arguments,
             IGitUICommands uiCommands,
-            IWin32Window owner,
+            IDialogOwner owner,
             IScriptOptionsProvider scriptOptionsProvider)
             => ParseUserInputs(scriptName, arguments, uiCommands, owner, scriptOptionsProvider, static () => true);
 
@@ -54,7 +54,7 @@ partial class ScriptsManager
             string scriptName,
             string? arguments,
             IGitUICommands uiCommands,
-            IWin32Window owner,
+            IDialogOwner owner,
             IScriptOptionsProvider scriptOptionsProvider,
             Func<bool> isCurrent)
         {
@@ -142,7 +142,7 @@ partial class ScriptsManager
 
         private static bool RunScriptInternal(
             ScriptInfo script,
-            IWin32Window owner,
+            IDialogOwner owner,
             IGitUICommands uiCommands,
             IScriptOptionsProvider scriptOptionsProvider)
         {

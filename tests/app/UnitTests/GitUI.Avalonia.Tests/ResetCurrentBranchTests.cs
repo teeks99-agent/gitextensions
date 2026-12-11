@@ -45,7 +45,7 @@ public sealed class ResetCurrentBranchTests
         GitCommands.ServiceContainerRegistry.RegisterServices(_serviceContainer);
 
         _messageBoxes = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+        DesktopServices.MessageBoxHost = _messageBoxes;
         _workingDirectory = Path.Combine(Path.GetTempPath(), $"GitExtensions.ResetCurrentBranchTests-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_workingDirectory);
     }
@@ -145,7 +145,7 @@ public sealed class ResetCurrentBranchTests
 
         form.GetTestAccessor().Cancel.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
 
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.Cancel);
+        form.DialogResult.Should().Be(DialogResult.Cancel);
     }
 
     [AvaloniaTest]
@@ -196,7 +196,7 @@ public sealed class ResetCurrentBranchTests
 
         using IDisposable closeResult = CloseResetResultWhenReady(() => process);
 
-        WinFormsShims.DialogResult result = form.ShowDialog(owner: null);
+        DialogResult result = form.ShowDialog(owner: null);
 
         process.Should().NotBeNull();
         process!.GetOkButton().IsEnabled.Should().BeTrue("Git completed before dismissal");
@@ -210,7 +210,7 @@ public sealed class ResetCurrentBranchTests
         File.ReadAllText(filePath).Should().Be(hasLocalChanges ? "dirty" : "before");
         commands.RepoChangedNotifier.Received(1).Notify();
         using AwesomeAssertions.Execution.AssertionScope assertions = new();
-        result.Should().Be(hasLocalChanges ? WinFormsShims.DialogResult.Cancel : WinFormsShims.DialogResult.OK);
+        result.Should().Be(hasLocalChanges ? DialogResult.Cancel : DialogResult.OK);
         commands.Received(hasLocalChanges ? 0 : 1).StartUpdateSubmodulesDialog(form);
     }
 
@@ -259,7 +259,7 @@ public sealed class ResetCurrentBranchTests
                     SwitchBranch();
                 }
 
-                return WinFormsShims.DialogResult.Yes;
+                return DialogResult.Yes;
             };
             accessor.Ok.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
@@ -271,12 +271,12 @@ public sealed class ResetCurrentBranchTests
             accessor.BranchInfo.Should().Contain($"'{otherBranch}'");
             _messageBoxes.Messages.Should().HaveCount(switchDuringConfirmation ? 1 : 0);
 
-            _messageBoxes.Respond = () => WinFormsShims.DialogResult.Yes;
+            _messageBoxes.Respond = () => DialogResult.Yes;
             accessor.Ok.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             process.Should().NotBeNull();
             process!.ErrorOccurred().Should().BeFalse();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             module.RevParse("refs/heads/main").Should().Be(originalCheckout);
             module.RevParse($"refs/heads/{otherBranch}").Should().Be(target.ObjectId);
             File.ReadAllText(Path.Combine(module.WorkingDir, "content.txt")).Should().Be("before");
@@ -319,7 +319,7 @@ public sealed class ResetCurrentBranchTests
         form.Show();
         FormResetCurrentBranchTestSupport.Accessor controls = form.GetTestAccessor();
         int prompts = 0;
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         using IDisposable modal = DialogTestSupport.OnMessageBoxOpened(dialog =>
         {
             prompts++;
@@ -341,7 +341,7 @@ public sealed class ResetCurrentBranchTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+            DesktopServices.MessageBoxHost = _messageBoxes;
         }
 
         prompts.Should().Be(1);
@@ -522,12 +522,12 @@ public sealed class ResetCurrentBranchTests
             process.ErrorOccurred().Should().Be(refMoved);
             commands.Received(refMoved ? 0 : 1).StartCheckoutBranch(form, branch);
             commands.RepoChangedNotifier.Received(refMoved ? 0 : 1).Notify();
-            form.DialogResult.Should().Be(refMoved ? WinFormsShims.DialogResult.None : WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(refMoved ? DialogResult.None : DialogResult.OK);
             if (refMoved)
             {
                 form.IsVisible.Should().BeTrue();
                 form.FindControl<Button>("Cancel")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                form.DialogResult.Should().Be(WinFormsShims.DialogResult.Cancel);
+                form.DialogResult.Should().Be(DialogResult.Cancel);
             }
         }
         finally
@@ -586,7 +586,7 @@ public sealed class ResetCurrentBranchTests
             commands.DidNotReceive().StartCheckoutBranch(form, branch);
             commands.RepoChangedNotifier.DidNotReceive().Notify();
             form.IsVisible.Should().BeTrue();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+            form.DialogResult.Should().Be(DialogResult.None);
 
             module.GitExecutable.RunCommand($"-C {linked.Quote()} switch --quiet --detach").Should().BeTrue();
             accessor.Ok.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -598,7 +598,7 @@ public sealed class ResetCurrentBranchTests
             module.GitExecutable.GetOutput($"-C {linked.Quote()} status --porcelain").Should().BeNullOrWhiteSpace();
             commands.Received(1).StartCheckoutBranch(form, branch);
             commands.RepoChangedNotifier.Received(1).Notify();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
         finally
         {
@@ -819,22 +819,22 @@ public sealed class ResetCurrentBranchTests
     private static Color GetColor(IBrush? brush)
         => brush.Should().BeAssignableTo<ISolidColorBrush>().Which.Color;
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public Func<WinFormsShims.DialogResult>? Respond { get; set; }
+        public Func<DialogResult>? Respond { get; set; }
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            return Respond?.Invoke() ?? WinFormsShims.DialogResult.OK;
+            return Respond?.Invoke() ?? DialogResult.OK;
         }
     }
 }

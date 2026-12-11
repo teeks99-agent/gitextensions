@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using GitExtensions.Extensibility;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.Editor;
 
@@ -13,8 +13,8 @@ public partial class FormGoToLine : GitExtensionsForm
     {
         InitializeComponent();
 
-        okBtn.Click += (_, _) => DialogResult = WinFormsShims.DialogResult.OK;
-        cancelBtn.Click += (_, _) => DialogResult = WinFormsShims.DialogResult.Cancel;
+        okBtn.Click += (_, _) => DialogResult = DialogResult.OK;
+        cancelBtn.Click += (_, _) => DialogResult = DialogResult.Cancel;
         Opened += FormGoToLine_Load;
         AcceptButton = okBtn;
 

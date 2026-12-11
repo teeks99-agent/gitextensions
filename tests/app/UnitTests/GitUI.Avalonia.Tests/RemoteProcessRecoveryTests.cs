@@ -23,7 +23,6 @@ using GitUI.HelperDialogs;
 using GitUI.Infrastructure;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -38,7 +37,7 @@ public sealed class RemoteProcessRecoveryTests
     private bool _closeProcess;
     private bool _confirmBranch;
     private bool _confirmTracking;
-    private WinFormsShims.IMessageBoxHost? _messageBoxes;
+    private IMessageBoxHost? _messageBoxes;
     private Func<string, bool> _connectHost = null!;
     private Func<string, IExecutable> _createPageant = null!;
     private string _pageantPath = null!;
@@ -64,7 +63,7 @@ public sealed class RemoteProcessRecoveryTests
         _confirmTracking = AppSettings.DontConfirmAddTrackingRef.Value;
         try
         {
-            _messageBoxes = WinFormsShims.ShimHost.MessageBoxHost;
+            _messageBoxes = DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
@@ -105,7 +104,7 @@ public sealed class RemoteProcessRecoveryTests
         FormRemoteProcess.TestAccessor.ConnectHost = _connectHost;
         PuttyHelpers.TestAccessor.CreatePageantExecutable = _createPageant;
         AppSettings.Pageant = _pageantPath;
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes!;
+        DesktopServices.MessageBoxHost = _messageBoxes!;
         AppSettings.SshPath = _sshPath;
         AppSettings.CloseProcessDialog.Value = _closeProcess;
         AppSettings.DontConfirmPushNewBranch.Value = _confirmBranch;
@@ -201,7 +200,7 @@ public sealed class RemoteProcessRecoveryTests
         module.GitExecutable.RunCommand(new GitArgumentBuilder("init") { "--quiet", "--bare", bare }).Should().BeTrue();
         module.GitExecutable.RunCommand(new GitArgumentBuilder("remote") { "add", "origin", bare }).Should().BeTrue();
         InstallRunner("FATAL ERROR: authentication failed\n", livePrompt: false);
-        WinFormsShims.ShimHost.MessageBoxHost = new ConfirmationHost(confirm: true);
+        DesktopServices.MessageBoxHost = new ConfirmationHost(confirm: true);
         string keyPath = Path.Combine(_directory, "chosen.ppk");
         File.WriteAllText(keyPath, "external test key");
         int loads = 0;
@@ -292,7 +291,7 @@ public sealed class RemoteProcessRecoveryTests
                 : "The server's host key is not cached in the registry\n";
         InstallRunner(failure, livePrompt && OperatingSystem.IsWindows());
         ConfirmationHost messages = new(confirm);
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        DesktopServices.MessageBoxHost = messages;
         List<string> connections = [];
         FormRemoteProcess.TestAccessor.ConnectHost = url =>
         {
@@ -417,20 +416,20 @@ public sealed class RemoteProcessRecoveryTests
         done().Should().BeTrue("the production dialog should finish its command");
     }
 
-    private sealed class ConfirmationHost(bool confirm) : WinFormsShims.IMessageBoxHost
+    private sealed class ConfirmationHost(bool confirm) : IMessageBoxHost
     {
         public int Confirmations { get; private set; }
 
-        public WinFormsShims.DialogResult Show(WinFormsShims.IWin32Window? owner, string? text, string? caption,
-            WinFormsShims.MessageBoxButtons buttons, WinFormsShims.MessageBoxIcon icon, WinFormsShims.MessageBoxDefaultButton defaultButton)
+        public DialogResult Show(IDialogOwner? owner, string? text, string? caption,
+            MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
         {
-            if (owner is FormRemoteProcess && buttons == WinFormsShims.MessageBoxButtons.YesNo)
+            if (owner is FormRemoteProcess && buttons == MessageBoxButtons.YesNo)
             {
                 Confirmations++;
-                return confirm ? WinFormsShims.DialogResult.Yes : WinFormsShims.DialogResult.No;
+                return confirm ? DialogResult.Yes : DialogResult.No;
             }
 
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 

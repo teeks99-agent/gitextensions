@@ -60,7 +60,7 @@ public sealed class CloneAndInitTests
         GitUI.ServiceContainerRegistry.RegisterServices(_serviceContainer);
 
         _messageBoxes = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+        DesktopServices.MessageBoxHost = _messageBoxes;
 
         _workingDirectory = Path.Combine(Path.GetTempPath(), $"GitExtensions.Avalonia.CloneAndInitTests-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_workingDirectory);
@@ -125,12 +125,12 @@ public sealed class CloneAndInitTests
     {
         using FormInit form = new(CreateCommands().Commands, _workingDirectory, gitModuleChanged: null);
         string? selectedPath = cancel ? null : Path.Combine(_workingDirectory, "selected");
-        WinFormsShims.IFolderPicker picker = Substitute.For<WinFormsShims.IFolderPicker>();
+        IFolderPicker picker = Substitute.For<IFolderPicker>();
         picker.PickFolder(form, null).Returns(selectedPath);
-        System.Reflection.FieldInfo pickerField = typeof(WinFormsShims.ShimHost).GetField(
+        System.Reflection.FieldInfo pickerField = typeof(DesktopServices).GetField(
             "_folderPicker", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         object? previousPicker = pickerField.GetValue(null);
-        WinFormsShims.ShimHost.FolderPicker = picker;
+        DesktopServices.FolderPicker = picker;
         try
         {
             form.Show();
@@ -384,14 +384,14 @@ public sealed class CloneAndInitTests
                 }
             }
         });
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         try
         {
             form.ClickControl(init);
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = _messageBoxes;
+            DesktopServices.MessageBoxHost = _messageBoxes;
         }
 
         Directory.Exists(Path.Combine(approved, ".git")).Should().BeTrue();
@@ -1153,28 +1153,28 @@ public sealed class CloneAndInitTests
     }
 
     /// <summary>Answers every message box with its default-affirmative result.</summary>
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
         public bool ConfirmYes { get; set; } = true;
         public int Confirmations { get; private set; }
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            if (buttons is WinFormsShims.MessageBoxButtons.YesNo or WinFormsShims.MessageBoxButtons.YesNoCancel)
+            if (buttons is MessageBoxButtons.YesNo or MessageBoxButtons.YesNoCancel)
             {
                 Confirmations++;
-                return ConfirmYes ? WinFormsShims.DialogResult.Yes : WinFormsShims.DialogResult.No;
+                return ConfirmYes ? DialogResult.Yes : DialogResult.No;
             }
 
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 }

@@ -14,6 +14,7 @@ using CommonTestUtils;
 using GitCommands;
 using GitCommands.Git;
 using GitCommands.UserRepositoryHistory;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitUI;
@@ -22,7 +23,6 @@ using GitUI.CommandsDialogs.BrowseDialog;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -346,10 +346,10 @@ public sealed class HelpInfoDialogsTests
     {
         using AppSettingsTestScope settings = new();
         using FormOpenDirectory form = new(Substitute.For<IGitExecutorProvider>(), currentModule: null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        DesktopServices.MessageBoxHost = messages;
         try
         {
             form.Show();
@@ -365,8 +365,8 @@ public sealed class HelpInfoDialogsTests
             form.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, keySymbol: null);
             Dispatcher.UIThread.RunJobs();
             messages.Received(1).Show(form, "The selected directory is not a valid git repository.",
-                TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error,
-                WinFormsShims.MessageBoxDefaultButton.Button1);
+                TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error,
+                MessageBoxDefaultButton.Button1);
             form.IsVisible.Should().BeTrue();
             directory.IsKeyboardFocusWithin.Should().BeTrue();
         }

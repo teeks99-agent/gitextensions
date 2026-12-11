@@ -31,7 +31,6 @@ using ResourceManager;
 using DrawingColor = System.Drawing.Color;
 using FlowLayoutPanel = GitUI.Compat.WinFormsControls.FlowLayoutPanel;
 using KnownColor = System.Drawing.KnownColor;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -54,7 +53,7 @@ public sealed class RepositoryHostPullRequestTests
     private ServiceContainer _serviceContainer = null!;
     private string _originalApplicationExecutablePath = null!;
     private StubMessageBoxHost _messageBoxHost = null!;
-    private WinFormsShims.IMessageBoxHost? _originalMessageBoxHost;
+    private IMessageBoxHost? _originalMessageBoxHost;
 
     [SetUp]
     public void SetUp()
@@ -79,13 +78,13 @@ public sealed class RepositoryHostPullRequestTests
 
         _originalMessageBoxHost = TryGetMessageBoxHost();
         _messageBoxHost = new StubMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = _messageBoxHost;
+        DesktopServices.MessageBoxHost = _messageBoxHost;
     }
 
     [TearDown]
     public void TearDown()
     {
-        WinFormsShims.ShimHost.MessageBoxHost = _originalMessageBoxHost ?? new StubMessageBoxHost();
+        DesktopServices.MessageBoxHost = _originalMessageBoxHost ?? new StubMessageBoxHost();
         AppSettings.GetTestAccessor().ApplicationExecutablePath = _originalApplicationExecutablePath;
         _serviceContainer.Dispose();
     }
@@ -1183,7 +1182,7 @@ public sealed class RepositoryHostPullRequestTests
             ILockableNotifier notifier = Substitute.For<ILockableNotifier>();
             IGitUICommands commands = CreateCommands(targetModule, notifier);
             commands.StartGitCommandProcessDialog(
-                    Arg.Any<WinFormsShims.IWin32Window>(),
+                    Arg.Any<IDialogOwner>(),
                     Arg.Any<ArgumentString>())
                 .Returns(call => targetModule.GitExecutable.RunCommand(call.ArgAt<ArgumentString>(1)));
             IPullRequestInformation pullRequest = CreatePullRequest(sourceDirectory);
@@ -1219,7 +1218,7 @@ public sealed class RepositoryHostPullRequestTests
             ILockableNotifier notifier = Substitute.For<ILockableNotifier>();
             IGitUICommands commands = CreateCommands(targetModule, notifier);
             commands.StartGitCommandProcessDialog(
-                    Arg.Any<WinFormsShims.IWin32Window>(),
+                    Arg.Any<IDialogOwner>(),
                     Arg.Any<ArgumentString>())
                 .Returns(call => targetModule.GitExecutable.RunCommand(call.ArgAt<ArgumentString>(1)));
             IPullRequestInformation pullRequest = CreatePullRequest(sourceDirectory);
@@ -1254,7 +1253,7 @@ public sealed class RepositoryHostPullRequestTests
         ILockableNotifier notifier = Substitute.For<ILockableNotifier>();
         IGitUICommands commands = CreateCommands(module, notifier);
         commands.StartGitCommandProcessDialog(
-                Arg.Any<WinFormsShims.IWin32Window>(),
+                Arg.Any<IDialogOwner>(),
                 Arg.Any<ArgumentString>())
             .Returns(false);
         using ViewPullRequestsForm form = new(commands, Substitute.For<IRepositoryHostPlugin>());
@@ -1284,7 +1283,7 @@ public sealed class RepositoryHostPullRequestTests
 
         _messageBoxHost.Messages.Should().ContainSingle().Which.Should().Be("add failed");
         commands.DidNotReceive().StartGitCommandProcessDialog(
-            Arg.Any<WinFormsShims.IWin32Window>(),
+            Arg.Any<IDialogOwner>(),
             Arg.Any<ArgumentString>());
         notifier.Received(1).Lock();
         notifier.Received(1).UnLock(false);
@@ -1521,11 +1520,11 @@ public sealed class RepositoryHostPullRequestTests
         }
     }
 
-    private static WinFormsShims.IMessageBoxHost? TryGetMessageBoxHost()
+    private static IMessageBoxHost? TryGetMessageBoxHost()
     {
         try
         {
-            return WinFormsShims.ShimHost.MessageBoxHost;
+            return DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
@@ -1533,20 +1532,20 @@ public sealed class RepositoryHostPullRequestTests
         }
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 }

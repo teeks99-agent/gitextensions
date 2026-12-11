@@ -7,7 +7,6 @@ using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtUtils;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.WorktreeDialog;
 
@@ -197,7 +196,7 @@ public sealed partial class FormCreateWorktree : GitExtensionsDialog
         IGitUICommands commands = UICommands;
         bool created = commands.StartGitCommandProcessDialog(
             this, CreateWorktreeCommand(commands.Module, relativePath.Quote(), newBranchOption));
-        DialogResult = created ? WinFormsShims.DialogResult.OK : WinFormsShims.DialogResult.None;
+        DialogResult = created ? DialogResult.OK : DialogResult.None;
     }
 
     private GitArgumentBuilder CreateWorktreeCommand(IGitModule module, string relativePath, string newBranchOption)

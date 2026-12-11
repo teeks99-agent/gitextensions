@@ -180,7 +180,7 @@ internal sealed class WorktreeTree(TreeNode treeNode, IGitUICommandsSource uiCom
         }
     }
 
-    public void CreateWorktree(IWin32Window owner)
+    public void CreateWorktree(IDialogOwner owner)
     {
         string? mainWorktreePath = GetMainWorktreePath();
         if (UICommands.WorktreeCreate(owner, mainWorktreePath))
@@ -189,7 +189,7 @@ internal sealed class WorktreeTree(TreeNode treeNode, IGitUICommandsSource uiCom
         }
     }
 
-    public void PruneWorktrees(IWin32Window owner)
+    public void PruneWorktrees(IDialogOwner owner)
     {
         if (UICommands.StartCommandLineProcessDialog(owner, command: null, "worktree prune"))
         {
@@ -197,7 +197,7 @@ internal sealed class WorktreeTree(TreeNode treeNode, IGitUICommandsSource uiCom
         }
     }
 
-    public void ManageWorktrees(IWin32Window owner)
+    public void ManageWorktrees(IDialogOwner owner)
     {
         using FormManageWorktree form = new(UICommands);
         form.ShowDialog(owner);

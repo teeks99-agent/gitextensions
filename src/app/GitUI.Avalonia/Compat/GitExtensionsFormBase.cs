@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.Extensibility.Translations.Xliff;
@@ -13,7 +14,6 @@ using GitExtUtils;
 using GitUI.Compat;
 using GitUI.Properties;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace ResourceManager;
 
@@ -24,10 +24,10 @@ namespace ResourceManager;
 /// Deriving from this class requires a call to <see cref="InitializeComplete"/> at
 /// the end of the constructor to initialize translation and accessibility before opening.
 /// </remarks>
-public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Window
+public class GitExtensionsFormBase : Window, ITranslate, IDialogOwner
 {
     private readonly GitExtensionsControlInitialiser _initialiser;
-    private WinFormsShims.DialogResult _dialogResult = WinFormsShims.DialogResult.None;
+    private DialogResult _dialogResult = DialogResult.None;
     private bool _isShownModally;
     private bool _runtimeLoadRaised;
     private bool _disposed;
@@ -64,7 +64,7 @@ public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Win
     ///  is shown modally closes it, and <see cref="ShowDialog"/> returns the assigned value.
     ///  A nested dialog can return after a programmatic close has already ended this form's lifetime.
     /// </summary>
-    public WinFormsShims.DialogResult DialogResult
+    public DialogResult DialogResult
     {
         get => _dialogResult;
         set
@@ -75,7 +75,7 @@ public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Win
             }
 
             _dialogResult = value;
-            if (value is not WinFormsShims.DialogResult.None && _isShownModally)
+            if (value is not DialogResult.None && _isShownModally)
             {
                 Close();
             }
@@ -93,7 +93,7 @@ public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Win
     ///  <see cref="DialogResult"/> there would request another close and re-enter Avalonia's
     ///  closing pipeline.
     /// </remarks>
-    protected void SetDialogResultOnClose(WinFormsShims.DialogResult value)
+    protected void SetDialogResultOnClose(DialogResult value)
         => _dialogResult = value;
 
     /// <summary>The button activated by Enter; mapped to Avalonia's <see cref="Button.IsDefault"/>.</summary>
@@ -139,13 +139,11 @@ public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Win
         }
     }
 
-    nint WinFormsShims.IWin32Window.Handle => TryGetPlatformHandle()?.Handle ?? 0;
-
     /// <summary>
     ///  Shows the window modally with WinForms blocking semantics: the call returns when the
     ///  window closes, pumping the UI with a nested dispatcher frame meanwhile.
     /// </summary>
-    public WinFormsShims.DialogResult ShowDialog(WinFormsShims.IWin32Window? owner = null)
+    public DialogResult ShowDialog(IDialogOwner? owner = null)
         => ModalDialog.Show(owner, async ownerWindow =>
         {
             _isShownModally = true;
@@ -158,7 +156,7 @@ public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Win
             {
                 _isShownModally = false;
             }
-        }, WinFormsShims.DialogResult.Cancel, dialog: this);
+        }, DialogResult.Cancel, dialog: this);
 
     protected override void OnOpened(EventArgs e)
     {

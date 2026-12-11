@@ -7,9 +7,9 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.HelperDialogs;
 
@@ -97,7 +97,7 @@ public partial class FormSelectMultipleBranches : GitExtensionsForm
 
     private void okButton_Click(object? sender, EventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.OK;
+        DialogResult = DialogResult.OK;
         Close();
     }
 

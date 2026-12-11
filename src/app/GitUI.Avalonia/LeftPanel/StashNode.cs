@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Avalonia.Controls;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI.Compat;
 
@@ -36,17 +37,17 @@ internal sealed class StashNode : BaseRevisionNode
     internal override void OnDoubleClick()
         => OpenStash(Owner);
 
-    internal bool OpenStash(IWin32Window owner)
+    internal bool OpenStash(IDialogOwner owner)
     {
         return UICommands.StartStashDialog(owner, manageStashes: true, ObjectId.ToString());
     }
 
-    public void ApplyStash(IWin32Window owner)
+    public void ApplyStash(IDialogOwner owner)
     {
         UICommands.StashApply(owner, ObjectId.ToString());
     }
 
-    public void PopStash(IWin32Window owner)
+    public void PopStash(IDialogOwner owner)
     {
         if (StashSelection.IsCurrent(UICommands.Module, ReflogSelector, ObjectId))
         {
@@ -54,7 +55,7 @@ internal sealed class StashNode : BaseRevisionNode
         }
     }
 
-    public void DropStash(IWin32Window owner)
+    public void DropStash(IDialogOwner owner)
     {
         IGitUICommands commands = UICommands;
         IGitModule module = commands.Module;

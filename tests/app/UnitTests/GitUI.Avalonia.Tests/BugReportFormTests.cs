@@ -77,7 +77,7 @@ public sealed class BugReportFormTests
         using AppSettingsTestScope settings = new();
         using TranslationTestScope translation = new();
         FieldInfo shellField = typeof(WinFormsShims.ShimHost).GetField("_osShell", BindingFlags.Static | BindingFlags.NonPublic)!;
-        FieldInfo messageField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo messageField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? oldShell = shellField.GetValue(null);
         object? oldMessages = messageField.GetValue(null);
         var oldStart = AvaloniaBugReportProcess.TestAccessor.StartProcess;
@@ -96,11 +96,11 @@ public sealed class BugReportFormTests
         string? oldClipboardText = null;
         BugReportForm? activeReport = null;
         int detailCount = 0;
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
         shell.TryLaunch(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.OpenUri).Returns(true);
-        messages.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string>(), Arg.Any<string>(),
-            Arg.Any<WinFormsShims.MessageBoxButtons>(), Arg.Any<WinFormsShims.MessageBoxIcon>(),
-            Arg.Any<WinFormsShims.MessageBoxDefaultButton>()).Returns(WinFormsShims.DialogResult.Yes);
+        messages.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string>(), Arg.Any<string>(),
+            Arg.Any<MessageBoxButtons>(), Arg.Any<MessageBoxIcon>(),
+            Arg.Any<MessageBoxDefaultButton>()).Returns(DialogResult.Yes);
         List<int> exits = [];
         Exception? failure = null;
         DispatcherTimer deadline = new() { Interval = TimeSpan.FromSeconds(20) };
@@ -110,7 +110,7 @@ public sealed class BugReportFormTests
             failure = new AssertionException($"The report action '{action}' did not complete.");
             if (activeReport is not null)
             {
-                activeReport.DialogResult = WinFormsShims.DialogResult.Abort;
+                activeReport.DialogResult = DialogResult.Abort;
                 activeReport.Close();
             }
         };
@@ -173,7 +173,7 @@ public sealed class BugReportFormTests
                             Click(form, form.FindControl<Button>("sendAndQuitButton")!);
                             shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>());
                             messages.Received(1).Show(form, Arg.Is<string>(text => text.Contains("Please provide")), Arg.Any<string>(),
-                                WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error, Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                                MessageBoxButtons.OK, MessageBoxIcon.Error, Arg.Any<MessageBoxDefaultButton>());
                             form.IsVisible.Should().BeTrue();
                             description.Text = "Open the repository, then click Refresh.";
                             reportClipboard = form.Clipboard;
@@ -183,9 +183,9 @@ public sealed class BugReportFormTests
                             string? copied = DispatcherPump.Wait(() => reportClipboard!.TryGetTextAsync());
                             copied.Should().Contain("failure details").And.Contain(description.Text).And.Contain("OS: test");
                             form.IsVisible.Should().BeTrue();
-                            messages.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string>(), Arg.Any<string>(),
-                                WinFormsShims.MessageBoxButtons.YesNo, Arg.Any<WinFormsShims.MessageBoxIcon>(),
-                                Arg.Any<WinFormsShims.MessageBoxDefaultButton>()).Returns(WinFormsShims.DialogResult.No, WinFormsShims.DialogResult.Yes);
+                            messages.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string>(), Arg.Any<string>(),
+                                MessageBoxButtons.YesNo, Arg.Any<MessageBoxIcon>(),
+                                Arg.Any<MessageBoxDefaultButton>()).Returns(DialogResult.No, DialogResult.Yes);
                             Click(form, form.FindControl<Button>("sendAndQuitButton")!);
                             shell.DidNotReceive().TryLaunch(Arg.Any<string>(), Arg.Any<WinFormsShims.OsShellLaunchKind>());
                             form.IsVisible.Should().BeTrue();
@@ -235,7 +235,7 @@ public sealed class BugReportFormTests
                     failure = exception;
                     if (window is BugReportForm reportForm)
                     {
-                        reportForm.DialogResult = WinFormsShims.DialogResult.Abort;
+                        reportForm.DialogResult = DialogResult.Abort;
                     }
 
                     window.Close();
@@ -245,7 +245,7 @@ public sealed class BugReportFormTests
         try
         {
             WinFormsShims.ShimHost.OsShell = shell;
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             GitExtensionsTests.BugReportTestSupport.TaskDialogPresenter = TaskDialog.ShowDialog;
             GitExtensionsTests.BugReportTestSupport.EnvironmentInformationProvider = () => "OS: test";
             GitExtensionsTests.BugReportTestSupport.ExitApplication = exits.Add;

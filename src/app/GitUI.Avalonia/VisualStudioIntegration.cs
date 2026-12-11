@@ -73,7 +73,7 @@ internal static class VisualStudioIntegration
                 {
                     Trace.WriteLine(exception);
 
-                    if (!firstAttempt && !MessageBoxes.ConfirmRetryOpenVisualStudio(form as GitExtensions.Shims.WinForms.IWin32Window))
+                    if (!firstAttempt && !MessageBoxes.ConfirmRetryOpenVisualStudio(form as IDialogOwner))
                     {
                         return;
                     }

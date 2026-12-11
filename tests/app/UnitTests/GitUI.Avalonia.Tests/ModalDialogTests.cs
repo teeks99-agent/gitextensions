@@ -28,7 +28,6 @@ using GitUI.CommandsDialogs.BrowseDialog;
 using GitUI.Compat;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -60,7 +59,7 @@ public sealed class ModalDialogTests
             owner.Hide();
         }
 
-        WinFormsShims.IWin32Window? requestedOwner = ownerKind switch
+        IDialogOwner? requestedOwner = ownerKind switch
         {
             "control" => ownerControl,
             "none" => null,
@@ -79,10 +78,10 @@ public sealed class ModalDialogTests
 
             Click(otherAction);
             clicksWhileModal = otherClicks;
-            dialog.DialogResult = WinFormsShims.DialogResult.OK;
+            dialog.DialogResult = DialogResult.OK;
         });
 
-        dialog.ShowDialog(requestedOwner).Should().Be(WinFormsShims.DialogResult.OK);
+        dialog.ShowDialog(requestedOwner).Should().Be(DialogResult.OK);
         if (ownerKind is "window" or "control")
         {
             actualOwner.Should().BeSameAs(owner);
@@ -108,7 +107,7 @@ public sealed class ModalDialogTests
         Button action = AddAction(dialog, () =>
         {
             dialogClicks++;
-            dialog.DialogResult = WinFormsShims.DialogResult.OK;
+            dialog.DialogResult = DialogResult.OK;
         });
         IPointer? openingPointer = null;
         opener.AddHandler(InputElement.PointerPressedEvent, (_, e) => openingPointer = e.Pointer,
@@ -167,14 +166,14 @@ public sealed class ModalDialogTests
                 Click(modelessAction);
                 firstModal = WindowsCloseRequests.FindModalForm();
                 clicksWhileNested = [ownerClicks, outerClicks, innerClicks, modelessClicks];
-                inner.DialogResult = WinFormsShims.DialogResult.OK;
+                inner.DialogResult = DialogResult.OK;
             });
             inner.ShowDialog(outer);
             Click(ownerAction);
             Click(outerAction);
             Click(modelessAction);
             clicksAfterNested = [ownerClicks, outerClicks, modelessClicks];
-            outer.DialogResult = WinFormsShims.DialogResult.OK;
+            outer.DialogResult = DialogResult.OK;
         });
 
         outer.ShowDialog(owner);
@@ -211,9 +210,9 @@ public sealed class ModalDialogTests
         });
         AvaloniaMessageBoxHost host = new(new ClassicDesktopStyleApplicationLifetime());
 
-        host.Show(owner, "Continue?", "Confirmation", WinFormsShims.MessageBoxButtons.YesNo,
-            WinFormsShims.MessageBoxIcon.Question, WinFormsShims.MessageBoxDefaultButton.Button2)
-            .Should().Be(WinFormsShims.DialogResult.No);
+        host.Show(owner, "Continue?", "Confirmation", MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
+            .Should().Be(DialogResult.No);
         messageBox.Should().NotBeNull();
         closeTarget.Should().BeSameAs(messageBox);
         owner.IsVisible.Should().BeFalse();
@@ -224,9 +223,9 @@ public sealed class ModalDialogTests
             followUps++;
             dialog.AnswerMessageBox(accept: false);
         });
-        host.Show(owner, "Try again?", "Confirmation", WinFormsShims.MessageBoxButtons.YesNo,
-            WinFormsShims.MessageBoxIcon.Question, WinFormsShims.MessageBoxDefaultButton.Button2)
-            .Should().Be(WinFormsShims.DialogResult.No);
+        host.Show(owner, "Try again?", "Confirmation", MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
+            .Should().Be(DialogResult.No);
         followUps.Should().Be(0);
     }
 
@@ -325,7 +324,7 @@ public sealed class ModalDialogTests
             textWhileModal = editor.Text;
             keysWhileModal = keys;
             dialogHadFocus = dialogEditor.IsFocused;
-            dialog.DialogResult = WinFormsShims.DialogResult.OK;
+            dialog.DialogResult = DialogResult.OK;
         });
 
         dialog.ShowDialog(owner);
@@ -358,7 +357,7 @@ public sealed class ModalDialogTests
         Dispatcher.UIThread.Post(() =>
         {
             owner.KeyPress(Key.O, RawInputModifiers.Alt, PhysicalKey.O, "o");
-            dialog.DialogResult = WinFormsShims.DialogResult.OK;
+            dialog.DialogResult = DialogResult.OK;
         });
 
         dialog.ShowDialog(owner);
@@ -390,7 +389,7 @@ public sealed class ModalDialogTests
         Dispatcher.UIThread.Post(() =>
         {
             during = Drop(owner, target);
-            dialog.DialogResult = WinFormsShims.DialogResult.OK;
+            dialog.DialogResult = DialogResult.OK;
         });
 
         dialog.ShowDialog(owner);
@@ -432,7 +431,7 @@ public sealed class ModalDialogTests
         {
             states = [normal.IsEffectivelyEnabled, normal.Classes.Contains(":disabled"), disabled.IsEffectivelyEnabled, disabled.Classes.Contains(":disabled")];
             during = CaptureFrame(owner);
-            dialog.DialogResult = WinFormsShims.DialogResult.OK;
+            dialog.DialogResult = DialogResult.OK;
         });
 
         dialog.ShowDialog(owner);
@@ -485,7 +484,7 @@ public sealed class ModalDialogTests
             }
 
             clicksWhileModal = clicks;
-            dialog.DialogResult = WinFormsShims.DialogResult.OK;
+            dialog.DialogResult = DialogResult.OK;
         });
 
         dialog.ShowDialog(popupOwner);
@@ -502,7 +501,7 @@ public sealed class ModalDialogTests
     [AvaloniaTest]
     [TestCase(false)]
     [TestCase(true)]
-    public void Shim_dialog_should_block_visible_windows_until_dismissed(bool taskDialog)
+    public void Dialog_should_block_visible_windows_until_dismissed(bool taskDialog)
     {
         const string title = "Modal test";
         using TestForm other = new();
@@ -522,13 +521,12 @@ public sealed class ModalDialogTests
         other.Show();
         if (taskDialog)
         {
-            AvaloniaTaskDialogHost host = new();
-            _ = DispatcherPump.Wait(() => host.ShowDialogAsync(new() { Caption = title, AllowCancel = true }));
+            _ = TaskDialog.ShowDialog(owner: null, new TaskDialogPage { Caption = title, AllowCancel = true });
         }
         else
         {
             AvaloniaMessageBoxHost host = new(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
-            host.Show(null, "Message", title, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.None, WinFormsShims.MessageBoxDefaultButton.Button1);
+            host.Show(null, "Message", title, MessageBoxButtons.OK, MessageBoxIcon.None, MessageBoxDefaultButton.Button1);
         }
 
         clicks.Should().Be(0);
@@ -720,9 +718,8 @@ public sealed class ModalDialogTests
             => (RawDragEvent)Activator.CreateInstance(typeof(RawDragEvent), device, type, root, point, data, DragDropEffects.Copy, RawInputModifiers.None)!;
     }
 
-    private sealed class OwnerControl : Decorator, WinFormsShims.IWin32Window
+    private sealed class OwnerControl : Decorator, IDialogOwner
     {
-        public nint Handle => 0;
     }
 
     private sealed class TestForm : GitExtensionsFormBase

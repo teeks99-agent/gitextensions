@@ -18,7 +18,6 @@ using GitUI.Shells;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -403,22 +402,22 @@ public sealed class TerminalLauncherTests
         provider.GetShell(BashShell.ShellName).Returns(shell);
         ToolsToolStripMenuItem menu = CreateToolsMenu(launcher, provider);
         MenuItem item = menu.GetTestAccessor().GitBashMenuItem;
-        WinFormsShims.IMessageBoxHost? previous;
+        IMessageBoxHost? previous;
         try
         {
-            previous = WinFormsShims.ShimHost.MessageBoxHost;
+            previous = DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
             previous = null;
         }
 
-        WinFormsShims.IMessageBoxHost messageBoxes = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messageBoxes = Substitute.For<IMessageBoxHost>();
         string? message = null;
-        messageBoxes.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Do<string?>(value => message = value), Arg.Any<string?>(),
-            Arg.Any<WinFormsShims.MessageBoxButtons>(), Arg.Any<WinFormsShims.MessageBoxIcon>(), Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
-            .Returns(WinFormsShims.DialogResult.OK);
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxes;
+        messageBoxes.Show(Arg.Any<IDialogOwner?>(), Arg.Do<string?>(value => message = value), Arg.Any<string?>(),
+            Arg.Any<MessageBoxButtons>(), Arg.Any<MessageBoxIcon>(), Arg.Any<MessageBoxDefaultButton>())
+            .Returns(DialogResult.OK);
+        DesktopServices.MessageBoxHost = messageBoxes;
         try
         {
             item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
@@ -436,7 +435,7 @@ public sealed class TerminalLauncherTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previous!;
+            DesktopServices.MessageBoxHost = previous!;
         }
     }
 

@@ -5,7 +5,6 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using GitExtensions.Platform;
-using GitExtensions.Shims.WinForms;
 using GitUI.CommandsDialogs;
 using GitUI.Compat;
 using GitUI.Editor;

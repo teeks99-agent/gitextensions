@@ -924,13 +924,13 @@ public sealed class RebaseTests
         if (cancelFirstClose)
         {
             form.IsVisible.Should().BeTrue();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+            form.DialogResult.Should().Be(DialogResult.None);
             form.SelectedRevision!.ObjectId.Should().Be(other);
             ok.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         }
 
         form.IsVisible.Should().BeFalse();
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
         form.SelectedRevision!.ObjectId.Should().Be(cancelFirstClose ? other : approved);
     }
 

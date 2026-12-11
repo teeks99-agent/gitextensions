@@ -22,6 +22,7 @@ using Avalonia.VisualTree;
 using CommonTestUtils;
 using GitCommands;
 using GitCommands.Settings;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitExtUtils.GitUI.Theming;
@@ -1836,12 +1837,12 @@ public sealed class FileStatusListTests
                 Dispatcher.UIThread.Post(ignoreDialog.Close, DispatcherPriority.Background);
             }
         });
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             window.Show();
             Dispatcher.UIThread.RunJobs();
             control.SelectedGitItem = changes.Single(change => change.Name == selectedName);
@@ -1854,10 +1855,10 @@ public sealed class FileStatusListTests
 
             ignoreEditorOpened.Should().BeFalse();
             File.Exists(Path.Combine(module.WorkingDir, ".gitignore")).Should().BeFalse();
-            messages.Received(1).Show(Arg.Any<WinFormsShims.IWin32Window?>(),
+            messages.Received(1).Show(Arg.Any<IDialogOwner?>(),
                 Arg.Is<string>(text => text.Contains("line breaks", StringComparison.Ordinal)),
-                Arg.Any<string?>(), WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error,
-                Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                Arg.Any<string?>(), MessageBoxButtons.OK, MessageBoxIcon.Error,
+                Arg.Any<MessageBoxDefaultButton>());
         }
         finally
         {
@@ -2142,16 +2143,16 @@ public sealed class FileStatusListTests
         GitItemStatus other = new(otherName) { IsNew = true, Staged = StagedStatus.Index };
         control.SetDiffs(new GitRevision(repository.Module.GetCurrentCheckout()), new GitRevision(ObjectId.IndexId), [selected, other]);
         Window window = new() { Width = 360, Height = 240, Content = control };
-        FieldInfo messageHostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo messageHostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = messageHostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        messages.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string?>(), Arg.Any<string?>(),
-                WinFormsShims.MessageBoxButtons.YesNo, Arg.Any<WinFormsShims.MessageBoxIcon>(), Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
-            .Returns(WinFormsShims.DialogResult.Yes);
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        messages.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string?>(), Arg.Any<string?>(),
+                MessageBoxButtons.YesNo, Arg.Any<MessageBoxIcon>(), Arg.Any<MessageBoxDefaultButton>())
+            .Returns(DialogResult.Yes);
 
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             window.Show();
             Dispatcher.UIThread.RunJobs();
             control.SelectedGitItem = selected;
@@ -2206,21 +2207,21 @@ public sealed class FileStatusListTests
         GitRevision index = new(ObjectId.IndexId);
         control.SetDiffs(staged ? head : index, staged ? index : new GitRevision(ObjectId.WorkTreeId), [item]);
         Window window = new() { Width = 360, Height = 240, Content = control };
-        FieldInfo messageHostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo messageHostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = messageHostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        messages.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string?>(), Arg.Any<string?>(),
-                WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Warning, Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        messages.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string?>(), Arg.Any<string?>(),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, Arg.Any<MessageBoxDefaultButton>())
             .Returns(_ =>
             {
                 File.Delete(selectedPath);
                 Directory.CreateDirectory(selectedPath);
                 File.WriteAllText(unreviewed, "unreviewed contents");
-                return WinFormsShims.DialogResult.Yes;
+                return DialogResult.Yes;
             });
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             window.Show();
             Dispatcher.UIThread.RunJobs();
             control.SelectedGitItem = item;
@@ -2235,10 +2236,10 @@ public sealed class FileStatusListTests
             File.ReadAllText(unreviewed).Should().Be("unreviewed contents");
             module.GitExecutable.GetOutput("diff --cached --name-only -z")
                 .Split('\0', StringSplitOptions.RemoveEmptyEntries).Should().Equal(staged ? [name] : Array.Empty<string>());
-            messages.Received(1).Show(Arg.Any<WinFormsShims.IWin32Window?>(),
+            messages.Received(1).Show(Arg.Any<IDialogOwner?>(),
                 Arg.Is<string?>(text => text != null && text.Contains(selectedPath, StringComparison.Ordinal)),
-                Arg.Any<string?>(), WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error,
-                Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                Arg.Any<string?>(), MessageBoxButtons.OK, MessageBoxIcon.Error,
+                Arg.Any<MessageBoxDefaultButton>());
         }
         finally
         {
@@ -2276,9 +2277,9 @@ public sealed class FileStatusListTests
         GitItemStatus item = new(oldName) { IsChanged = true, IsTracked = true, Staged = StagedStatus.WorkTree };
         control.SetDiffs(new GitRevision(ObjectId.IndexId), new GitRevision(ObjectId.WorkTreeId), [item]);
         using InitializedTestForm window = new() { Width = 360, Height = 240, Content = control };
-        FieldInfo host = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo host = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = host.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
         List<string?> prompts = [];
         using IDisposable observer = Window.WindowOpenedEvent.AddClassHandler<GitUI.ScriptsEngine.SimplePrompt>((prompt, _) =>
             Dispatcher.UIThread.Post(() =>
@@ -2301,7 +2302,7 @@ public sealed class FileStatusListTests
             }));
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             window.Show();
             Dispatcher.UIThread.RunJobs();
             control.SelectedGitItem = item;
@@ -2314,9 +2315,9 @@ public sealed class FileStatusListTests
 
             string[] expectedPrompts = scenario == "retry" ? [oldName, existing] : [oldName];
             prompts.Should().Equal(expectedPrompts);
-            messages.Received(scenario == "retry" ? 1 : 0).Show(Arg.Any<WinFormsShims.IWin32Window?>(),
-                Arg.Any<string?>(), Arg.Any<string?>(), WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error,
-                Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+            messages.Received(scenario == "retry" ? 1 : 0).Show(Arg.Any<IDialogOwner?>(),
+                Arg.Any<string?>(), Arg.Any<string?>(), MessageBoxButtons.OK, MessageBoxIcon.Error,
+                Arg.Any<MessageBoxDefaultButton>());
             File.Exists(sourcePath).Should().BeFalse();
             File.ReadAllText(Path.Combine(module.WorkingDir, newName)).Should().Be("approved file updated");
             File.ReadAllText(Path.Combine(module.WorkingDir, existing)).Should().Be("existing destination");
@@ -2610,21 +2611,21 @@ public sealed class FileStatusListTests
         GitItemStatus other = new(otherName) { Staged = StagedStatus.WorkTree, IsNew = true };
         control.SetDiffs(new GitRevision(ObjectId.IndexId), new GitRevision(ObjectId.WorkTreeId), [selected, other]);
         Window window = new() { Width = 640, Height = 360, Content = control };
-        FieldInfo messageBoxHostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
-        WinFormsShims.IMessageBoxHost? previousHost = (WinFormsShims.IMessageBoxHost?)messageBoxHostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messageHost = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        FieldInfo messageBoxHostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost? previousHost = (IMessageBoxHost?)messageBoxHostField.GetValue(null);
+        IMessageBoxHost messageHost = Substitute.For<IMessageBoxHost>();
         TaskCompletionSource<(string? Caption, string? Text)> notice = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        messageHost.Show(Arg.Any<WinFormsShims.IWin32Window?>(), Arg.Any<string?>(), Arg.Any<string?>(),
-                WinFormsShims.MessageBoxButtons.OK, Arg.Any<WinFormsShims.MessageBoxIcon>(), Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
+        messageHost.Show(Arg.Any<IDialogOwner?>(), Arg.Any<string?>(), Arg.Any<string?>(),
+                MessageBoxButtons.OK, Arg.Any<MessageBoxIcon>(), Arg.Any<MessageBoxDefaultButton>())
             .Returns(call =>
             {
                 notice.TrySetResult((call.ArgAt<string?>(2), call.ArgAt<string?>(1)));
-                return WinFormsShims.DialogResult.OK;
+                return DialogResult.OK;
             });
 
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messageHost;
+            DesktopServices.MessageBoxHost = messageHost;
             window.Show();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
@@ -2663,7 +2664,7 @@ public sealed class FileStatusListTests
         {
             control.FindControl<ContextMenu>("ItemContextMenu")!.Close();
             window.Close();
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
         }
     }
 

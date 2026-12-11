@@ -35,7 +35,6 @@ using Microsoft.VisualStudio.Threading;
 using ResourceManager;
 using ResourceManager.Hotkey;
 using Color = System.Drawing.Color;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.Editor;
 
@@ -1212,7 +1211,7 @@ public partial class FileViewer : GitModuleControl
                 // Avalonia needs the owner dispatcher to present a modal message from a file load.
                 await InvokeOnOwnerMainThreadAsync(() => MessageBoxes.Show(
                     this, $"{ex.Message}{Environment.NewLine}{fullPath}", TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error), cancellationToken);
+                    MessageBoxButtons.OK, MessageBoxIcon.Error), cancellationToken);
             }
 
             // If the file does not exist, it doesn't matter what size we
@@ -2010,8 +2009,8 @@ public partial class FileViewer : GitModuleControl
                 GetOwner(),
                 $"{output}{Environment.NewLine}{Environment.NewLine}{Encoding.GetString(patch)}",
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
         else if (!result.ExitedSuccessfully
                  || output.StartsWith("error: ", StringComparison.Ordinal)
@@ -2177,7 +2176,7 @@ public partial class FileViewer : GitModuleControl
     {
         using FormGoToLine formGoToLine = new();
         formGoToLine.SetMaxLineNumber(MaxLineNumber);
-        if (formGoToLine.ShowDialog(ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window) == WinFormsShims.DialogResult.OK)
+        if (formGoToLine.ShowDialog(ApplicationForms.FindTopLevel(this) as IDialogOwner) == DialogResult.OK)
         {
             GoToLine(formGoToLine.GetLineNumber());
         }
@@ -2853,8 +2852,8 @@ public partial class FileViewer : GitModuleControl
     /// <summary>Gets the number of document lines.</summary>
     public int TotalNumberOfLines => internalFileViewer.TotalNumberOfLines;
 
-    private WinFormsShims.IWin32Window? GetOwner()
-        => ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window;
+    private IDialogOwner? GetOwner()
+        => ApplicationForms.FindTopLevel(this) as IDialogOwner;
 
     /// <summary>
     ///  Focuses the text editor hosted by this viewer.

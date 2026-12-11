@@ -172,7 +172,7 @@ internal sealed class WorkingDirectoryToolStripSplitButton : IconSplitButton, IT
                 {
                     using (FormRecentReposSettings frm = new())
                     {
-                        frm.ShowDialog((button._contentOwner ?? ActiveOrOpenForm) as GitExtensions.Shims.WinForms.IWin32Window);
+                        frm.ShowDialog((button._contentOwner ?? ActiveOrOpenForm) as IDialogOwner);
                     }
 
                     _repositoryHistoryUIService.Invalidate();

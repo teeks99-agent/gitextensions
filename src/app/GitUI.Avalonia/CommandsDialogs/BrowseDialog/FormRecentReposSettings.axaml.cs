@@ -19,7 +19,6 @@ using GitUI.Theming;
 using Microsoft;
 using DrawingColor = System.Drawing.Color;
 using KnownColor = System.Drawing.KnownColor;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.BrowseDialog;
 
@@ -257,11 +256,11 @@ public partial class FormRecentReposSettings : GitExtensionsForm
     private void Ok_Click(object? sender, EventArgs e)
     {
         SaveSettings();
-        DialogResult = WinFormsShims.DialogResult.OK;
+        DialogResult = DialogResult.OK;
     }
 
     private void Abort_Click(object? sender, EventArgs e)
-        => DialogResult = WinFormsShims.DialogResult.Cancel;
+        => DialogResult = DialogResult.Cancel;
 
     private void contextMenuStrip1_Opening(object? sender, CancelEventArgs e)
     {

@@ -14,7 +14,6 @@ using GitExtensions.Platform.Git;
 using GitExtUtils;
 using GitUI.Compat;
 using Microsoft;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.ConsoleEmulation.PlainText;
 
@@ -343,7 +342,7 @@ public sealed class PlainTextConsoleCommandRunner : UserControl, IPlainTextConso
         }
         catch (Exception ex)
         {
-            MessageBoxes.ShowError(ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window, ex.Message);
+            MessageBoxes.ShowError(ApplicationForms.FindTopLevel(this) as IDialogOwner, ex.Message);
         }
     }
 

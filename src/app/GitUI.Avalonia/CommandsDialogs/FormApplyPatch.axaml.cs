@@ -8,7 +8,6 @@ using GitExtensions.Extensibility.Git;
 using GitUI.Compat;
 using GitUI.HelperDialogs;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -220,8 +219,8 @@ public partial class FormApplyPatch : GitModuleForm
                 this,
                 _noFileSelectedText.Text,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 

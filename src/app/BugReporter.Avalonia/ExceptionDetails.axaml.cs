@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using BugReporter.Serialization;
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using ToolTip = GitUI.Compat.Components.ToolTip;
 
@@ -157,7 +158,7 @@ internal partial class ExceptionDetails : UserControl
         if (exceptionDetailsListView.SelectedItem is KeyValuePair<string, string> selected)
         {
             using ExceptionDetailView detailView = new();
-            detailView.ShowDialog(selected.Key, selected.Value, ApplicationForms.FindTopLevel(this) as IWin32Window);
+            detailView.ShowDialog(selected.Key, selected.Value, ApplicationForms.FindTopLevel(this) as IDialogOwner);
         }
     }
 

@@ -6,6 +6,7 @@ using GitCommands;
 using GitCommands.Config;
 using GitCommands.Remotes;
 using GitCommands.Settings;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.BuildServerIntegration;
 using GitExtensions.Extensibility.Configurations;
 using GitExtensions.Extensibility.Git;
@@ -316,7 +317,7 @@ public sealed class BuildServerWatcher : IBuildServerWatcher, IDisposable
         {
             BuildServerCredentials = buildServerCredentials,
         };
-        WinFormsShims.IWin32Window? owner = ApplicationForms.FindTopLevel(_revisionGrid) as WinFormsShims.IWin32Window;
+        IDialogOwner? owner = ApplicationForms.FindTopLevel(_revisionGrid) as IDialogOwner;
         return form.ShowDialog(owner) == DialogResult.OK ? form.BuildServerCredentials : null;
     }
 
@@ -420,7 +421,7 @@ public sealed class BuildServerWatcher : IBuildServerWatcher, IDisposable
                     if (watcher.IsCurrent)
                     {
                         _revisionGrid.UICommands.StartPluginSettingsDialog(
-                            ApplicationForms.FindTopLevel(_revisionGridView) as WinFormsShims.IWin32Window);
+                            ApplicationForms.FindTopLevel(_revisionGridView) as IDialogOwner);
                     }
                 }),
                 objectId => watcher.IsCurrent && _revisionGridInfo.GetRevision(objectId) is not null);

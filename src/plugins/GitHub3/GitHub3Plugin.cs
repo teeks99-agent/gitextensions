@@ -236,7 +236,7 @@ public class GitHub3Plugin : GitPluginBase, IRepositoryHostPlugin, IGitPluginFor
         }
         else
         {
-            MessageBoxes.ShowError(args.OwnerForm, _tokenAlreadyExist.Text, _error.Text);
+            MessageBoxes.ShowError(args.Owner, _tokenAlreadyExist.Text, _error.Text);
         }
 
         return false;

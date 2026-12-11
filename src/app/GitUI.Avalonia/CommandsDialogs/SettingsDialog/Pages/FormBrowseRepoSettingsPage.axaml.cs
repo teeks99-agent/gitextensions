@@ -2,13 +2,13 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Settings;
 using GitUI.Compat;
 using GitUI.Hotkey;
 using GitUI.Shells;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 
@@ -124,7 +124,7 @@ public partial class FormBrowseRepoSettingsPage : SettingsPageWithHeader
             return;
         }
 
-        MessageBoxes.ShellNotFound(ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window);
+        MessageBoxes.ShellNotFound(ApplicationForms.FindTopLevel(this) as IDialogOwner);
         cboTerminal.SelectedIndex = _cboTerminalPreviousIndex;
     }
 

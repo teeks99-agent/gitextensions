@@ -10,7 +10,6 @@ using GitUI.Infrastructure;
 using GitUI.ScriptsEngine;
 using Microsoft;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -159,8 +158,8 @@ public sealed partial class FormDeleteRemoteBranch : GitExtensionsDialog
                 MessageBoxes.Show(this,
                                   $"Git cannot identify a single remote for '{ambiguousBranch.Name}'.",
                                   _deleteRemoteBranchesCaption.Text,
-                                  WinFormsShims.MessageBoxButtons.OK,
-                                  WinFormsShims.MessageBoxIcon.Error);
+                                  MessageBoxButtons.OK,
+                                  MessageBoxIcon.Error);
                 return;
             }
 
@@ -187,9 +186,9 @@ public sealed partial class FormDeleteRemoteBranch : GitExtensionsDialog
                 if (MessageBoxes.Show(this,
                                     _confirmDeleteUnmergedRemoteBranchMessage.Text,
                                     _deleteRemoteBranchesCaption.Text,
-                                    WinFormsShims.MessageBoxButtons.YesNo,
-                                    WinFormsShims.MessageBoxIcon.Question,
-                                    WinFormsShims.MessageBoxDefaultButton.Button2) != WinFormsShims.DialogResult.Yes)
+                                    MessageBoxButtons.YesNo,
+                                    MessageBoxIcon.Question,
+                                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 {
                     return;
                 }

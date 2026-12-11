@@ -25,7 +25,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -163,7 +162,7 @@ public sealed class BranchOperationsTests
 
         using FormDeleteRemoteBranch form = new(commands, reviewed.Name);
         BranchWorkflowTestSupport.DeleteRemoteAccessor accessor = form.GetTestAccessor();
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? originalHost = hostField.GetValue(null);
         int confirmations = 0;
         using IDisposable modal = DialogTestSupport.OnMessageBoxOpened(dialog =>
@@ -179,7 +178,7 @@ public sealed class BranchOperationsTests
             }
         });
 
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         try
         {
             form.Show();
@@ -269,7 +268,7 @@ public sealed class BranchOperationsTests
         commands.GetService(typeof(IConsoleEmulatorsRegistry)).Returns(registry);
         commands.GetService(typeof(IScriptsRunner)).Returns(scripts);
         List<string[]> offered = [];
-        commands.StartDeleteBranchDialog(Arg.Any<GitExtensions.Shims.WinForms.IWin32Window>(), Arg.Do<IEnumerable<string>>(names => offered.Add([.. names])))
+        commands.StartDeleteBranchDialog(Arg.Any<IDialogOwner>(), Arg.Do<IEnumerable<string>>(names => offered.Add([.. names])))
             .Returns(true);
 
         using FormDeleteRemoteBranch form = new(commands, string.Empty);
@@ -439,9 +438,9 @@ public sealed class BranchOperationsTests
             return true;
         }, TimeSpan.FromMilliseconds(20));
 
-        FieldInfo messageBoxHostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo messageBoxHostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousMessageBoxHost = messageBoxHostField.GetValue(null);
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         try
         {
             form.Show();

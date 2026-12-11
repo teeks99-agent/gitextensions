@@ -1,6 +1,6 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Platform.Storage;
-using GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using GitUI.Infrastructure;
 
@@ -14,7 +14,7 @@ public static class BrowseForPrivateKey
     /// <summary>
     /// Prompts the user to browse for a key, and attempts to load it. Returns the path to the key, if successful.
     /// </summary>
-    public static string? BrowseAndLoad(IWin32Window parent)
+    public static string? BrowseAndLoad(IDialogOwner parent)
     {
         string? sshKeyFile = Browse(parent);
         if (!string.IsNullOrEmpty(sshKeyFile))
@@ -31,7 +31,7 @@ public static class BrowseForPrivateKey
     /// <summary>
     /// Prompts the user to browse for a key. Returns the path chosen, or null.
     /// </summary>
-    public static string? Browse(IWin32Window parent)
+    public static string? Browse(IDialogOwner parent)
     {
         // Avalonia exposes the picker asynchronously through the owning top level.
         return DispatcherPump.Wait(async () =>

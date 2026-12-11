@@ -2804,7 +2804,7 @@ public sealed class FormBrowseTests
             AppSettings.RenderGraphWithDiagonals.Value.Should().Be(updated[1] == true);
             AppSettings.StraightenGraphDiagonals.Value.Should().Be(updated[2] == true);
             form.ClickControl(form.FindControl<Button>("buttonOk")!);
-        })).Should().Be(WinFormsShims.DialogResult.OK);
+        })).Should().Be(DialogResult.OK);
 
         (await OpenAsync((form, page) =>
         {
@@ -2816,9 +2816,9 @@ public sealed class FormBrowseTests
 
             form.ClickControl(form.FindControl<Button>("buttonCancel")!);
             return Task.CompletedTask;
-        })).Should().NotBe(WinFormsShims.DialogResult.OK);
+        })).Should().NotBe(DialogResult.OK);
 
-        async Task<WinFormsShims.DialogResult> OpenAsync(Func<FormSettings, DetailedSettingsPage, Task> input)
+        async Task<DialogResult> OpenAsync(Func<FormSettings, DetailedSettingsPage, Task> input)
         {
             TaskCompletionSource completion = new();
             using IDisposable opened = Window.WindowOpenedEvent.AddClassHandler<FormSettings>((form, args) =>
@@ -2867,7 +2867,7 @@ public sealed class FormBrowseTests
 
                 return false;
             }, TimeSpan.FromSeconds(20));
-            WinFormsShims.DialogResult result = FormSettings.ShowSettingsDialog(commands, owner, reference);
+            DialogResult result = FormSettings.ShowSettingsDialog(commands, owner, reference);
             await completion.Task.WaitAsync(TimeSpan.FromSeconds(20));
             return result;
         }
@@ -4862,7 +4862,7 @@ public sealed class FormBrowseTests
                                 dialog.ClickControl(accepted ? ok : cancel);
                             }
 
-                            dialog.DialogResult.Should().Be(accepted ? WinFormsShims.DialogResult.OK : WinFormsShims.DialogResult.Cancel);
+                            dialog.DialogResult.Should().Be(accepted ? DialogResult.OK : DialogResult.Cancel);
                             droveDialog = true;
                         }
                         catch (Exception e)
@@ -7047,7 +7047,7 @@ public sealed class FormBrowseTests
             managerItem.Header.Should().Be(StartupPhaseExports.Other.Name);
             managerItem.Icon.Should().BeOfType<Image>().Which.Source.Should().BeSameAs(ImageResourceLoader.Load(TestImageResources.Plugin));
             managerItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            StartupPhaseExports.Other.Received(1).Execute(Arg.Is<GitUIEventArgs>(args => ReferenceEquals(args.OwnerForm, form)));
+            StartupPhaseExports.Other.Received(1).Execute(Arg.Is<GitUIEventArgs>(args => ReferenceEquals(args.Owner, form)));
             PluginRegistry.GitHosters.Should().ContainSingle().Which.Should().BeSameAs(StartupPhaseExports.Hoster);
             StartupPhaseExports.Hoster.Received(1).Register(form.UICommands);
             StartupPhaseExports.Other.Received(1).Register(form.UICommands);
@@ -14094,17 +14094,17 @@ public sealed class FormBrowseTests
             module.GitExecutable.RunCommand(new GitArgumentBuilder("branch") { selectedName }).Should().BeTrue();
         }
 
-        WinFormsShims.IMessageBoxHost? previousHost;
+        IMessageBoxHost? previousHost;
         try
         {
-            previousHost = WinFormsShims.ShimHost.MessageBoxHost;
+            previousHost = DesktopServices.MessageBoxHost;
         }
         catch (InvalidOperationException)
         {
             previousHost = null;
         }
 
-        WinFormsShims.IMessageBoxHost messageBoxes = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messageBoxes = Substitute.For<IMessageBoxHost>();
         GitUICommands commands = new(_serviceContainer, module);
         using FormBrowse? browse = fromRevisionGrid ? new(commands, new BrowseArguments()) : null;
         using FormDiff? initialDiff = fromRevisionGrid ? null : new(commands, first, head, "Base", "Compare");
@@ -14204,7 +14204,7 @@ public sealed class FormBrowseTests
             openedPicker?.Close();
         };
 
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxes;
+        DesktopServices.MessageBoxHost = messageBoxes;
         try
         {
             if (browse is not null)
@@ -14258,9 +14258,9 @@ public sealed class FormBrowseTests
                     result,
                     "No revision found.",
                     "Cannot find revision",
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error,
-                    Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error,
+                    Arg.Any<MessageBoxDefaultButton>());
                 return;
             }
 
@@ -14285,7 +14285,7 @@ public sealed class FormBrowseTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
             deadline.Stop();
             openedPicker?.Close();
             openedDiff?.Close();

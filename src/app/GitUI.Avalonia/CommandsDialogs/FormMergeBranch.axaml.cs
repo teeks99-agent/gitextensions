@@ -12,7 +12,6 @@ using GitUI.HelperDialogs;
 using GitUI.ScriptsEngine;
 using GitUIPluginInterfaces;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Xml;
 using System.Xml.Serialization;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using ResourceManager;
 
@@ -52,7 +53,7 @@ internal sealed partial class ScriptsManager : IScriptsManager, IScriptsRunner
     }
 
     public bool RunEventScripts<THostForm>(ScriptEvent scriptEvent, THostForm form)
-        where THostForm : IGitModuleForm, IScriptOptionsForm, IWin32Window
+        where THostForm : IGitModuleForm, IScriptOptionsForm, IDialogOwner
     {
         foreach (ScriptInfo script in GetScripts().Where(scriptInfo => scriptInfo.Enabled && scriptInfo.OnEvent == scriptEvent))
         {
@@ -66,7 +67,7 @@ internal sealed partial class ScriptsManager : IScriptsManager, IScriptsRunner
         return true;
     }
 
-    public bool RunScript(ScriptInfo scriptInfo, IWin32Window owner, IGitUICommands commands, IScriptOptionsProvider scriptOptionsProvider)
+    public bool RunScript(ScriptInfo scriptInfo, IDialogOwner owner, IGitUICommands commands, IScriptOptionsProvider scriptOptionsProvider)
     {
         return ScriptRunner.RunScript(scriptInfo, owner, commands, scriptOptionsProvider);
     }

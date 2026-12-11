@@ -25,7 +25,6 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -677,7 +676,7 @@ public sealed class SubmodulesTests
         using ServiceContainer services = new();
         using FormSubmodules form = new(new GitUICommands(services, module));
         FormSubmodulesTestSupport.Accessor accessor = form.GetTestAccessor();
-        FieldInfo host = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)
+        FieldInfo host = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)
             ?? throw new AssertionException("The shim message host is required for the actual confirmation.");
         object? previousHost = host.GetValue(null);
         int confirmations = 0;
@@ -712,7 +711,7 @@ public sealed class SubmodulesTests
 
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
+            DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
             form.Show();
             Dispatcher.UIThread.RunJobs();
             using CancellationTokenSource loadDeadline = new(TimeSpan.FromSeconds(30));
@@ -882,7 +881,7 @@ public sealed class SubmodulesTests
         form.ClickControl(controls.Pull);
 
         firstCommands.Received(1).StartPullDialog(form);
-        laterCommands.DidNotReceive().StartPullDialog(Arg.Any<WinFormsShims.IWin32Window>());
+        laterCommands.DidNotReceive().StartPullDialog(Arg.Any<IDialogOwner>());
         form.IsVisible.Should().Be(!close);
         if (!close)
         {

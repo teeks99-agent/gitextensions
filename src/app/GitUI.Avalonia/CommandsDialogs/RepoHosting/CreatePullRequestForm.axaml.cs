@@ -9,7 +9,6 @@ using GitExtUtils;
 using GitExtUtils.GitUI;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.RepoHosting;
 
@@ -148,8 +147,8 @@ public partial class CreatePullRequestForm : GitModuleForm
                     this,
                     _strFailedToCreatePullRequest.Text + Environment.NewLine + _strPleaseCloneGitHubRep.Text,
                     string.Empty,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
                 Dispatcher.UIThread.Post(Close);
                 return;
             }
@@ -209,8 +208,8 @@ public partial class CreatePullRequestForm : GitModuleForm
                     this,
                     _strFailedToLoadTemplate.Text + Environment.NewLine + ex.Message,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }
@@ -324,8 +323,8 @@ public partial class CreatePullRequestForm : GitModuleForm
                     this,
                     string.Format(TranslatedStrings.RemoteInError, ex.Message, remote.DisplayData),
                     _strRemoteFailToLoadBranches.Text,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }
@@ -401,8 +400,8 @@ public partial class CreatePullRequestForm : GitModuleForm
                 this,
                 _strYouMustSpecifyATitle.Text,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 
@@ -441,8 +440,8 @@ public partial class CreatePullRequestForm : GitModuleForm
                 this,
                 _strDone.Text,
                 _strPullRequest.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Information);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
             Dispatcher.UIThread.Post(Close);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -459,8 +458,8 @@ public partial class CreatePullRequestForm : GitModuleForm
                     this,
                     _strFailedToCreatePullRequest.Text + Environment.NewLine + ex.Message,
                     TranslatedStrings.Error,
-                    WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Error);
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }

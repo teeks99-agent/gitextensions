@@ -24,7 +24,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -115,8 +114,8 @@ public sealed class RevisionGridContextSourceActionTests
         fixture.AssertMenu("applyStashToolStripMenuItem", true);
         fixture.Item("applyStashToolStripMenuItem").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
-        fixture.Commands.Received(1).StashApply(Arg.Any<WinFormsShims.IWin32Window>(), fixture.Revisions[0].Guid);
-        fixture.Commands.DidNotReceive().StashPop(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<string>());
+        fixture.Commands.Received(1).StashApply(Arg.Any<IDialogOwner>(), fixture.Revisions[0].Guid);
+        fixture.Commands.DidNotReceive().StashPop(Arg.Any<IDialogOwner>(), Arg.Any<string>());
     }
 
     [AvaloniaTest]
@@ -135,8 +134,8 @@ public sealed class RevisionGridContextSourceActionTests
         fixture.Item("popStashToolStripMenuItem").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         fixture.Item("dropStashToolStripMenuItem").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
-        fixture.Commands.Received(stale ? 0 : 1).StashPop(Arg.Any<WinFormsShims.IWin32Window>(), selector);
-        fixture.Commands.Received(stale ? 0 : 1).StashDrop(Arg.Any<WinFormsShims.IWin32Window>(), selector);
+        fixture.Commands.Received(stale ? 0 : 1).StashPop(Arg.Any<IDialogOwner>(), selector);
+        fixture.Commands.Received(stale ? 0 : 1).StashDrop(Arg.Any<IDialogOwner>(), selector);
     }
 
     [AvaloniaTest]
@@ -214,11 +213,11 @@ public sealed class RevisionGridContextSourceActionTests
 
         if (action == "rename")
         {
-            fixture.Commands.Received(1).StartRenameDialog(Arg.Any<WinFormsShims.IWin32Window>(), target);
+            fixture.Commands.Received(1).StartRenameDialog(Arg.Any<IDialogOwner>(), target);
         }
         else if (action == "deleteTag")
         {
-            fixture.Commands.Received(1).StartDeleteTagDialog(Arg.Any<WinFormsShims.IWin32Window>(), target);
+            fixture.Commands.Received(1).StartDeleteTagDialog(Arg.Any<IDialogOwner>(), target);
         }
         else
         {
@@ -370,9 +369,9 @@ public sealed class RevisionGridContextSourceActionTests
         confirmation.Count.Should().Be(1);
         confirmation.Failure.Should().BeNull();
         fixture.Commands.Received(!interactive && !switchRepository ? 1 : 0)
-            .StartRebase(Arg.Any<WinFormsShims.IWin32Window?>(), "other");
+            .StartRebase(Arg.Any<IDialogOwner?>(), "other");
         fixture.Commands.Received(interactive && !switchRepository ? 1 : 0)
-            .StartInteractiveRebase(Arg.Any<WinFormsShims.IWin32Window?>(), "other");
+            .StartInteractiveRebase(Arg.Any<IDialogOwner?>(), "other");
     }
 
     [AvaloniaTest]
@@ -556,7 +555,7 @@ public sealed class RevisionGridContextSourceActionTests
 
         confirmation.Count.Should().Be(1);
         confirmation.Failure.Should().BeNull();
-        fixture.Commands.Received(switchRepository ? 0 : 1).StashDrop(Arg.Any<WinFormsShims.IWin32Window?>(), selector);
+        fixture.Commands.Received(switchRepository ? 0 : 1).StashDrop(Arg.Any<IDialogOwner?>(), selector);
     }
 
     [AvaloniaTest]
@@ -600,9 +599,9 @@ public sealed class RevisionGridContextSourceActionTests
 
         opened.Should().Be(1);
         fixture.Commands.Received(rename && outcome == "accept" ? 1 : 0)
-            .StartRenameDialog(Arg.Any<WinFormsShims.IWin32Window?>(), "topic-two");
+            .StartRenameDialog(Arg.Any<IDialogOwner?>(), "topic-two");
         fixture.Commands.Received(!rename && outcome == "accept" ? 1 : 0)
-            .StartDeleteBranchDialog(Arg.Any<WinFormsShims.IWin32Window?>(), "topic-two");
+            .StartDeleteBranchDialog(Arg.Any<IDialogOwner?>(), "topic-two");
     }
 
     [AvaloniaTest]
@@ -622,7 +621,7 @@ public sealed class RevisionGridContextSourceActionTests
             data.Add(DataTransferItem.CreateFile(file));
         }
 
-        fixture.Commands.StartApplyPatchDialog(Arg.Any<WinFormsShims.IWin32Window?>(), first).Returns(_ =>
+        fixture.Commands.StartApplyPatchDialog(Arg.Any<IDialogOwner?>(), first).Returns(_ =>
         {
             ChangeDialogOwner(fixture, outcome);
             return true;
@@ -631,9 +630,9 @@ public sealed class RevisionGridContextSourceActionTests
         ListBox revisions = fixture.Grid._gridView;
         revisions.RaiseEvent(new DragEventArgs(DragDrop.DropEvent, data, revisions, new Point(10, 10), KeyModifiers.None));
 
-        fixture.Commands.Received(1).StartApplyPatchDialog(Arg.Any<WinFormsShims.IWin32Window?>(), first);
+        fixture.Commands.Received(1).StartApplyPatchDialog(Arg.Any<IDialogOwner?>(), first);
         fixture.Commands.Received(outcome == "accept" ? 1 : 0)
-            .StartApplyPatchDialog(Arg.Any<WinFormsShims.IWin32Window?>(), second);
+            .StartApplyPatchDialog(Arg.Any<IDialogOwner?>(), second);
     }
 
     private static void ChangeDialogOwner(GridFixture fixture, string outcome)

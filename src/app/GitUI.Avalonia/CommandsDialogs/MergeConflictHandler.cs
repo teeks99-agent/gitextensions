@@ -1,13 +1,13 @@
 using Avalonia.Controls;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
-using GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
 public static class MergeConflictHandler
 {
-    public static bool HandleMergeConflicts(IGitUICommands commands, IWin32Window? owner, bool offerCommit = true, bool offerUpdateSubmodules = true)
+    public static bool HandleMergeConflicts(IGitUICommands commands, IDialogOwner? owner, bool offerCommit = true, bool offerUpdateSubmodules = true)
     {
         // A native process can finish as its owner closes. The conflict stays available on the next open.
         if (owner is Window { PlatformImpl: null })
@@ -40,7 +40,7 @@ public static class MergeConflictHandler
                 $"-c core.warnAmbiguousRefs=false rev-parse --symbolic-full-name --verify {operationHead}",
                 throwOnErrorExit: false).StandardOutput.Trim() == operationHead;
 
-    private static void SolveMergeConflicts(IGitUICommands commands, IWin32Window? owner, bool offerCommit)
+    private static void SolveMergeConflicts(IGitUICommands commands, IDialogOwner? owner, bool offerCommit)
     {
         if (commands.Module.InTheMiddleOfConflictedMerge())
         {

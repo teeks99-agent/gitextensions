@@ -3,13 +3,13 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using GitCommands;
 using GitCommands.UserRepositoryHistory;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Platform.Host;
 using GitExtUtils;
 using GitUI.Compat;
 using ResourceManager;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.BrowseDialog;
 
@@ -113,7 +113,7 @@ public partial class FormOpenDirectory : GitExtensionsForm
         return directories.Distinct().ToList();
     }
 
-    public static IGitModule? OpenModule(WinFormsShims.IWin32Window owner, IGitExecutorProvider executorProvider, IGitModule? currentModule)
+    public static IGitModule? OpenModule(IDialogOwner owner, IGitExecutorProvider executorProvider, IGitModule? currentModule)
     {
         // A native picker can yield before the selected repository is opened.
         Visual? ownerVisual = owner as Visual;
@@ -122,7 +122,7 @@ public partial class FormOpenDirectory : GitExtensionsForm
         IGitUICommands? ownerCommands = ownerForm is not null && ownerForm.TryGetUICommands(out IGitUICommands? commands) ? commands : null;
         IGitModule? ownerModule = ownerCommands?.Module;
         using FormOpenDirectory open = new(executorProvider, currentModule) { _ownsOpenRequest = IsCurrentOwner };
-        return open.ShowDialog(owner) != WinFormsShims.DialogResult.Cancel && IsCurrentOwner() ? open._chosenModule : null;
+        return open.ShowDialog(owner) != DialogResult.Cancel && IsCurrentOwner() ? open._chosenModule : null;
 
         TopLevel? GetOwnerTopLevel() => owner as TopLevel
             ?? (ownerVisual is null ? null : TopLevel.GetTopLevel(ownerVisual));
@@ -157,7 +157,7 @@ public partial class FormOpenDirectory : GitExtensionsForm
             return;
         }
 
-        MessageBoxes.Show(this, _warningOpenFailed.Text, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+        MessageBoxes.Show(this, _warningOpenFailed.Text, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     private void DirectoryKeyPress(object? sender, KeyEventArgs e)

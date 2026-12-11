@@ -174,7 +174,10 @@ public sealed class FileRevealTests
         Directory.CreateDirectory(directory);
         string name = "chosen file ž.txt";
         string target = Path.Combine(directory, name);
-        FieldInfo[] fields = typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
+        FieldInfo[] fields = [
+            .. typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
+            .. typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
+        ];
         object?[] previousServices = fields.Select(field => field.GetValue(null)).ToArray();
         var previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
         FormResolveConflicts? form = null;
@@ -200,7 +203,7 @@ public sealed class FileRevealTests
                 return true;
             });
             ShimServices.Install(desktop, portal, () => true);
-            WinFormsShims.ShimHost.MessageBoxHost = Substitute.For<WinFormsShims.IMessageBoxHost>();
+            DesktopServices.MessageBoxHost = Substitute.For<IMessageBoxHost>();
             GitUICommands commands = new(services, module);
             form = new FormResolveConflicts(commands, offerCommit: false);
             form.Show();
@@ -265,7 +268,10 @@ public sealed class FileRevealTests
         string name = "chosen file ž.txt";
         string target = Path.Combine(directory, name);
         IClassicDesktopStyleApplicationLifetime desktop = TestAppBuilder.DesktopLifetime;
-        FieldInfo[] fields = typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
+        FieldInfo[] fields = [
+            .. typeof(WinFormsShims.ShimHost).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
+            .. typeof(DesktopServices).GetFields(BindingFlags.Static | BindingFlags.NonPublic),
+        ];
         object?[] previousServices = fields.Select(field => field.GetValue(null)).ToArray();
         Func<ProcessStartInfo, bool, Task<bool>> previousReveal = NativeFileReveal.TestAccessor.StartProcess;
         var previousExecutable = OsShellUtil.TestAccessor.MockExecutable;
@@ -283,8 +289,8 @@ public sealed class FileRevealTests
             IXdgDesktopPortal portal = Substitute.For<IXdgDesktopPortal>();
             portal.TryLaunchAsync(Arg.Any<string>(), WinFormsShims.OsShellLaunchKind.ShowInDirectory).Returns(true);
             ShimServices.Install(desktop, portal);
-            WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+            DesktopServices.MessageBoxHost = messages;
             IStorageProvider storage = Substitute.For<IStorageProvider>();
             storage.TryGetFileFromPathAsync(Arg.Any<Uri>()).Returns(Task.FromResult<IStorageFile?>(null));
             IStorageProviderFactory factory = Substitute.For<IStorageProviderFactory>();

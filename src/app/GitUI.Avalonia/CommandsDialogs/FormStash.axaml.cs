@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtUtils.GitUI;
 using GitUI.Compat;
@@ -16,7 +17,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using ResourceManager;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -65,7 +65,7 @@ public sealed partial class FormStash : GitModuleForm
         View.TopScrollReached += FileViewer_TopScrollReached;
         View.BottomScrollReached += FileViewer_BottomScrollReached;
 
-        View.EscapePressed += () => DialogResult = WinFormsShims.DialogResult.Cancel;
+        View.EscapePressed += () => DialogResult = DialogResult.Cancel;
         View.AddHandler(KeyUpEvent, View_KeyUp, RoutingStrategies.Bubble, handledEventsToo: true);
         Stashes.SelectionChanged += StashesSelectedIndexChanged;
         Stashes.DropDownOpened += Stashes_DropDown;
@@ -133,7 +133,7 @@ public sealed partial class FormStash : GitModuleForm
             }
             else
             {
-                DialogResult = WinFormsShims.DialogResult.Cancel;
+                DialogResult = DialogResult.Cancel;
             }
 
             // do not let the modal form react itself on this preview of the Escape key press
@@ -585,10 +585,10 @@ public sealed partial class FormStash : GitModuleForm
         // Close Stash form with escape button while pointer focus is in FileViewer(diff view)
         if (e.Key == Key.Escape)
         {
-            if (Modal && DialogResult == WinFormsShims.DialogResult.None)
+            if (Modal && DialogResult == DialogResult.None)
             {
                 // Avalonia Close does not supply the default WinForms modal result.
-                SetDialogResultOnClose(WinFormsShims.DialogResult.Cancel);
+                SetDialogResultOnClose(DialogResult.Cancel);
             }
 
             Close();

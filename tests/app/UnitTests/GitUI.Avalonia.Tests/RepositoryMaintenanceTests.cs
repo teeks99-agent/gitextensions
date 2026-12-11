@@ -34,7 +34,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -247,7 +246,7 @@ public sealed class RepositoryMaintenanceTests
 
             dialog.AnswerMessageBox(action != "cancel");
         });
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
         List<FormProcess> processes = [];
         using IDisposable opened = Window.WindowOpenedEvent.AddClassHandler<FormProcess>((process, _) => processes.Add(process));
@@ -271,7 +270,7 @@ public sealed class RepositoryMaintenanceTests
 
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+            DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
             form.Show();
             include.IsChecked = true;
             paths.Text = "first.txt";
@@ -737,9 +736,9 @@ public sealed class RepositoryMaintenanceTests
                 dialog.AnswerMessageBox(accept: true);
             }
         });
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
-        WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
+        DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(Substitute.For<IClassicDesktopStyleApplicationLifetime>());
         List<FormProcess> processes = [];
         using IDisposable opened = Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) =>
         {
@@ -860,17 +859,17 @@ public sealed class RepositoryMaintenanceTests
         }
 
         using FormBisect form = new(revisionGrid);
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messageHost = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost messageHost = Substitute.For<IMessageBoxHost>();
         messageHost.Show(
             form,
             Arg.Any<string>(),
             Arg.Any<string>(),
-            WinFormsShims.MessageBoxButtons.YesNo,
-            WinFormsShims.MessageBoxIcon.Question,
-            Arg.Any<WinFormsShims.MessageBoxDefaultButton>()).Returns(WinFormsShims.DialogResult.Yes);
-        WinFormsShims.ShimHost.MessageBoxHost = messageHost;
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question,
+            Arg.Any<MessageBoxDefaultButton>()).Returns(DialogResult.Yes);
+        DesktopServices.MessageBoxHost = messageHost;
         List<FormProcess> processes = [];
         using IDisposable opened = Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) =>
         {

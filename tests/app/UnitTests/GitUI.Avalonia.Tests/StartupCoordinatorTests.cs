@@ -212,8 +212,8 @@ public sealed class StartupCoordinatorTests
     [AvaloniaTest]
     public void Checklist_should_report_invalid_settings_without_throwing_when_git_is_unavailable()
     {
-        WinFormsShims.IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
-        WinFormsShims.ShimHost.MessageBoxHost = new StubMessageBoxHost();
+        IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
+        DesktopServices.MessageBoxHost = new StubMessageBoxHost();
 
         try
         {
@@ -242,14 +242,14 @@ public sealed class StartupCoordinatorTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
+            DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
 
-        static WinFormsShims.IMessageBoxHost? TryGetMessageBoxHost()
+        static IMessageBoxHost? TryGetMessageBoxHost()
         {
             try
             {
-                return WinFormsShims.ShimHost.MessageBoxHost;
+                return DesktopServices.MessageBoxHost;
             }
             catch (InvalidOperationException)
             {
@@ -327,15 +327,15 @@ public sealed class StartupCoordinatorTests
     private static string NormalizePath(string path)
         => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
-            => WinFormsShims.DialogResult.OK;
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
+            => DialogResult.OK;
     }
 }

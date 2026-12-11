@@ -335,9 +335,9 @@ public sealed class SettingsDialogTests
     [AvaloniaTest]
     public void FormSettings_should_report_expected_page_validation_failures_and_propagate_unexpected_ones()
     {
-        WinFormsShims.IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
+        IMessageBoxHost? originalMessageBoxHost = TryGetMessageBoxHost();
         StubMessageBoxHost messageBoxes = new();
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxes;
+        DesktopServices.MessageBoxHost = messageBoxes;
         using FormSettings form = new();
         string? caption = null;
         string?[] messages = [];
@@ -385,14 +385,14 @@ public sealed class SettingsDialogTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
+            DesktopServices.MessageBoxHost = originalMessageBoxHost ?? new StubMessageBoxHost();
         }
 
-        static WinFormsShims.IMessageBoxHost? TryGetMessageBoxHost()
+        static IMessageBoxHost? TryGetMessageBoxHost()
         {
             try
             {
-                return WinFormsShims.ShimHost.MessageBoxHost;
+                return DesktopServices.MessageBoxHost;
             }
             catch (InvalidOperationException)
             {
@@ -466,9 +466,9 @@ public sealed class SettingsDialogTests
         form.GetTestAccessor().MarkSaved();
         Dispatcher.UIThread.Post(form.Close);
 
-        WinFormsShims.DialogResult result = form.ShowDialog(owner: null);
+        DialogResult result = form.ShowDialog(owner: null);
 
-        result.Should().Be(WinFormsShims.DialogResult.OK);
+        result.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -1338,7 +1338,7 @@ public sealed class SettingsDialogTests
 
             AppSettings.AvailableEncodings.Keys.Should().Contain(Encoding.ASCII.WebName);
             AppSettings.AvailableEncodings.ContainsKey(optional.WebName).Should().Be(accept);
-            form.DialogResult.Should().Be(accept ? WinFormsShims.DialogResult.OK : WinFormsShims.DialogResult.Cancel);
+            form.DialogResult.Should().Be(accept ? DialogResult.OK : DialogResult.Cancel);
         }
         finally
         {
@@ -1954,7 +1954,7 @@ public sealed class SettingsDialogTests
         accessor.Preview.FontFamily.Name.Should().Be("Courier New");
         accessor.Preview.FontWeight.Should().Be(FontWeight.Bold);
         accessor.Preview.FontStyle.Should().Be(FontStyle.Italic);
-        dialog.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        dialog.DialogResult.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -4101,20 +4101,20 @@ public sealed class SettingsDialogTests
         }
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<(string Caption, string Text)> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add((caption ?? string.Empty, text ?? string.Empty));
-            return WinFormsShims.DialogResult.OK;
+            return DialogResult.OK;
         }
     }
 }

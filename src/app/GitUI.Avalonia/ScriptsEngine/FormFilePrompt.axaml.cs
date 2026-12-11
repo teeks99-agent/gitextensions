@@ -1,9 +1,9 @@
 using Avalonia.Platform.Storage;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtUtils;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.ScriptsEngine;
 
@@ -48,11 +48,11 @@ internal sealed partial class FormFilePrompt : GitExtensionsForm, IUserInputProm
         if (!string.IsNullOrEmpty(txtFilePath.Text))
         {
             UserInput = txtFilePath.Text;
-            DialogResult = WinFormsShims.DialogResult.OK;
+            DialogResult = DialogResult.OK;
         }
         else
         {
-            DialogResult = WinFormsShims.DialogResult.Cancel;
+            DialogResult = DialogResult.Cancel;
         }
     }
 }

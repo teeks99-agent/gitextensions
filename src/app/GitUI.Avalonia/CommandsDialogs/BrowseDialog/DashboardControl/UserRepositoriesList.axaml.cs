@@ -28,7 +28,6 @@ using ResourceManager;
 using ResourceManager.Hotkey;
 using Color = Avalonia.Media.Color;
 using Size = Avalonia.Size;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 using WinFormsControls = GitUI.Compat.WinFormsControls;
 
 namespace GitUI.CommandsDialogs.BrowseDialog.DashboardControl;
@@ -890,7 +889,7 @@ public partial class UserRepositoriesList : GitExtensionsControl
             }
 
             using FormDashboardCategoryTitle dialog = new(categories, originalName);
-            if (dialog.ShowDialog(GetOwner()) == WinFormsShims.DialogResult.OK
+            if (dialog.ShowDialog(GetOwner()) == DialogResult.OK
                 && dialog.Category is { } name && isCurrentOwner())
             {
                 applyName(name);
@@ -900,14 +899,14 @@ public partial class UserRepositoriesList : GitExtensionsControl
 
     private bool PromptUserConfirm(string question, string caption)
     {
-        WinFormsShims.DialogResult dialogResult = MessageBoxes.Show(GetOwner(),
+        DialogResult dialogResult = MessageBoxes.Show(GetOwner(),
             question,
             caption,
-            WinFormsShims.MessageBoxButtons.YesNo,
-            WinFormsShims.MessageBoxIcon.Question,
-            WinFormsShims.MessageBoxDefaultButton.Button2);
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2);
 
-        return dialogResult == WinFormsShims.DialogResult.Yes;
+        return dialogResult == DialogResult.Yes;
     }
 
     private void UpdateCategoryName(string? originalName, string? newName, IReadOnlyList<Repository> repositories)
@@ -1087,8 +1086,8 @@ public partial class UserRepositoriesList : GitExtensionsControl
     private void mnuConfigure_Click(object? sender, RoutedEventArgs e)
     {
         using FormRecentReposSettings frm = new();
-        WinFormsShims.DialogResult result = frm.ShowDialog(GetOwner());
-        if (result == WinFormsShims.DialogResult.OK)
+        DialogResult result = frm.ShowDialog(GetOwner());
+        if (result == DialogResult.OK)
         {
             _repositoryHistoryUIService?.Invalidate();
             ShowRecentRepositories();
@@ -1278,8 +1277,8 @@ public partial class UserRepositoriesList : GitExtensionsControl
             if (!module.IsValidGitWorkingDir())
             {
                 MessageBoxes.Show(GetOwner(), TranslatedStrings.DirectoryInvalidRepository,
-                    _cannotOpenTheFolder.Text, WinFormsShims.MessageBoxButtons.OK,
-                    WinFormsShims.MessageBoxIcon.Exclamation, WinFormsShims.MessageBoxDefaultButton.Button1);
+                    _cannotOpenTheFolder.Text, MessageBoxButtons.OK,
+                    MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button1);
                 return;
             }
 
@@ -1372,8 +1371,8 @@ public partial class UserRepositoriesList : GitExtensionsControl
             return Task.CompletedTask;
         });
 
-    private WinFormsShims.IWin32Window? GetOwner()
-        => this.FindAncestorOfType<Window>() as WinFormsShims.IWin32Window;
+    private IDialogOwner? GetOwner()
+        => this.FindAncestorOfType<Window>() as IDialogOwner;
 
     internal sealed class RepositoryListItem(
         string text,

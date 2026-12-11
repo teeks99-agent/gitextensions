@@ -248,7 +248,7 @@ public sealed partial class FormClone : GitExtensionsDialog
             string destination = GetToText();
             if (string.IsNullOrWhiteSpace(destination))
             {
-                MessageBoxes.Show(this, _errorDestinationNotSupplied.Text, _errorCloneFailed.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxes.Show(this, _errorDestinationNotSupplied.Text, _errorCloneFailed.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 _NO_TRANSLATE_To.Focus();
                 return;
             }
@@ -256,7 +256,7 @@ public sealed partial class FormClone : GitExtensionsDialog
             // Windows can report a drive- or root-relative path as rooted.
             if (!Path.IsPathFullyQualified(destination))
             {
-                MessageBoxes.Show(this, _errorDestinationNotRooted.Text, _errorCloneFailed.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxes.Show(this, _errorDestinationNotRooted.Text, _errorCloneFailed.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 _NO_TRANSLATE_To.Focus();
                 return;
             }
@@ -376,14 +376,14 @@ public sealed partial class FormClone : GitExtensionsDialog
         }
         catch (Exception ex)
         {
-            MessageBoxes.Show(this, "Exception: " + ex.Message, _errorCloneFailed.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(this, "Exception: " + ex.Message, _errorCloneFailed.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
     private bool AskIfNewRepositoryShouldBeOpened(string dirTo)
     {
         return MessageBoxes.Show(this, string.Format(_questionOpenRepo.Text, dirTo), _questionOpenRepoCaption.Text,
-            WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) == WinFormsShims.DialogResult.Yes;
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
     }
 
     private void FromBrowseClick(object sender, EventArgs e)

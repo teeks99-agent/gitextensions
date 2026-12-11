@@ -36,7 +36,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ToolStripMenuItem = GitUI.Compat.WinFormsControls.ToolStripMenuItem;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -211,7 +210,7 @@ public sealed class FormCommitTests
         _serviceContainer.AddService<IRepositoryDescriptionProvider>(repositoryDescriptionProvider);
         GitCommands.ServiceContainerRegistry.RegisterServices(_serviceContainer);
         GitUI.ServiceContainerRegistry.RegisterServices(_serviceContainer);
-        WinFormsShims.ShimHost.MessageBoxHost = new StubMessageBoxHost { Result = WinFormsShims.DialogResult.Yes };
+        DesktopServices.MessageBoxHost = new StubMessageBoxHost { Result = DialogResult.Yes };
 
         _originalWorkingDirectory = Directory.GetCurrentDirectory();
         _workingDirectory = Path.Combine(Path.GetTempPath(), $"GitExtensions.Avalonia.Tests-{Guid.NewGuid():N}");
@@ -1597,8 +1596,8 @@ public sealed class FormCommitTests
         int maxPerLine = AppSettings.CommitValidationMaxCntCharsPerLine;
         bool secondLineEmpty = AppSettings.CommitValidationSecondLineMustBeEmpty;
         string validationRegex = AppSettings.CommitValidationRegEx;
-        StubMessageBoxHost stub = new() { Result = WinFormsShims.DialogResult.No };
-        WinFormsShims.ShimHost.MessageBoxHost = stub;
+        StubMessageBoxHost stub = new() { Result = DialogResult.No };
+        DesktopServices.MessageBoxHost = stub;
         FormCommit form = new(new GitUICommands(_serviceContainer, CreateRepositoryWithTwoUnstagedChanges()));
         try
         {
@@ -1616,7 +1615,7 @@ public sealed class FormCommitTests
             AppSettings.CommitValidationMaxCntCharsPerLine.Value = maxPerLine;
             AppSettings.CommitValidationSecondLineMustBeEmpty.Value = secondLineEmpty;
             AppSettings.CommitValidationRegEx.Value = validationRegex;
-            WinFormsShims.ShimHost.MessageBoxHost = new StubMessageBoxHost { Result = WinFormsShims.DialogResult.Yes };
+            DesktopServices.MessageBoxHost = new StubMessageBoxHost { Result = DialogResult.Yes };
             form.Close();
         }
     }
@@ -1937,11 +1936,11 @@ public sealed class FormCommitTests
         File.AppendAllText(Path.Combine(_workingDirectory, "tracked.txt"), "staged work\n");
         module.GitExecutable.RunCommand("add tracked.txt").Should().BeTrue();
         using FormCommit form = new(new GitUICommands(_serviceContainer, module));
-        WinFormsShims.IMessageBoxHost? previousHost = WinFormsShims.ShimHost.MessageBoxHost;
+        IMessageBoxHost? previousHost = DesktopServices.MessageBoxHost;
         form.Show();
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
+            DesktopServices.MessageBoxHost = new AvaloniaMessageBoxHost(new ClassicDesktopStyleApplicationLifetime());
             FileStatusList unstaged = form.FindControl<FileStatusList>("Unstaged")!;
             FileStatusList staged = form.FindControl<FileStatusList>("Staged")!;
             await WaitForCountsAsync(unstaged, 0, staged, 1);
@@ -1975,7 +1974,7 @@ public sealed class FormCommitTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost;
+            DesktopServices.MessageBoxHost = previousHost;
             form.Close();
             await form.WaitForClosePersistenceAsync();
         }
@@ -2171,8 +2170,8 @@ public sealed class FormCommitTests
         AppSettings.UseFormCommitMessage.Value = true;
         AppSettings.StageInSuperprojectAfterCommit.Value = true;
         AppSettings.ShowErrorsWhenStagingFiles.Value = showStageErrors;
-        StubMessageBoxHost messageBoxes = new() { Result = WinFormsShims.DialogResult.OK };
-        WinFormsShims.ShimHost.MessageBoxHost = messageBoxes;
+        StubMessageBoxHost messageBoxes = new() { Result = DialogResult.OK };
+        DesktopServices.MessageBoxHost = messageBoxes;
         using FormCommit form = new(new GitUICommands(_serviceContainer, child));
         try
         {
@@ -3104,24 +3103,24 @@ public sealed class FormCommitTests
         condition().Should().BeTrue(timeoutReason?.Invoke() ?? "the changed files and diff should load before the timeout");
     }
 
-    private sealed class StubMessageBoxHost : WinFormsShims.IMessageBoxHost
+    private sealed class StubMessageBoxHost : IMessageBoxHost
     {
         public List<string> Messages { get; } = [];
 
-        public WinFormsShims.DialogResult Result { get; set; }
+        public DialogResult Result { get; set; }
 
-        public WinFormsShims.DialogResult Show(
-            WinFormsShims.IWin32Window? owner,
+        public DialogResult Show(
+            IDialogOwner? owner,
             string? text,
             string? caption,
-            WinFormsShims.MessageBoxButtons buttons,
-            WinFormsShims.MessageBoxIcon icon,
-            WinFormsShims.MessageBoxDefaultButton defaultButton)
+            MessageBoxButtons buttons,
+            MessageBoxIcon icon,
+            MessageBoxDefaultButton defaultButton)
         {
             Messages.Add(text ?? string.Empty);
-            return buttons is WinFormsShims.MessageBoxButtons.YesNo or WinFormsShims.MessageBoxButtons.YesNoCancel
+            return buttons is MessageBoxButtons.YesNo or MessageBoxButtons.YesNoCancel
                 ? Result
-                : WinFormsShims.DialogResult.OK;
+                : DialogResult.OK;
         }
     }
 }

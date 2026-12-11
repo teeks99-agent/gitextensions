@@ -4,7 +4,6 @@ using GitCommands;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Platform.Desktop;
-using GitExtensions.Shims.WinForms;
 using GitExtUtils;
 using GitUI.Compat;
 using GitUI.ConsoleEmulation;
@@ -133,7 +132,7 @@ public partial class FormStatus : GitExtensionsDialog
         }
     }
 
-    public static void ShowErrorDialog(IWin32Window? owner, IGitUICommands commands, string text, params string[] output)
+    public static void ShowErrorDialog(IDialogOwner? owner, IGitUICommands commands, string text, params string[] output)
     {
         using FormStatus form = new(commands, consoleEmulatorsRegistry: PlainTextConsoleEmulatorsRegistry.Instance, useDialogSettings: true);
         form.Text = text;

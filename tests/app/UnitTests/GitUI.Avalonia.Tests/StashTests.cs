@@ -113,7 +113,7 @@ public sealed class StashTests
             Key = Key.Escape
         });
 
-        form.DialogResult.Should().Be(GitExtensions.Shims.WinForms.DialogResult.Cancel);
+        form.DialogResult.Should().Be(DialogResult.Cancel);
     }
 
     [AvaloniaTest]
@@ -237,8 +237,8 @@ public sealed class StashTests
 
             form.IsVisible.Should().BeFalse();
             form.DialogResult.Should().Be(modal
-                ? GitExtensions.Shims.WinForms.DialogResult.Cancel
-                : GitExtensions.Shims.WinForms.DialogResult.None);
+                ? DialogResult.Cancel
+                : DialogResult.None);
             if (closed is not null)
             {
                 await closed;
@@ -264,7 +264,7 @@ public sealed class StashTests
         });
 
         form.Stashes.IsDropDownOpen.Should().BeFalse();
-        form.DialogResult.Should().Be(GitExtensions.Shims.WinForms.DialogResult.None);
+        form.DialogResult.Should().Be(DialogResult.None);
     }
 
     [AvaloniaTest]

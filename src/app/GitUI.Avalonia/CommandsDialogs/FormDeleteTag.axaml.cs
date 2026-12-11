@@ -7,7 +7,6 @@ using GitUI.HelperDialogs;
 using GitUI.ScriptsEngine;
 using GitUI.UserControls;
 using GitUIPluginInterfaces;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -74,7 +73,7 @@ public sealed partial class FormDeleteTag : GitModuleForm
                 RemoveRemoteTag(tagName, remote, module);
             }
 
-            DialogResult = WinFormsShims.DialogResult.OK;
+            DialogResult = DialogResult.OK;
             Close();
         }
         catch (Exception ex)
@@ -84,7 +83,7 @@ public sealed partial class FormDeleteTag : GitModuleForm
             // Use the same modal error presentation as the native Create Tag dialog.
             if (IsVisible)
             {
-                MessageBoxes.Show(this, ex.Message, TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxes.Show(this, ex.Message, TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

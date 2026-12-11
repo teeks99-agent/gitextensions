@@ -234,7 +234,7 @@ public sealed class DeleteTagTests
         runner.Received(1).StartCommand(
             Arg.Any<string>(), "push \"origin\" :refs/tags/v1.0", module.WorkingDir, Arg.Any<Dictionary<string, string>>());
         scriptEvents.Events.Should().Equal(ScriptEvent.BeforePush, ScriptEvent.AfterPush);
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -356,7 +356,7 @@ public sealed class DeleteTagTests
         module.SetSetting($"branch.{module.GetSelectedBranch()}.remote", "origin");
         (IGitUICommands commands, _) = CreateCommands(tag);
         commands.Module.Returns(module);
-        commands.StartCommandLineProcessDialog(Arg.Any<WinFormsShims.IWin32Window>(), Arg.Any<IGitCommand>())
+        commands.StartCommandLineProcessDialog(Arg.Any<IDialogOwner>(), Arg.Any<IGitCommand>())
             .Returns(call => module.GitExecutable.RunCommand(call.ArgAt<IGitCommand>(1).Arguments));
         TestScriptEventRecorder scripts = (TestScriptEventRecorder)commands.GetRequiredService<IScriptsRunner>();
         bool closedByEscape = false;
@@ -489,9 +489,9 @@ public sealed class DeleteTagTests
         });
 
         Dispatcher.UIThread.RunJobs();
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
-        WinFormsShims.IMessageBoxHost? previousHost = (WinFormsShims.IMessageBoxHost?)hostField.GetValue(null);
-        WinFormsShims.ShimHost.MessageBoxHost = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost? previousHost = (IMessageBoxHost?)hostField.GetValue(null);
+        DesktopServices.MessageBoxHost = Substitute.For<IMessageBoxHost>();
         try
         {
             form.FindControl<Button>("Ok")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -499,11 +499,11 @@ public sealed class DeleteTagTests
             module.GetRefs(RefsFilter.Tags).Select(reference => reference.LocalName)
                 .Should().ContainSingle().Which.Should().Be(otherName);
             tags.Text.Should().Be(selectedName);
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
         }
     }
 
@@ -592,10 +592,10 @@ public sealed class DeleteTagTests
         const string tag = "avalonia-stale-tag";
         string workingDirectory = Path.Combine(Path.GetTempPath(), $"GitExtensions.Avalonia.DeleteTag-{Guid.NewGuid():N}");
         Directory.CreateDirectory(workingDirectory);
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
-        WinFormsShims.IMessageBoxHost? previousHost = (WinFormsShims.IMessageBoxHost?)hostField.GetValue(null);
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        WinFormsShims.ShimHost.MessageBoxHost = messages;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost? previousHost = (IMessageBoxHost?)hostField.GetValue(null);
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        DesktopServices.MessageBoxHost = messages;
         try
         {
             using ServiceContainer services = CreateServiceContainer();
@@ -616,11 +616,11 @@ public sealed class DeleteTagTests
                 form.FindControl<Button>("Ok")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
                 form.IsVisible.Should().BeTrue();
-                form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+                form.DialogResult.Should().Be(DialogResult.None);
                 scriptEvents.Events.Should().BeEmpty("the local Git failure prevents the remote push");
                 messages.Received(1).Show(form, Arg.Is<string>(message => message.Contains(tag)),
-                    GitUI.TranslatedStrings.Error, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error,
-                    Arg.Any<WinFormsShims.MessageBoxDefaultButton>());
+                    GitUI.TranslatedStrings.Error, MessageBoxButtons.OK, MessageBoxIcon.Error,
+                    Arg.Any<MessageBoxDefaultButton>());
             }
             finally
             {
@@ -632,7 +632,7 @@ public sealed class DeleteTagTests
         }
         finally
         {
-            WinFormsShims.ShimHost.MessageBoxHost = previousHost!;
+            DesktopServices.MessageBoxHost = previousHost!;
             TestDirectory.Delete(workingDirectory);
         }
     }

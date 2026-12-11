@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.Platform.Storage;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Settings;
 using GitExtensions.Platform;
 using GitExtensions.Platform.Credentials;
@@ -11,7 +12,6 @@ using GitExtensions.Platform.Host;
 using GitExtensions.Platform.Terminal;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 
@@ -162,7 +162,7 @@ public sealed partial class GitSettingsPage : SettingsPageWithHeader
     private void BrowseLinuxToolsDir_Click(object? sender, EventArgs e)
     {
         CheckSettingsLogic.SolveLinuxToolsDir(LinuxToolsDir.Text?.Trim());
-        WinFormsShims.IWin32Window owner = (ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window)!;
+        IDialogOwner owner = (ApplicationForms.FindTopLevel(this) as IDialogOwner)!;
         string? userSelectedPath = OsShellUtil.PickFolder(owner, AppSettings.LinuxToolsDir);
         if (userSelectedPath is not null)
         {
@@ -195,7 +195,7 @@ public sealed partial class GitSettingsPage : SettingsPageWithHeader
     {
         PageHost.SaveAll();
         using FormFixHome form = new();
-        form.ShowDialog((ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window)!);
+        form.ShowDialog((ApplicationForms.FindTopLevel(this) as IDialogOwner)!);
         PageHost.LoadAll();
 
         // TODO?: rescan

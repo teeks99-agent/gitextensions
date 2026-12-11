@@ -50,7 +50,6 @@ using ResourceManager.CommitDataRenders;
 using ResourceManager.Hotkey;
 using DrawingColor = System.Drawing.Color;
 using KnownColor = System.Drawing.KnownColor;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 using SourceControls = GitUI.Compat.WinFormsControls;
 
 namespace GitUI.CommandsDialogs;
@@ -2584,8 +2583,8 @@ public partial class FormBrowse : GitModuleForm, IBrowseRepo
             this,
             _noReposHostFound.Text,
             TranslatedStrings.Error,
-            WinFormsShims.MessageBoxButtons.OK,
-            WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Error);
         return false;
     }
 

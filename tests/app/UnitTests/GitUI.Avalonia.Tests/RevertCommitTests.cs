@@ -13,7 +13,6 @@ using GitUI.CommandsDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -108,7 +107,7 @@ public sealed class RevertCommitTests
 
         form.GetTestAccessor().Abort.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.Cancel);
+        form.DialogResult.Should().Be(DialogResult.Cancel);
     }
 
     [AvaloniaTest]

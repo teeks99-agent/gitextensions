@@ -33,7 +33,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -1804,28 +1803,28 @@ public sealed class RepoObjectsTreeTests
     public void Current_branch_double_click_should_use_the_original_checkout_route()
     {
         SettingsSnapshot settings = SettingsSnapshot.Capture();
-        WinFormsShims.IMessageBoxHost? originalMessageBoxHost = null;
+        IMessageBoxHost? originalMessageBoxHost = null;
         try
         {
             settings.EnableAllTrees();
             try
             {
-                originalMessageBoxHost = WinFormsShims.ShimHost.MessageBoxHost;
+                originalMessageBoxHost = DesktopServices.MessageBoxHost;
             }
             catch (InvalidOperationException)
             {
             }
 
-            WinFormsShims.IMessageBoxHost messageBoxHost = Substitute.For<WinFormsShims.IMessageBoxHost>();
+            IMessageBoxHost messageBoxHost = Substitute.For<IMessageBoxHost>();
             messageBoxHost.Show(
-                    Arg.Any<WinFormsShims.IWin32Window?>(),
+                    Arg.Any<IDialogOwner?>(),
                     Arg.Any<string?>(),
                     Arg.Any<string?>(),
-                    Arg.Any<WinFormsShims.MessageBoxButtons>(),
-                    Arg.Any<WinFormsShims.MessageBoxIcon>(),
-                    Arg.Any<WinFormsShims.MessageBoxDefaultButton>())
-                .Returns(WinFormsShims.DialogResult.Yes);
-            WinFormsShims.ShimHost.MessageBoxHost = messageBoxHost;
+                    Arg.Any<MessageBoxButtons>(),
+                    Arg.Any<MessageBoxIcon>(),
+                    Arg.Any<MessageBoxDefaultButton>())
+                .Returns(DialogResult.Yes);
+            DesktopServices.MessageBoxHost = messageBoxHost;
 
             IGitModule module = Substitute.For<IGitModule>();
             module.IsBareRepository().Returns(false);
@@ -1849,7 +1848,7 @@ public sealed class RepoObjectsTreeTests
         finally
         {
             settings.Restore();
-            WinFormsShims.ShimHost.MessageBoxHost = originalMessageBoxHost ?? Substitute.For<WinFormsShims.IMessageBoxHost>();
+            DesktopServices.MessageBoxHost = originalMessageBoxHost ?? Substitute.For<IMessageBoxHost>();
         }
     }
 

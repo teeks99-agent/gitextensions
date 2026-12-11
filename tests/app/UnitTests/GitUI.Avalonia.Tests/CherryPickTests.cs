@@ -19,7 +19,6 @@ using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -83,12 +82,12 @@ public sealed class CherryPickTests
         accessor.AddReference.IsChecked.Should().BeFalse();
         accessor.AutoCommit.IsChecked = true;
         accessor.AddReference.IsChecked = true;
-        form.DialogResult = WinFormsShims.DialogResult.Cancel;
+        form.DialogResult = DialogResult.Cancel;
         accessor.Save();
         AppSettings.CommitAutomaticallyAfterCherryPick.Value.Should().BeFalse();
         AppSettings.AddCommitReferenceToCherryPick.Value.Should().BeFalse();
 
-        form.DialogResult = WinFormsShims.DialogResult.OK;
+        form.DialogResult = DialogResult.OK;
         accessor.Save();
         AppSettings.CommitAutomaticallyAfterCherryPick.Value.Should().BeTrue();
         AppSettings.AddCommitReferenceToCherryPick.Value.Should().BeTrue();
@@ -318,7 +317,7 @@ public sealed class CherryPickTests
         List<FormProcess> processes = [];
         using IDisposable opened = CaptureProcessDialogs(processes);
 
-        Func<WinFormsShims.IWin32Window?, TaskDialogPage, TaskDialogButton> previousPresenter = MessageBoxTestSupport.TaskDialogPresenter;
+        Func<IDialogOwner?, TaskDialogPage, TaskDialogButton> previousPresenter = MessageBoxTestSupport.TaskDialogPresenter;
         int conflictPrompts = 0;
         try
         {
@@ -344,7 +343,7 @@ public sealed class CherryPickTests
                 conflictPrompts.Should().Be(1);
                 module.InTheMiddleOfConflictedMerge().Should().BeTrue();
                 module.GetCurrentCheckout().Should().Be(originalHead);
-                form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+                form.DialogResult.Should().Be(DialogResult.OK);
                 form.IsVisible.Should().BeFalse();
                 return;
             }
@@ -354,7 +353,7 @@ public sealed class CherryPickTests
             module.GetCurrentCheckout().Should().Be(originalHead);
             File.ReadAllText(messagePath).Should().Be(draft);
             form.IsVisible.Should().BeTrue();
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.None);
+            form.DialogResult.Should().Be(DialogResult.None);
             autoCommit.IsChecked.Should().BeTrue();
 
             File.Delete(lockPath);
@@ -364,7 +363,7 @@ public sealed class CherryPickTests
             processes[1].ErrorOccurred().Should().BeFalse();
             module.GetCurrentCheckout().Should().NotBe(originalHead);
             File.Exists(Path.Combine(_workingDirectory, "picked.txt")).Should().Be(!revert);
-            form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().Be(DialogResult.OK);
             form.IsVisible.Should().BeFalse();
         }
         finally
@@ -415,7 +414,7 @@ public sealed class CherryPickTests
         attemptedApply.Should().BeTrue();
         processes.Should().ContainSingle().Which.ErrorOccurred().Should().BeFalse();
         File.Exists(Path.Combine(_workingDirectory, "picked.txt")).Should().Be(!revert);
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -446,7 +445,7 @@ public sealed class CherryPickTests
         using GitModuleForm form = revert ? new FormRevertCommit(commands, revision) : new FormCherryPick(commands, revision);
         List<FormProcess> processes = [];
         using IDisposable opened = CaptureProcessDialogs(processes, closeBeforePrompt ? _ => form.Close() : null);
-        Func<WinFormsShims.IWin32Window?, TaskDialogPage, TaskDialogButton> originalPresenter = MessageBoxTestSupport.TaskDialogPresenter;
+        Func<IDialogOwner?, TaskDialogPage, TaskDialogButton> originalPresenter = MessageBoxTestSupport.TaskDialogPresenter;
         using UpstreamTaskDialogObserver prompts = new(dialog =>
         {
             dialog.Owner.Should().BeSameAs(form);
@@ -467,7 +466,7 @@ public sealed class CherryPickTests
             processes.Should().ContainSingle().Which.ErrorOccurred().Should().BeTrue();
             module.InTheMiddleOfConflictedMerge().Should().BeTrue();
             form.IsVisible.Should().BeFalse();
-            form.DialogResult.Should().NotBe(WinFormsShims.DialogResult.OK);
+            form.DialogResult.Should().NotBe(DialogResult.OK);
         }
         finally
         {
@@ -520,7 +519,7 @@ public sealed class CherryPickTests
         module.GetCurrentCheckout().Should().Be(originalHead);
         module.GitExecutable.GetOutput("-c core.warnAmbiguousRefs=false rev-parse --symbolic-full-name --verify CHERRY_PICK_HEAD")
             .Trim().Should().Be("CHERRY_PICK_HEAD");
-        form.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        form.DialogResult.Should().Be(DialogResult.OK);
         form.IsVisible.Should().BeFalse();
     }
 

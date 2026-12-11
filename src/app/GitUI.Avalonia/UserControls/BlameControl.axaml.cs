@@ -19,7 +19,6 @@ using GitUIPluginInterfaces;
 using Microsoft;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.Blame;
 
@@ -943,8 +942,8 @@ public sealed partial class BlameControl : GitModuleControl
         frm.ShowDialog(GetOwner());
     }
 
-    private WinFormsShims.IWin32Window? GetOwner()
-        => ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window;
+    private IDialogOwner? GetOwner()
+        => ApplicationForms.FindTopLevel(this) as IDialogOwner;
 
     private Color GetThemeColor(string resourceKey, Color fallback)
     {

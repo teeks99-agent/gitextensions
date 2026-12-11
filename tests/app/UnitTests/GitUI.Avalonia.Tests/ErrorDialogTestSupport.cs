@@ -1,10 +1,11 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
+using GitExtensions.Extensibility;
 using GitUI;
 using GitUI.Compat;
 using GitUI.NBugReports;
-using WinFormsShims = GitExtensions.Shims.WinForms;
+using MessageBoxes = GitUI.MessageBoxes;
 
 namespace GitExtensionsTests;
 
@@ -17,9 +18,9 @@ internal static class BugReportTestSupport
         set => Set(nameof(BugReportLauncher), value);
     }
 
-    internal static Func<WinFormsShims.IWin32Window?, TaskDialogPage, TaskDialogButton> TaskDialogPresenter
+    internal static Func<IDialogOwner?, TaskDialogPage, TaskDialogButton> TaskDialogPresenter
     {
-        get => Get<Func<WinFormsShims.IWin32Window?, TaskDialogPage, TaskDialogButton>>(nameof(TaskDialogPresenter));
+        get => Get<Func<IDialogOwner?, TaskDialogPage, TaskDialogButton>>(nameof(TaskDialogPresenter));
         set => Set(nameof(TaskDialogPresenter), value);
     }
 
@@ -65,17 +66,17 @@ internal static class BugReportTestSupport
 // parity-scaffolding: Preserves test-only interception of the actual confirmation dialog route.
 internal static class MessageBoxTestSupport
 {
-    internal static Func<WinFormsShims.IWin32Window?, TaskDialogPage, TaskDialogButton> TaskDialogPresenter
+    internal static Func<IDialogOwner?, TaskDialogPage, TaskDialogButton> TaskDialogPresenter
     {
         get => GetPresenter(null);
         set => SetPresenter(null, value);
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "get_TaskDialogPresenter")]
-    private static extern Func<WinFormsShims.IWin32Window?, TaskDialogPage, TaskDialogButton> GetPresenter(MessageBoxes? messages);
+    private static extern Func<IDialogOwner?, TaskDialogPage, TaskDialogButton> GetPresenter(MessageBoxes? messages);
 
     [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "set_TaskDialogPresenter")]
     private static extern void SetPresenter(
         MessageBoxes? messages,
-        Func<WinFormsShims.IWin32Window?, TaskDialogPage, TaskDialogButton> presenter);
+        Func<IDialogOwner?, TaskDialogPage, TaskDialogButton> presenter);
 }

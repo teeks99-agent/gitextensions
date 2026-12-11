@@ -4,7 +4,6 @@ using GitCommands;
 using GitCommands.Git;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
-using GitExtensions.Shims.WinForms;
 using GitExtUtils;
 using GitUIPluginInterfaces;
 using ResourceManager;

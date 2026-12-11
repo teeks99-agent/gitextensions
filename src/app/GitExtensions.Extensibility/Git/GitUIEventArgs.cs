@@ -6,10 +6,10 @@ public class GitUIEventArgs : CancelEventArgs
 {
     private readonly IFilteredGitRefsProvider _getRefs;
 
-    public GitUIEventArgs(IWin32Window? ownerForm, IGitUICommands gitUICommands, Lazy<IReadOnlyList<IGitRef>>? getRefs = null)
+    public GitUIEventArgs(IDialogOwner? owner, IGitUICommands gitUICommands, Lazy<IReadOnlyList<IGitRef>>? getRefs = null)
         : base(cancel: false)
     {
-        OwnerForm = ownerForm;
+        Owner = owner;
         GitUICommands = gitUICommands;
         if (getRefs is null)
         {
@@ -23,7 +23,10 @@ public class GitUIEventArgs : CancelEventArgs
 
     public IGitUICommands GitUICommands { get; }
 
-    public IWin32Window? OwnerForm { get; }
+    /// <summary>
+    ///  Gets the window or control that raised the event, which dialogs for it belong to.
+    /// </summary>
+    public IDialogOwner? Owner { get; }
 
     public IGitModule GitModule => GitUICommands.Module;
 

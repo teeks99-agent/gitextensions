@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using ResourceManager.Hotkey;
 

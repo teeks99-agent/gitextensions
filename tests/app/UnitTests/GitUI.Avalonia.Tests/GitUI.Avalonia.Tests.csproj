@@ -17,9 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Exact WinForms-shaped aliases required by the unchanged shared script tests. -->
-    <Using Include="GitExtensions.Shims.WinForms.IWin32Window" Alias="IWin32Window" />
-    <Using Include="GitExtensions.Shims.WinForms.DialogResult" Alias="DialogResult" />
     <Using Include="GitUI.Compat" />
   </ItemGroup>
 

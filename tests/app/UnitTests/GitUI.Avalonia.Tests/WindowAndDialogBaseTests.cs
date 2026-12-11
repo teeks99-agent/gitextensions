@@ -12,6 +12,7 @@ using Avalonia.Input.Raw;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using GitExtensions.Extensibility;
 using GitExtensions.Plugins.GitImpact;
 using GitExtUtils.GitUI.Theming;
 using GitUI;

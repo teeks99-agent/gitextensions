@@ -223,10 +223,10 @@ public sealed class ProcessDialogTests
             status.ErrorOccurred().Should().BeTrue();
             status.GetOutputString().Should().Contain("Aborted");
             status.AcceptButton.Should().BeSameAs(status.GetOkButton());
-            status.DialogResult.Should().Be(GitExtensions.Shims.WinForms.DialogResult.Abort);
+            status.DialogResult.Should().Be(DialogResult.Abort);
             status.PressKey(Key.Enter, PhysicalKey.Enter);
             status.IsVisible.Should().BeFalse();
-            status.DialogResult.Should().Be(GitExtensions.Shims.WinForms.DialogResult.OK);
+            status.DialogResult.Should().Be(DialogResult.OK);
         }
 
         using FormStatus reopened = Open();
@@ -459,7 +459,7 @@ public sealed class ProcessDialogTests
             aborts.Should().Be(1);
             form.ErrorOccurred().Should().BeTrue();
             form.GetOutputString().Should().Contain("Aborted");
-            form.DialogResult.Should().Be(GitExtensions.Shims.WinForms.DialogResult.Abort);
+            form.DialogResult.Should().Be(DialogResult.Abort);
             form.GetOkButton().IsEnabled.Should().BeTrue();
         }
         finally
@@ -1310,7 +1310,7 @@ public sealed class ProcessDialogTests
             owner.Show();
             try
             {
-                Task<GitExtensions.Shims.WinForms.DialogResult> dialog = form.ShowDialog<GitExtensions.Shims.WinForms.DialogResult>(owner);
+                Task<DialogResult> dialog = form.ShowDialog<DialogResult>(owner);
                 Dispatcher.UIThread.RunJobs();
                 TerminalControl terminal = form.GetOutputPanel().GetVisualDescendants().OfType<TerminalControl>().Should().ContainSingle().Subject;
                 ProcessExitedEventArgs? exit = null;
@@ -1477,7 +1477,7 @@ public sealed class ProcessDialogTests
                 form.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, keySymbol: null);
 
                 await WaitForCommandDialogAsync(() => ProcessTestHelper.HasExited(pid));
-                form.DialogResult.Should().Be(GitExtensions.Shims.WinForms.DialogResult.Abort);
+                form.DialogResult.Should().Be(DialogResult.Abort);
                 form.ErrorOccurred().Should().BeTrue();
                 form.GetOutputString().Should().StartWith("terminal-live").And.EndWith("Aborted");
             }

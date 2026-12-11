@@ -8,6 +8,7 @@ using Avalonia.Input.Raw;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using CommonTestUtils;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitUI;
@@ -17,7 +18,6 @@ using GitUI.Editor;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -64,13 +64,13 @@ public sealed class IgnoreAttributesMailmapTests
         using FormAddToGitIgnore form = new(commands, localExclude, "*.dll", "/temp/");
         TextBox editor = form.FindControl<TextBox>("FilePattern")!;
         Button add = form.FindControl<Button>("AddToIgnore")!;
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
         string patterns = string.Join(Environment.NewLine, "*.dll", "/temp/");
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             form.Show();
             Dispatcher.UIThread.RunJobs();
             editor.Text.Should().Be(patterns);
@@ -79,8 +79,8 @@ public sealed class IgnoreAttributesMailmapTests
 
             add.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            messages.Received(1).Show(form, Arg.Any<string>(), Arg.Any<string>(), WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error, WinFormsShims.MessageBoxDefaultButton.Button1);
+            messages.Received(1).Show(form, Arg.Any<string>(), Arg.Any<string>(), MessageBoxButtons.OK,
+                MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
             form.IsVisible.Should().BeTrue();
             editor.Text.Should().Be(patterns);
             File.ReadAllText(backup).Should().Be(original);
@@ -252,7 +252,7 @@ public sealed class IgnoreAttributesMailmapTests
             form.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, keySymbol: null);
 
             form.IsVisible.Should().BeFalse();
-            form.DialogResult.Should().Be(GitExtensions.Shims.WinForms.DialogResult.Cancel);
+            form.DialogResult.Should().Be(DialogResult.Cancel);
             File.ReadAllText(path).Should().Be(content);
         }
         finally
@@ -274,16 +274,16 @@ public sealed class IgnoreAttributesMailmapTests
 
     [AvaloniaTest]
     [NonParallelizable]
-    [TestCase(".gitignore", WinFormsShims.DialogResult.Yes)]
-    [TestCase(".gitignore", WinFormsShims.DialogResult.No)]
-    [TestCase(".gitignore", WinFormsShims.DialogResult.Cancel)]
-    [TestCase(".gitattributes", WinFormsShims.DialogResult.Yes)]
-    [TestCase(".gitattributes", WinFormsShims.DialogResult.No)]
-    [TestCase(".gitattributes", WinFormsShims.DialogResult.Cancel)]
-    [TestCase(".mailmap", WinFormsShims.DialogResult.Yes)]
-    [TestCase(".mailmap", WinFormsShims.DialogResult.No)]
-    [TestCase(".mailmap", WinFormsShims.DialogResult.Cancel)]
-    public async Task Repository_editor_should_keep_the_original_close_decision(string fileName, WinFormsShims.DialogResult answer)
+    [TestCase(".gitignore", DialogResult.Yes)]
+    [TestCase(".gitignore", DialogResult.No)]
+    [TestCase(".gitignore", DialogResult.Cancel)]
+    [TestCase(".gitattributes", DialogResult.Yes)]
+    [TestCase(".gitattributes", DialogResult.No)]
+    [TestCase(".gitattributes", DialogResult.Cancel)]
+    [TestCase(".mailmap", DialogResult.Yes)]
+    [TestCase(".mailmap", DialogResult.No)]
+    [TestCase(".mailmap", DialogResult.Cancel)]
+    public async Task Repository_editor_should_keep_the_original_close_decision(string fileName, DialogResult answer)
     {
         const string original = "# original file";
         string draft = "# updated draft" + Environment.NewLine;
@@ -306,27 +306,27 @@ public sealed class IgnoreAttributesMailmapTests
             FormMailMap mailmap => (mailmap.GetTestAccessor().Editor, mailmap.GetTestAccessor().Save),
             _ => throw new InvalidOperationException(),
         };
-        WinFormsShims.IMessageBoxHost host = Substitute.For<WinFormsShims.IMessageBoxHost>();
+        IMessageBoxHost host = Substitute.For<IMessageBoxHost>();
         int prompts = 0;
-        host.Show(form, Arg.Any<string>(), Arg.Any<string>(), WinFormsShims.MessageBoxButtons.YesNoCancel,
-            WinFormsShims.MessageBoxIcon.Question, WinFormsShims.MessageBoxDefaultButton.Button1).Returns(_ =>
+        host.Show(form, Arg.Any<string>(), Arg.Any<string>(), MessageBoxButtons.YesNoCancel,
+            MessageBoxIcon.Question, MessageBoxDefaultButton.Button1).Returns(_ =>
         {
             if (++prompts != 1)
             {
-                return WinFormsShims.DialogResult.No;
+                return DialogResult.No;
             }
 
             save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             form.Close();
             return answer;
         });
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
         TaskCompletionSource textLoaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
         viewer.TextLoaded += OnTextLoaded;
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = host;
+            DesktopServices.MessageBoxHost = host;
             form.Show();
             if (viewer.GetText() != original || !save.IsEnabled)
             {
@@ -337,12 +337,12 @@ public sealed class IgnoreAttributesMailmapTests
             form.Close();
 
             prompts.Should().Be(1);
-            form.IsVisible.Should().Be(answer == WinFormsShims.DialogResult.Cancel);
+            form.IsVisible.Should().Be(answer == DialogResult.Cancel);
             viewer.GetText().Should().Be(draft);
-            File.ReadAllText(path).Should().Be(answer == WinFormsShims.DialogResult.Yes ? draft : original);
+            File.ReadAllText(path).Should().Be(answer == DialogResult.Yes ? draft : original);
             if (fileName == ".mailmap")
             {
-                commands.RepoChangedNotifier.Received(answer == WinFormsShims.DialogResult.Yes ? 1 : 0).Notify();
+                commands.RepoChangedNotifier.Received(answer == DialogResult.Yes ? 1 : 0).Notify();
             }
         }
         finally
@@ -392,18 +392,18 @@ public sealed class IgnoreAttributesMailmapTests
             _ => throw new InvalidOperationException(),
         };
 
-        WinFormsShims.IMessageBoxHost messages = Substitute.For<WinFormsShims.IMessageBoxHost>();
-        messages.Show(form, Arg.Any<string>(), Arg.Any<string>(), WinFormsShims.MessageBoxButtons.YesNoCancel,
-                WinFormsShims.MessageBoxIcon.Question, WinFormsShims.MessageBoxDefaultButton.Button1)
-            .Returns(WinFormsShims.DialogResult.No);
-        FieldInfo hostField = typeof(WinFormsShims.ShimHost).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
+        IMessageBoxHost messages = Substitute.For<IMessageBoxHost>();
+        messages.Show(form, Arg.Any<string>(), Arg.Any<string>(), MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button1)
+            .Returns(DialogResult.No);
+        FieldInfo hostField = typeof(DesktopServices).GetField("_messageBoxHost", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? previousHost = hostField.GetValue(null);
         TaskCompletionSource textLoaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
         TaskCompletionSource normalizedLoaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
         viewer.TextLoaded += OnTextLoaded;
         try
         {
-            WinFormsShims.ShimHost.MessageBoxHost = messages;
+            DesktopServices.MessageBoxHost = messages;
             form.Show();
             if (viewer.GetText() != original)
             {
@@ -416,14 +416,14 @@ public sealed class IgnoreAttributesMailmapTests
 
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
-            messages.Received(1).Show(form, Arg.Any<string>(), Arg.Any<string>(), WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error, WinFormsShims.MessageBoxDefaultButton.Button1);
+            messages.Received(1).Show(form, Arg.Any<string>(), Arg.Any<string>(), MessageBoxButtons.OK,
+                MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
             form.IsVisible.Should().BeTrue();
             viewer.GetText().Should().Be(draft);
             File.ReadAllText(backup).Should().Be(original);
             commands.DidNotReceive().StartAddToGitIgnoreDialog(form, false, "*.dll");
-            messages.DidNotReceive().Show(form, Arg.Any<string>(), Arg.Any<string>(), WinFormsShims.MessageBoxButtons.YesNoCancel,
-                WinFormsShims.MessageBoxIcon.Question, WinFormsShims.MessageBoxDefaultButton.Button1);
+            messages.DidNotReceive().Show(form, Arg.Any<string>(), Arg.Any<string>(), MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
 
             Directory.Delete(path);
             File.Move(backup, path);
@@ -432,8 +432,8 @@ public sealed class IgnoreAttributesMailmapTests
 
             File.ReadAllText(path).Should().Be(draft);
             form.IsVisible.Should().Be(addPattern);
-            messages.DidNotReceive().Show(form, Arg.Any<string>(), Arg.Any<string>(), WinFormsShims.MessageBoxButtons.YesNoCancel,
-                WinFormsShims.MessageBoxIcon.Question, WinFormsShims.MessageBoxDefaultButton.Button1);
+            messages.DidNotReceive().Show(form, Arg.Any<string>(), Arg.Any<string>(), MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
             if (addPattern)
             {
                 commands.Received(1).StartAddToGitIgnoreDialog(form, false, "*.dll");

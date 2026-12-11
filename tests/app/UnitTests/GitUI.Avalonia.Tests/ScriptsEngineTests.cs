@@ -14,6 +14,7 @@ using Avalonia.VisualTree;
 using CommonTestUtils;
 using GitCommands;
 using GitCommands.Git;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.Platform.Git;
@@ -29,7 +30,6 @@ using GitUI.UserControls.RevisionGrid;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -299,7 +299,7 @@ public sealed class ScriptsEngineTests
         prompt.FindControl<Button>("btnOk")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
         prompt.UserInput.Should().Be("feature");
-        prompt.DialogResult.Should().Be(WinFormsShims.DialogResult.OK);
+        prompt.DialogResult.Should().Be(DialogResult.OK);
     }
 
     [AvaloniaTest]
@@ -565,7 +565,7 @@ public sealed class ScriptsEngineTests
         prompt.FindControl<Button>("btnOk")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
         prompt.UserInput.Should().BeEmpty();
-        prompt.DialogResult.Should().Be(WinFormsShims.DialogResult.Cancel);
+        prompt.DialogResult.Should().Be(DialogResult.Cancel);
     }
 
     [AvaloniaTest]
@@ -641,7 +641,7 @@ public sealed class ScriptsEngineTests
                 }
             }, DispatcherPriority.Loaded);
 
-            selector.ShowDialog((WinFormsShims.IWin32Window)owner).Should().Be(WinFormsShims.DialogResult.Cancel);
+            selector.ShowDialog((IDialogOwner)owner).Should().Be(DialogResult.Cancel);
             survivedModifiedEscape.Should().BeTrue();
             selector.SelectedString.Should().Be("alpha");
         }
@@ -810,7 +810,7 @@ public sealed class ScriptsEngineTests
         commands.GetService(typeof(IScriptsManager)).Returns(scriptsManager);
         commands.GetService(typeof(IScriptsRunner)).Returns(scriptsRunner);
         scriptsManager.GetScript(scriptId).Returns(script);
-        scriptsRunner.RunScript(script, Arg.Any<IWin32Window>(), commands, Arg.Any<IScriptOptionsProvider>()).Returns(true);
+        scriptsRunner.RunScript(script, Arg.Any<IDialogOwner>(), commands, Arg.Any<IScriptOptionsProvider>()).Returns(true);
         TestGitModuleForm form = new(commands);
 
         form.Dispatch(scriptId).Should().BeTrue();
@@ -831,7 +831,7 @@ public sealed class ScriptsEngineTests
         commands.GetService(typeof(IScriptsManager)).Returns(scriptsManager);
         commands.GetService(typeof(IScriptsRunner)).Returns(scriptsRunner);
         scriptsManager.GetScript(scriptId).Returns(script);
-        scriptsRunner.RunScript(script, Arg.Any<IWin32Window>(), commands, Arg.Any<IScriptOptionsProvider>()).Returns(true);
+        scriptsRunner.RunScript(script, Arg.Any<IDialogOwner>(), commands, Arg.Any<IScriptOptionsProvider>()).Returns(true);
         ScriptOptionsProvider provider = new(() => ["selected.txt"], () => 3, () => 8);
         TestGitModuleControl control = new(provider) { UICommandsSource = source };
 
@@ -857,7 +857,7 @@ public sealed class ScriptsEngineTests
         scriptsManager.GetScript(scriptId).Returns(script);
         hotkeyLoader.LoadHotkeys(FormSettings.HotkeySettingsName).Returns(
             [new HotkeyCommand(scriptId, script.GetDisplayName()) { KeyData = Keys.Control | Keys.D7 }]);
-        scriptsRunner.RunScript(script, Arg.Any<IWin32Window>(), commands, Arg.Any<IScriptOptionsProvider>()).Returns(scriptRan);
+        scriptsRunner.RunScript(script, Arg.Any<IDialogOwner>(), commands, Arg.Any<IScriptOptionsProvider>()).Returns(scriptRan);
         TestGitModuleForm form = new(commands);
 
         form.ProcessHotkey(Keys.Control | Keys.D7).Should().BeTrue();

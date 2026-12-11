@@ -9,13 +9,13 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Threading;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitUI.Compat;
 using GitUI.Editor;
 using ResourceManager;
 using ToolTip = GitUI.Compat.Components.ToolTip;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -52,7 +52,7 @@ public sealed class FormSparseWorkingCopy : GitModuleForm
             try
             {
                 // Save on OK — even if not dirty, to upd the rules if checkbox is ON
-                if (DialogResult == WinFormsShims.DialogResult.OK)
+                if (DialogResult == DialogResult.OK)
                 {
                     sparse.SaveChanges();
                     return;
@@ -61,18 +61,18 @@ public sealed class FormSparseWorkingCopy : GitModuleForm
                 // Closing/canceling, prompt to save if dirty
                 if (sparse.IsWithUnsavedChanges())
                 {
-                    switch (MessageBoxes.Show(this, Globalized.Strings.YouHaveMadeChangesToSettingsOrRulesWouldYouLikeToSaveThem.Text, Globalized.Strings.SparseWorkingCopy.Text + " – " + Globalized.Strings.Cancel.Text, WinFormsShims.MessageBoxButtons.YesNoCancel, WinFormsShims.MessageBoxIcon.Question))
+                    switch (MessageBoxes.Show(this, Globalized.Strings.YouHaveMadeChangesToSettingsOrRulesWouldYouLikeToSaveThem.Text, Globalized.Strings.SparseWorkingCopy.Text + " – " + Globalized.Strings.Cancel.Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question))
                     {
-                        case WinFormsShims.DialogResult.Yes:
+                        case DialogResult.Yes:
                             sparse.SaveChanges();
                             break;
-                        case WinFormsShims.DialogResult.No:
+                        case DialogResult.No:
                             // Just exit
                             break;
                         default:
                             // Cancel, or error
                             args.Cancel = true;
-                            SetDialogResultOnClose(WinFormsShims.DialogResult.None);
+                            SetDialogResultOnClose(DialogResult.None);
                             break;
                     }
                 }
@@ -81,8 +81,8 @@ public sealed class FormSparseWorkingCopy : GitModuleForm
             {
                 // Avalonia's modal result requests closure immediately; preserve the draft for retry.
                 args.Cancel = true;
-                SetDialogResultOnClose(WinFormsShims.DialogResult.None);
-                MessageBoxes.Show(this, Globalized.Strings.CouldNotSave.Text + "\n\n" + ex.Message, Globalized.Strings.SparseWorkingCopy.Text + " – " + Globalized.Strings.SaveFile.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+                SetDialogResultOnClose(DialogResult.None);
+                MessageBoxes.Show(this, Globalized.Strings.CouldNotSave.Text + "\n\n" + ex.Message, Globalized.Strings.SparseWorkingCopy.Text + " – " + Globalized.Strings.SaveFile.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }, args);
     }
@@ -95,7 +95,7 @@ public sealed class FormSparseWorkingCopy : GitModuleForm
         {
             if (!args.Cancel)
             {
-                args.Cancel |= MessageBoxes.Show(this, string.Format(Globalized.Strings.ConfirmDisableGitSparse.Text, args.IsCurrentRuleSetEmpty ? Globalized.Strings.WithTheSparsePassFilterEmptyOrMissing.Text : Globalized.Strings.WithSomeRulesStillInTheSparsePassFilter.Text), Globalized.Strings.DisableGitSparse.Text, WinFormsShims.MessageBoxButtons.YesNo, WinFormsShims.MessageBoxIcon.Question) != WinFormsShims.DialogResult.Yes;
+                args.Cancel |= MessageBoxes.Show(this, string.Format(Globalized.Strings.ConfirmDisableGitSparse.Text, args.IsCurrentRuleSetEmpty ? Globalized.Strings.WithTheSparsePassFilterEmptyOrMissing.Text : Globalized.Strings.WithSomeRulesStillInTheSparsePassFilter.Text), Globalized.Strings.DisableGitSparse.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes;
             }
         };
     }
@@ -149,8 +149,8 @@ public sealed class FormSparseWorkingCopy : GitModuleForm
 
         // Avalonia Button has no DialogResult property; setting the form's DialogResult while
         // modal closes it, matching the original OK/Cancel buttons.
-        btnSave.Click += delegate { RequestClose(WinFormsShims.DialogResult.OK); };
-        btnCancel.Click += delegate { RequestClose(WinFormsShims.DialogResult.Cancel); };
+        btnSave.Click += delegate { RequestClose(DialogResult.OK); };
+        btnCancel.Click += delegate { RequestClose(DialogResult.Cancel); };
 
         BindSaveOnClose(sparse);
 
@@ -160,11 +160,11 @@ public sealed class FormSparseWorkingCopy : GitModuleForm
             if (args.Key == Key.Enter && args.KeyModifiers == KeyModifiers.Control)
             {
                 args.Handled = true;
-                RequestClose(WinFormsShims.DialogResult.OK);
+                RequestClose(DialogResult.OK);
             }
         }, RoutingStrategies.Tunnel);
 
-        void RequestClose(WinFormsShims.DialogResult result)
+        void RequestClose(DialogResult result)
         {
             if (FileOperationInProgress)
             {
@@ -304,7 +304,7 @@ public sealed class FormSparseWorkingCopy : GitModuleForm
         }
         catch (Exception ex)
         {
-            MessageBoxes.Show(null, Globalized.Strings.CannotLoadTheTextOfTheSparseFile.Text + "\n\n" + ex.Message, Globalized.Strings.SparseWorkingCopy.Text + " – " + Globalized.Strings.LoadFile.Text, WinFormsShims.MessageBoxButtons.OK, WinFormsShims.MessageBoxIcon.Error);
+            MessageBoxes.Show(null, Globalized.Strings.CannotLoadTheTextOfTheSparseFile.Text + "\n\n" + ex.Message, Globalized.Strings.SparseWorkingCopy.Text + " – " + Globalized.Strings.LoadFile.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         editor.TextChanged += (sender, args) => sparse.RulesText = editor.GetText() ?? "";

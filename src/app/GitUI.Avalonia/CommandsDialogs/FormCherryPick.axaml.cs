@@ -9,7 +9,6 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -124,7 +123,7 @@ public partial class FormCherryPick : GitExtensionsDialog
 
     private void SaveSettings()
     {
-        if (DialogResult == WinFormsShims.DialogResult.OK)
+        if (DialogResult == DialogResult.OK)
         {
             AppSettings.CommitAutomaticallyAfterCherryPick.Value = cbxAutoCommit.IsChecked == true;
             AppSettings.AddCommitReferenceToCherryPick.Value = cbxAddReference.IsChecked == true;
@@ -191,7 +190,7 @@ public partial class FormCherryPick : GitExtensionsDialog
 
     private void btnAbort_Click(object? sender, EventArgs e)
     {
-        DialogResult = WinFormsShims.DialogResult.Cancel;
+        DialogResult = DialogResult.Cancel;
     }
 
     private void btnPick_Click(object? sender, EventArgs e)
@@ -202,8 +201,8 @@ public partial class FormCherryPick : GitExtensionsDialog
                 this,
                 _noneParentSelectedText.Text,
                 TranslatedStrings.Error,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 
@@ -228,7 +227,7 @@ public partial class FormCherryPick : GitExtensionsDialog
         }
 
         MergeConflictHandler.HandleMergeConflicts(commands, this, autoCommit);
-        DialogResult = WinFormsShims.DialogResult.OK;
+        DialogResult = DialogResult.OK;
         Close();
     }
 
@@ -268,7 +267,7 @@ public partial class FormCherryPick : GitExtensionsDialog
     {
         using (FormChooseCommit chooseForm = new(UICommands, Revision?.Guid))
         {
-            if (chooseForm.ShowDialog(this) == WinFormsShims.DialogResult.OK && chooseForm.SelectedRevision is not null)
+            if (chooseForm.ShowDialog(this) == DialogResult.OK && chooseForm.SelectedRevision is not null)
             {
                 Revision = chooseForm.SelectedRevision;
             }

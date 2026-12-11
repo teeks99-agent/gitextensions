@@ -11,7 +11,6 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SubmodulesDialog;
 
@@ -99,8 +98,8 @@ public sealed partial class FormAddSubmodule : GitModuleForm
                 this,
                 _remoteAndLocalPathRequired.Text,
                 Text ?? string.Empty,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 

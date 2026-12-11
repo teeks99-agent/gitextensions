@@ -5,7 +5,6 @@ using GitExtensions.Extensibility.Git;
 using GitUI.Compat;
 using GitUIPluginInterfaces;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
 
@@ -102,8 +101,8 @@ public sealed partial class FormDeleteBranch : GitExtensionsDialog
                 this,
                 string.Format(_cannotDeleteCurrentBranchMessage.Text, _currentBranch),
                 _deleteBranchCaption.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Error);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return;
         }
 
@@ -187,8 +186,8 @@ public sealed partial class FormDeleteBranch : GitExtensionsDialog
                 this,
                 string.Format(_cannotDeleteBranchInMainWorktree.Text, branch.Name, worktree.Path),
                 _deleteBranchCaption.Text,
-                WinFormsShims.MessageBoxButtons.OK,
-                WinFormsShims.MessageBoxIcon.Warning);
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
             excludedBranches.Add(branch.Name);
 
             // Close all can close the owner while the warning is open.
@@ -249,8 +248,8 @@ public sealed partial class FormDeleteBranch : GitExtensionsDialog
                             this,
                             $"{string.Format(TranslatedStrings.DeleteWorktreeFailed, worktree.Path)}\n{errorMessage}",
                             TranslatedStrings.Error,
-                            WinFormsShims.MessageBoxButtons.OK,
-                            WinFormsShims.MessageBoxIcon.Error);
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
                         excludedBranches.Add(branch.Name);
                     }
                 }

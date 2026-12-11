@@ -66,26 +66,11 @@ public static class OsShellUtil
     /// <summary>
     ///  Prompts the user to select a directory.
     /// </summary>
-    /// <param name="ownerWindow">The owner window.</param>
+    /// <param name="owner">The window or control that the dialog belongs to.</param>
     /// <param name="selectedPath">The initially selected path.</param>
     /// <returns>The path selected by the user, or <see langword="null"/> if the user cancels the dialog.</returns>
-    public static string? PickFolder(IWin32Window ownerWindow, string? selectedPath = null)
-    {
-        using FolderBrowserDialog dialog = new();
-        if (selectedPath is not null)
-        {
-            dialog.SelectedPath = selectedPath;
-        }
-
-        DialogResult result = dialog.ShowDialog(ownerWindow);
-        if (result == DialogResult.OK)
-        {
-            return dialog.SelectedPath;
-        }
-
-        // return null if the user cancelled
-        return null;
-    }
+    public static string? PickFolder(IDialogOwner owner, string? selectedPath = null)
+        => DesktopServices.FolderPicker.PickFolder(owner, selectedPath);
 
     private static void Launch(string target, OsShellLaunchKind kind)
     {
@@ -100,13 +85,10 @@ public static class OsShellUtil
             return;
         }
 
-        _ = ShimHost.MessageBoxHost.Show(
+        MessageBoxes.ShowError(
             owner: null,
             $"The desktop could not open '{target}'. On Linux, verify that an XDG desktop portal backend is installed and running.",
-            ErrorCaption,
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Error,
-            MessageBoxDefaultButton.Button1);
+            ErrorCaption);
     }
 
     // parity-scaffolding: preserves the original shell test interception boundary for portable tests.

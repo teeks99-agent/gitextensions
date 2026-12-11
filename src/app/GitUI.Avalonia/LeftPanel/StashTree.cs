@@ -1,4 +1,5 @@
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitUI.UserControls.RevisionGrid;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
@@ -62,17 +63,17 @@ internal sealed class StashTree : BaseRevisionTree
         }
     }
 
-    public void StashAll(IWin32Window owner)
+    public void StashAll(IDialogOwner owner)
     {
         UICommands.StashSave(owner, AppSettings.IncludeUntrackedFilesInManualStash);
     }
 
-    public void StashStaged(IWin32Window owner)
+    public void StashStaged(IDialogOwner owner)
     {
         UICommands.StashStaged(owner);
     }
 
-    public void OpenStash(IWin32Window owner)
+    public void OpenStash(IDialogOwner owner)
     {
         UICommands.StartStashDialog(owner, manageStashes: true);
     }

@@ -1,18 +1,17 @@
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Layout;
-using GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitUI.Compat;
 
 /// <summary>
-///  Implements the shim <see cref="IMessageBoxHost"/> with an Avalonia dialog window,
-///  preserving the blocking semantics shared code expects from WinForms
-///  <c>MessageBox.Show</c>.
+///  Implements <see cref="IMessageBoxHost"/> with an Avalonia dialog window, which blocks
+///  the caller until it closes, as shared code expects from WinForms <c>MessageBox.Show</c>.
 /// </summary>
 public sealed class AvaloniaMessageBoxHost(IClassicDesktopStyleApplicationLifetime desktop) : IMessageBoxHost
 {
-    public DialogResult Show(IWin32Window? owner, string? text, string? caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
+    public DialogResult Show(IDialogOwner? owner, string? text, string? caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
     {
         DialogResult cancelResult = GetCancelResult(buttons);
         return ModalDialog.Show(owner, ShowDialogAsync, cancelResult, desktop);

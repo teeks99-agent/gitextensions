@@ -4,6 +4,7 @@
 // </copyright>
 // --------------------------------------------------------------------------------------------------------------------
 
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using ResourceManager;
 
@@ -19,7 +20,7 @@ internal partial class ExceptionDetailView : GitExtensionsFormBase
         InitializeComplete();
     }
 
-    internal void ShowDialog(string property, string info, IWin32Window? owner = null)
+    internal void ShowDialog(string property, string info, IDialogOwner? owner = null)
     {
         propertyTextBox.Text = property;
         propertyInformationTextBox.Text = info;

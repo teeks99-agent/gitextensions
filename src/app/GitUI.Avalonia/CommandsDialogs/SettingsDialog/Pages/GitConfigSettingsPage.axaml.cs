@@ -9,6 +9,7 @@ using GitCommands;
 using GitCommands.Config;
 using GitCommands.DiffMergeTools;
 using GitCommands.Settings;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Configurations;
 using GitExtensions.Extensibility.Settings;
 using GitExtensions.Platform.Credentials;
@@ -422,8 +423,8 @@ public partial class GitConfigSettingsPage : GitConfigBaseSettingsPage
     private void ConfigureEncoding_Click(object? sender, EventArgs e)
     {
         using FormAvailableEncodings dialog = new();
-        if (dialog.ShowDialog(ApplicationForms.FindTopLevel(this) as GitExtensions.Shims.WinForms.IWin32Window)
-            == GitExtensions.Shims.WinForms.DialogResult.OK)
+        if (dialog.ShowDialog(ApplicationForms.FindTopLevel(this) as IDialogOwner)
+            == DialogResult.OK)
         {
             CommonLogic.FillEncodings(Global_FilesEncoding);
         }

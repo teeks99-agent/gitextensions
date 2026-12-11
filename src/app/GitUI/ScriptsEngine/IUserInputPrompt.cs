@@ -1,4 +1,6 @@
-﻿namespace GitUI.ScriptsEngine;
+﻿using GitExtensions.Extensibility;
+
+namespace GitUI.ScriptsEngine;
 
 /// <summary>
 /// Display a script dialog where the user enter a value.
@@ -8,7 +10,7 @@ public interface IUserInputPrompt : IDisposable
     /// <summary>
     ///  Shows this form as a modal dialog with the specified owner.
     /// </summary>
-    DialogResult ShowDialog(IWin32Window owner);
+    DialogResult ShowDialog(IDialogOwner owner);
 
     /// <summary>
     /// Contains the value entered by the user.
