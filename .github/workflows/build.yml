@@ -106,15 +106,27 @@ jobs:
         for text in run_errors[:3]:
             print(f'::error title=Test run error::{escape(shorten(text))}')
         if failed:
-            names = sorted({name for name, _ in failed})
-            print(f'::error title={len(names)} failed tests::{escape(chr(10).join(names))}')
+            # The names in a few annotations: an annotation shows about 4,000 characters.
+            cases = {}
+            for name, _ in failed:
+                cases.setdefault(name.split('(')[0], set()).add(name)
+            names = [f'{test} ({len(c)} cases)' if len(c) > 1 else test for test, c in sorted(cases.items())]
+            chunks = ['']
+            for name in names:
+                if chunks[-1] and len(chunks[-1]) + len(name) > 3500:
+                    chunks.append('')
+                chunks[-1] += name + chr(10)
+            chunks = chunks[:3]
+            for index, chunk in enumerate(chunks):
+                part = f' ({index + 1}/{len(chunks)})' if len(chunks) > 1 else ''
+                print(f'::error title={len(cases)} failed tests{part}::{escape(chunk.rstrip())}')
 
             # One message for each failed test, whatever its cases. A step shows at most ten
             # annotations of each level, so the tests after the first nine use the other levels.
             first = {}
             for name, message in failed:
                 first.setdefault(name.split('(')[0], (name, message))
-            levels = ['error'] * (9 - len(run_errors[:3])) + ['warning'] * 10 + ['notice'] * 10
+            levels = ['error'] * (10 - len(run_errors[:3]) - len(chunks)) + ['warning'] * 10 + ['notice'] * 10
             for level, (name, message) in zip(levels, sorted(first.values())):
                 print(f'::{level} title={escape(name, True)}::{escape(shorten(message))}')
 
