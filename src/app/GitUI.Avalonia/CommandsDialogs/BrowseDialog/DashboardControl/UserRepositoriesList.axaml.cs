@@ -25,6 +25,7 @@ using GitUI.Compat;
 using GitUI.Properties;
 using GitUIPluginInterfaces;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using Color = Avalonia.Media.Color;
 using Size = Avalonia.Size;
 using WinFormsShims = GitExtensions.Shims.WinForms;
@@ -527,9 +528,9 @@ public partial class UserRepositoriesList : GitExtensionsControl
         handler?.Invoke(this, args);
     }
 
-    protected virtual bool ProcessDialogKey(WinFormsShims.Keys keyData)
+    protected virtual bool ProcessDialogKey(Keys keyData)
     {
-        if (keyData == WinFormsShims.Keys.Enter)
+        if (keyData == Keys.Enter)
         {
             // .NET 5.0 introduced collapsible `ListViewGroup`s; the Avalonia repository groups expose their state directly.
             // Whenever the list of repos is collapsed but we still have a repo selected (and hidden), if we hit enter, the selected repo will

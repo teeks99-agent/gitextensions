@@ -4,7 +4,6 @@ using Avalonia.LogicalTree;
 using GitExtUtils;
 using GitUI;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace ResourceManager;
 
@@ -56,11 +55,11 @@ public class GitExtensionsControl : TranslatedControl
         /// Can be overridden in order to execute a hotkey for a (visible) subcontrol
         /// (if this focused/queried control does not have such an (active) hotkey itself).
         /// </summary>
-    public virtual bool ProcessHotkey(WinFormsShims.Keys keyData)
+    public virtual bool ProcessHotkey(Keys keyData)
     {
         // Checks if a hotkey wants to handle the key so the containing form can propagate an unhandled key.
         // Avalonia maps modifier-only and unsupported key events to None; None is not an assignable hotkey.
-        if (!HotkeysEnabled || keyData == WinFormsShims.Keys.None)
+        if (!HotkeysEnabled || keyData == Keys.None)
         {
             return false;
         }
@@ -109,10 +108,10 @@ public class GitExtensionsControl : TranslatedControl
     }
 
     /// <summary>Checks if a hotkey wants to handle the key before letting the event propagate.</summary>
-    protected virtual bool ProcessCmdKey(WinFormsShims.Keys keyData)
+    protected virtual bool ProcessCmdKey(Keys keyData)
         => ProcessHotkey(keyData);
 
-    protected WinFormsShims.Keys GetShortcutKeys(int commandCode)
+    protected Keys GetShortcutKeys(int commandCode)
         => _hotkeys.GetShortcutKey(commandCode);
 
     public string GetShortcutKeyDisplayString<T>(T commandCode)
@@ -145,43 +144,43 @@ public class GitExtensionsControl : TranslatedControl
         /// <remarks>Can be used to ignore hotkeys which would prevent from typing text into an input control if it's focused.</remarks>
         /// </summary>
         /// <param name="multiLine">Should be set to true for multi-line input controls to match keys for vertical movement, too.</param>
-    public static bool IsTextEditKey(WinFormsShims.Keys keys, bool multiLine = false)
+    public static bool IsTextEditKey(Keys keys, bool multiLine = false)
     {
         // ignore the SHIFT key as modifier
-        keys &= ~WinFormsShims.Keys.Shift;
+        keys &= ~Keys.Shift;
         switch (keys)
         {
-            case WinFormsShims.Keys key when key is
-                (>= WinFormsShims.Keys.A and <= WinFormsShims.Keys.Z)
-                or (>= WinFormsShims.Keys.D0 and <= WinFormsShims.Keys.D9)
-                or (>= WinFormsShims.Keys.Oem1 and <= WinFormsShims.Keys.Oem102):
-            case WinFormsShims.Keys.Space:
-            case WinFormsShims.Keys.Insert:
+            case Keys key when key is
+                (>= Keys.A and <= Keys.Z)
+                or (>= Keys.D0 and <= Keys.D9)
+                or (>= Keys.Oem1 and <= Keys.Oem102):
+            case Keys.Space:
+            case Keys.Insert:
                 return true;
         }
 
         // ignore the CONTROL key as modifier
-        keys &= ~WinFormsShims.Keys.Control;
+        keys &= ~Keys.Control;
         switch (keys)
         {
-            case WinFormsShims.Keys.A:
-            case WinFormsShims.Keys.C:
-            case WinFormsShims.Keys.V:
-            case WinFormsShims.Keys.X:
-            case WinFormsShims.Keys.Y:
-            case WinFormsShims.Keys.Z:
-            case WinFormsShims.Keys.Back:
-            case WinFormsShims.Keys.Delete:
-            case WinFormsShims.Keys.Left:
-            case WinFormsShims.Keys.Right:
-            case WinFormsShims.Keys.Home:
-            case WinFormsShims.Keys.End:
+            case Keys.A:
+            case Keys.C:
+            case Keys.V:
+            case Keys.X:
+            case Keys.Y:
+            case Keys.Z:
+            case Keys.Back:
+            case Keys.Delete:
+            case Keys.Left:
+            case Keys.Right:
+            case Keys.Home:
+            case Keys.End:
                 return true;
 
-            case WinFormsShims.Keys.Up:
-            case WinFormsShims.Keys.Down:
-            case WinFormsShims.Keys.PageUp:
-            case WinFormsShims.Keys.PageDown:
+            case Keys.Up:
+            case Keys.Down:
+            case Keys.PageUp:
+            case Keys.PageDown:
                 return multiLine;
         }
 

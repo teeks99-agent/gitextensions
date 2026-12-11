@@ -27,7 +27,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -195,12 +194,12 @@ public sealed class FormBrowseSourceActionTests
     [AvaloniaTest]
     public async Task Push_hotkeys_should_scope_Shift_and_preserve_QuickPush([Values] bool direct)
     {
-        WinFormsShims.Keys normal = WinFormsShims.Keys.Control | WinFormsShims.Keys.Up;
-        WinFormsShims.Keys shifted = normal | WinFormsShims.Keys.Shift;
+        Keys normal = Keys.Control | Keys.Up;
+        Keys shifted = normal | Keys.Shift;
         (FormBrowse form, IGitUICommands commands) = await OpenBrowseAsync(
             new HotkeyCommand((int)FormBrowse.Command.Push, nameof(FormBrowse.Command.Push)) { KeyData = normal },
             new HotkeyCommand((int)FormBrowse.Command.Push, nameof(FormBrowse.Command.Push)) { KeyData = shifted },
-            new HotkeyCommand((int)FormBrowse.Command.QuickPush, nameof(FormBrowse.Command.QuickPush)) { KeyData = WinFormsShims.Keys.F6 });
+            new HotkeyCommand((int)FormBrowse.Command.QuickPush, nameof(FormBrowse.Command.QuickPush)) { KeyData = Keys.F6 });
         using (form)
         {
             try
@@ -209,7 +208,7 @@ public sealed class FormBrowseSourceActionTests
                 {
                     form.ProcessHotkey(shifted).Should().BeTrue();
                     form.ProcessHotkey(normal).Should().BeTrue();
-                    form.ProcessHotkey(WinFormsShims.Keys.F6).Should().BeTrue();
+                    form.ProcessHotkey(Keys.F6).Should().BeTrue();
                 }
                 else
                 {
@@ -275,7 +274,7 @@ public sealed class FormBrowseSourceActionTests
             module,
             new HotkeyCommand((int)command, command.ToString())
             {
-                KeyData = WinFormsShims.Keys.F6,
+                KeyData = Keys.F6,
             });
         using (form)
         {
@@ -351,7 +350,7 @@ public sealed class FormBrowseSourceActionTests
         (FormBrowse form, IGitUICommands commands) = await OpenBrowseAsync(
             new HotkeyCommand((int)FormBrowse.Command.PullOrFetch, nameof(FormBrowse.Command.PullOrFetch))
             {
-                KeyData = WinFormsShims.Keys.F6,
+                KeyData = Keys.F6,
             });
         using (form)
         {
@@ -396,7 +395,7 @@ public sealed class FormBrowseSourceActionTests
         (FormBrowse form, IGitUICommands commands) = await OpenBrowseAsync(
             new HotkeyCommand((int)FormBrowse.Command.QuickPullOrFetch, nameof(FormBrowse.Command.QuickPullOrFetch))
             {
-                KeyData = WinFormsShims.Keys.F6,
+                KeyData = Keys.F6,
             });
         using (form)
         {

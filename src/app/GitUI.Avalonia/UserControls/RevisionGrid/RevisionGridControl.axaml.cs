@@ -42,7 +42,6 @@ using Microsoft.VisualStudio.Threading;
 using ResourceManager;
 using ResourceManager.Hotkey;
 using DrawingPoint = System.Drawing.Point;
-using Keys = GitExtensions.Shims.WinForms.Keys;
 using ToolStripDropDownItem = GitUI.Compat.WinFormsControls.ToolStripDropDownItem;
 using ToolStripMenuItem = GitUI.Compat.WinFormsControls.ToolStripMenuItem;
 using ToolStripSeparator = GitUI.Compat.WinFormsControls.ToolStripSeparator;

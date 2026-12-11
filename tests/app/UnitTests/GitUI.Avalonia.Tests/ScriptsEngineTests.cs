@@ -768,7 +768,7 @@ public sealed class ScriptsEngineTests
         scriptsManager.GetScripts().Returns(new BindingList<ScriptInfo>([nested, direct, disabled]));
         IHotkeySettingsLoader hotkeyLoader = Substitute.For<IHotkeySettingsLoader>();
         hotkeyLoader.LoadHotkeys(FormSettings.HotkeySettingsName).Returns(
-            [new HotkeyCommand(9002, direct.GetDisplayName()) { KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.D }]);
+            [new HotkeyCommand(9002, direct.GetDisplayName()) { KeyData = Keys.Control | Keys.D }]);
         using ServiceContainer services = new();
         services.AddService(typeof(IScriptsManager), scriptsManager);
         services.AddService(typeof(IHotkeySettingsLoader), hotkeyLoader);
@@ -856,11 +856,11 @@ public sealed class ScriptsEngineTests
         commands.GetService(typeof(IHotkeySettingsLoader)).Returns(hotkeyLoader);
         scriptsManager.GetScript(scriptId).Returns(script);
         hotkeyLoader.LoadHotkeys(FormSettings.HotkeySettingsName).Returns(
-            [new HotkeyCommand(scriptId, script.GetDisplayName()) { KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.D7 }]);
+            [new HotkeyCommand(scriptId, script.GetDisplayName()) { KeyData = Keys.Control | Keys.D7 }]);
         scriptsRunner.RunScript(script, Arg.Any<IWin32Window>(), commands, Arg.Any<IScriptOptionsProvider>()).Returns(scriptRan);
         TestGitModuleForm form = new(commands);
 
-        form.ProcessHotkey(WinFormsShims.Keys.Control | WinFormsShims.Keys.D7).Should().BeTrue();
+        form.ProcessHotkey(Keys.Control | Keys.D7).Should().BeTrue();
 
         scriptsRunner.Received(1).RunScript(script, form, commands, ScriptOptionsProviderBase.Default);
     }

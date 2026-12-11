@@ -29,6 +29,7 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
@@ -1871,11 +1872,11 @@ public sealed class VisualParityTests
         [
             new HotkeyCommand((int)FormBrowse.Command.GitBash, nameof(FormBrowse.Command.GitBash))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.G,
+                KeyData = Keys.Control | Keys.G,
             },
             new HotkeyCommand((int)FormBrowse.Command.OpenSettings, nameof(FormBrowse.Command.OpenSettings))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.Oemcomma,
+                KeyData = Keys.Control | Keys.Oemcomma,
             },
         ]);
         Window window = new()

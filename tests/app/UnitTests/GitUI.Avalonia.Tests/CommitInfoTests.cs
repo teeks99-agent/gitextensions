@@ -1371,7 +1371,7 @@ public sealed class CommitInfoTests
         [
             new HotkeyCommand((int)FormBrowse.Command.AddNotes, nameof(FormBrowse.Command.AddNotes))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.N,
+                KeyData = Keys.Control | Keys.Shift | Keys.N,
             },
         ]);
         IGitModule module = Substitute.For<IGitModule>();

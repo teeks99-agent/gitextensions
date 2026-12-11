@@ -1518,7 +1518,7 @@ public sealed class RepoObjectsTreeTests
             [
                 new HotkeyCommand((int)RepoObjectsTree.Command.Delete, nameof(RepoObjectsTree.Command.Delete))
                 {
-                    KeyData = WinFormsShims.Keys.Delete,
+                    KeyData = Keys.Delete,
                 },
             ]);
             IGitUICommands commands = Substitute.For<IGitUICommands>();
@@ -1537,7 +1537,7 @@ public sealed class RepoObjectsTreeTests
             accessor.GetNodes(branches).DepthEnumerator<LocalBranchNode>().Should().ContainSingle();
 
             accessor.TreeView.SelectedItem = branch;
-            control.ProcessHotkey(WinFormsShims.Keys.Delete).Should().BeTrue();
+            control.ProcessHotkey(Keys.Delete).Should().BeTrue();
 
             commands.Received(1).StartDeleteBranchDialog(control, "feature");
         }

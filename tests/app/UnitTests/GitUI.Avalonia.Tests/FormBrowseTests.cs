@@ -1731,24 +1731,24 @@ public sealed class FormBrowseTests
                 Button reset = editor.FindControl<Button>("bResetToDefaults")!;
                 Click(form, input, MouseButton.Left);
                 form.PressKey(Key.F6, PhysicalKey.F6, RawInputModifiers.Control);
-                input.KeyData.Should().Be(WinFormsShims.Keys.Control | WinFormsShims.Keys.F6);
+                input.KeyData.Should().Be(Keys.Control | Keys.F6);
                 Click(form, apply, MouseButton.Left);
-                SelectedCommit(editor).KeyData.Should().Be(WinFormsShims.Keys.Control | WinFormsShims.Keys.F6);
+                SelectedCommit(editor).KeyData.Should().Be(Keys.Control | Keys.F6);
                 TreeView tree = form.GetTestAccessor().SettingsTreeView.FindControl<TreeView>("treeView1")!;
                 TreeViewItem scripts = tree.GetVisualDescendants().OfType<TreeViewItem>()
                     .Single(item => item.Tag is ScriptsSettingsPage);
                 await ClickSettingsTreeItemAsync(form, scripts);
                 await NavigateFromScriptsToHotkeysAsync(form);
                 editor = await PickCommitAsync(form);
-                SelectedCommit(editor).KeyData.Should().Be(WinFormsShims.Keys.Control | WinFormsShims.Keys.F6);
+                SelectedCommit(editor).KeyData.Should().Be(Keys.Control | Keys.F6);
                 if (accept)
                 {
                     await PickCommitAsync(form);
                     Click(form, clear, MouseButton.Left);
-                    SelectedCommit(editor).KeyData.Should().Be(WinFormsShims.Keys.None);
+                    SelectedCommit(editor).KeyData.Should().Be(Keys.None);
                     Click(form, reset, MouseButton.Left);
                     editor = await PickCommitAsync(form);
-                    SelectedCommit(editor).KeyData.Should().Be(WinFormsShims.Keys.Control | WinFormsShims.Keys.Space);
+                    SelectedCommit(editor).KeyData.Should().Be(Keys.Control | Keys.Space);
                     Click(form, input, MouseButton.Left);
                     form.PressKey(Key.F6, PhysicalKey.F6, RawInputModifiers.Control);
                     Click(form, apply, MouseButton.Left);
@@ -1759,7 +1759,7 @@ public sealed class FormBrowseTests
                 IHotkeySettingsLoader loader = _serviceContainer.GetRequiredService<IHotkeySettingsLoader>();
                 loader.LoadHotkeys(FormBrowse.HotkeySettingsName)
                     .Single(command => command.CommandCode == (int)FormBrowse.Command.Commit).KeyData
-                    .Should().Be(WinFormsShims.Keys.Control | (accept ? WinFormsShims.Keys.F6 : WinFormsShims.Keys.Space));
+                    .Should().Be(Keys.Control | (accept ? Keys.F6 : Keys.Space));
             }
             finally
             {
@@ -1773,7 +1773,7 @@ public sealed class FormBrowseTests
             try
             {
                 ControlHotkeys editor = await PickCommitAsync(reopened);
-                SelectedCommit(editor).KeyData.Should().Be(WinFormsShims.Keys.Control | WinFormsShims.Keys.F6);
+                SelectedCommit(editor).KeyData.Should().Be(Keys.Control | Keys.F6);
             }
             finally
             {
@@ -4601,7 +4601,7 @@ public sealed class FormBrowseTests
                             Click(form, editor.FindControl<Button>("bApply")!, MouseButton.Left);
                         }
 
-                        command.KeyData.Should().Be(WinFormsShims.Keys.Control | WinFormsShims.Keys.F10);
+                        command.KeyData.Should().Be(Keys.Control | Keys.F10);
                         Click(form, form.FindControl<Button>(save ? "buttonOk" : "buttonCancel")!, MouseButton.Left);
                         completion.TrySetResult();
                     }
@@ -5824,7 +5824,7 @@ public sealed class FormBrowseTests
         };
         scripts.GetScripts().Add(script);
         IHotkeySettingsManager hotkeys = _serviceContainer.GetRequiredService<IHotkeySettingsManager>();
-        const WinFormsShims.Keys scriptKey = WinFormsShims.Keys.Control | WinFormsShims.Keys.Alt | WinFormsShims.Keys.F9;
+        const Keys scriptKey = Keys.Control | Keys.Alt | Keys.F9;
         hotkeys.SaveSettings([new HotkeySettings(
             FormSettings.HotkeySettingsName,
             new HotkeyCommand(script.HotkeyCommandIdentifier, script.Name) { KeyData = scriptKey })]);

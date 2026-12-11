@@ -39,6 +39,7 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using Porta.Pty;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using XTerm.Common;
 using XTerm.Options;
 using WinFormsShims = GitExtensions.Shims.WinForms;
@@ -1367,7 +1368,7 @@ public sealed class ConsoleAndOutputTests
             outputControl.TextBox.Text.Should().Contain("recorded output");
             outputControl.TextBox.CaretOffset.Should().Be(outputControl.TextBox.Text.Length);
 
-            form.ProcessHotkey(WinFormsShims.Keys.Control | WinFormsShims.Keys.D9).Should().BeTrue();
+            form.ProcessHotkey(Keys.Control | Keys.D9).Should().BeTrue();
             Dispatcher.UIThread.RunJobs();
             form.CommitInfoTabControl.SelectedItem.Should().BeSameAs(outputTab);
             outputControl.TextBox.TextArea.IsKeyboardFocusWithin.Should().BeTrue();
@@ -1420,7 +1421,7 @@ public sealed class ConsoleAndOutputTests
                 .Single(tab => Equals(tab.Header, "Console"));
             consoleTab.Content.Should().BeNull();
 
-            form.ProcessHotkey(WinFormsShims.Keys.Control | WinFormsShims.Keys.D6).Should().BeTrue();
+            form.ProcessHotkey(Keys.Control | Keys.D6).Should().BeTrue();
             Dispatcher.UIThread.RunJobs();
 
             form.CommitInfoTabControl.SelectedItem.Should().BeSameAs(consoleTab);
@@ -1446,7 +1447,7 @@ public sealed class ConsoleAndOutputTests
             await WaitUntilAsync(() => HasTerminalLine(terminal, "hidden-console-output"));
             await WaitUntilAsync(() => HasTerminalLine(terminal, $"cwd-marker={next.Name}")
                 && terminal.ShellState == ShellState.Input, () => TerminalScreen(terminal));
-            form.ProcessHotkey(WinFormsShims.Keys.Control | WinFormsShims.Keys.D6).Should().BeTrue();
+            form.ProcessHotkey(Keys.Control | Keys.D6).Should().BeTrue();
             Dispatcher.UIThread.RunJobs();
 
             FindTerminal((Control)consoleTab.Content!).Should().BeSameAs(terminal);
@@ -1477,12 +1478,12 @@ public sealed class ConsoleAndOutputTests
                 .Should().NotContain(tab => tab.Name == "OutputHistoryTab");
             form.outputHistoryPanelHost.IsVisible.Should().BeFalse();
 
-            form.ProcessHotkey(WinFormsShims.Keys.Control | WinFormsShims.Keys.D9).Should().BeTrue();
+            form.ProcessHotkey(Keys.Control | Keys.D9).Should().BeTrue();
             AppSettings.OutputHistoryPanelVisible.Value.Should().BeTrue();
             form.outputHistoryPanelHost.IsVisible.Should().BeTrue();
             form.mainContentGrid.RowDefinitions[2].Height.Value.Should().BeGreaterThan(0);
 
-            form.ProcessHotkey(WinFormsShims.Keys.Control | WinFormsShims.Keys.D9).Should().BeTrue();
+            form.ProcessHotkey(Keys.Control | Keys.D9).Should().BeTrue();
             AppSettings.OutputHistoryPanelVisible.Value.Should().BeFalse();
             form.outputHistoryPanelHost.IsVisible.Should().BeFalse();
             form.mainContentGrid.RowDefinitions[2].Height.Value.Should().Be(0);

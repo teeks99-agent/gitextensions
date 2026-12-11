@@ -5,7 +5,7 @@ using GitExtensions.Extensibility.Git;
 using GitUI.CommandsDialogs.BrowseDialog;
 using GitUI.Properties;
 using ResourceManager;
-using Keys = GitExtensions.Shims.WinForms.Keys;
+using ResourceManager.Hotkey;
 
 namespace GitUI.UserControls.RevisionGrid;
 

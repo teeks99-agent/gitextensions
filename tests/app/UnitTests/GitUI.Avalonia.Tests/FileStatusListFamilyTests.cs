@@ -23,7 +23,7 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
+using ResourceManager.Hotkey;
 
 namespace GitUI.Avalonia.Tests;
 
@@ -184,10 +184,10 @@ public sealed class FileStatusListFamilyTests
             hotkeys.Should().HaveCount(Enum.GetValues<RevisionDiffControl.Command>().Length);
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)RevisionDiffControl.Command.DeleteSelectedFiles
-                && command.KeyData == WinFormsShims.Keys.Delete);
+                && command.KeyData == Keys.Delete);
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)RevisionDiffControl.Command.OpenWorkingDirectoryFileWith
-                && command.KeyData == (WinFormsShims.Keys.Shift | WinFormsShims.Keys.Control | WinFormsShims.Keys.F4));
+                && command.KeyData == (Keys.Shift | Keys.Control | Keys.F4));
         }
         finally
         {

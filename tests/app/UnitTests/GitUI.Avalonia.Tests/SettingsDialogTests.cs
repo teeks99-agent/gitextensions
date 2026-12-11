@@ -3339,10 +3339,10 @@ public sealed class SettingsDialogTests
                     PhysicalKey.F6,
                     keySymbol: null);
                 hotkey.KeyData.Should()
-                    .Be(WinFormsShims.Keys.Control | WinFormsShims.Keys.F6);
+                    .Be(Keys.Control | Keys.F6);
                 apply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 settings.Items.Cast<HotkeySettings>().ElementAt(browseIndex).Commands![commitIndex].KeyData.Should()
-                    .Be(WinFormsShims.Keys.Control | WinFormsShims.Keys.F6);
+                    .Be(Keys.Control | Keys.F6);
                 Dispatcher.UIThread.RunJobs();
                 mappings.GetVisualDescendants()
                     .OfType<TextBlock>()
@@ -3365,21 +3365,21 @@ public sealed class SettingsDialogTests
                 mappings.SelectedIndex = commitIndex;
                 clear.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 settings.Items.Cast<HotkeySettings>().ElementAt(browseIndex).Commands![commitIndex].KeyData.Should()
-                    .Be(WinFormsShims.Keys.None);
+                    .Be(Keys.None);
 
                 reset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 HotkeyCommand resetCommit = settings.Items.Cast<HotkeySettings>()
                     .Single(setting => setting.Name == FormBrowse.HotkeySettingsName)
                     .Commands!
                     .Single(command => command.CommandCode == (int)FormBrowse.Command.Commit);
-                resetCommit.KeyData.Should().Be(WinFormsShims.Keys.Control | WinFormsShims.Keys.Space);
+                resetCommit.KeyData.Should().Be(Keys.Control | Keys.Space);
 
                 page.SaveSettings();
                 manager.LoadHotkeys(FormBrowse.HotkeySettingsName)
                     .Should()
                     .ContainSingle(command =>
                         command.CommandCode == (int)FormBrowse.Command.Commit
-                        && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Space));
+                        && command.KeyData == (Keys.Control | Keys.Space));
                 window.CaptureRenderedFrame().Should().NotBeNull();
             }
             finally

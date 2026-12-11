@@ -48,7 +48,6 @@ using Microsoft.VisualStudio.Threading;
 using ResourceManager;
 using ResourceManager.CommitDataRenders;
 using ResourceManager.Hotkey;
-using Keys = GitExtensions.Shims.WinForms.Keys;
 using DrawingColor = System.Drawing.Color;
 using KnownColor = System.Drawing.KnownColor;
 using WinFormsShims = GitExtensions.Shims.WinForms;
@@ -836,7 +835,7 @@ public partial class FormBrowse : GitModuleForm, IBrowseRepo
         UpdateTooltipWithShortcut(toolStripButtonPull, Command.QuickPullOrFetch);
         UpdateTooltipWithShortcut(toolStripFileExplorer, fileExplorerToolStripMenuItem.InputGesture is { } gesture
             ? KeysMapper.ToKeys(gesture.Key, gesture.KeyModifiers)
-            : WinFormsShims.Keys.None);
+            : Keys.None);
 
         return;
 
@@ -1367,8 +1366,8 @@ public partial class FormBrowse : GitModuleForm, IBrowseRepo
         UpdateTooltipWithShortcut(branchSelect, Command.CheckoutBranch);
         UpdateTooltipWithShortcut(toolStripFileExplorer, fileExplorerToolStripMenuItem.InputGesture is { } gesture
             ? KeysMapper.ToKeys(gesture.Key, gesture.KeyModifiers)
-            : WinFormsShims.Keys.None);
-        UpdateTooltipWithShortcut(RefreshButton, WinFormsShims.Keys.F5);
+            : Keys.None);
+        UpdateTooltipWithShortcut(RefreshButton, Keys.F5);
         UpdateTooltipWithShortcut(userShell, Command.GitBash);
 
         void SetShortcutKeyDisplayString(MenuItem item, Command command)
@@ -2777,7 +2776,7 @@ public partial class FormBrowse : GitModuleForm, IBrowseRepo
         }
 
         // route to visible controls which have their own hotkeys
-        return (keyData != (WinFormsShims.Keys.Control | WinFormsShims.Keys.A) && RevisionGrid.ProcessHotkey(keyData))
+        return (keyData != (Keys.Control | Keys.A) && RevisionGrid.ProcessHotkey(keyData))
             || (CommitInfoTabControl.SelectedItem == DiffTabPage && revisionDiff.ProcessHotkey(keyData))
             || (CommitInfoTabControl.SelectedItem == TreeTabPage && fileTree.ProcessHotkey(keyData));
     }

@@ -5,8 +5,8 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using GitUI.Compat;
+using ResourceManager.Hotkey;
 
-using Keys = GitExtensions.Shims.WinForms.Keys;
 using ToolStripMenuItem = GitUI.Compat.WinFormsControls.ToolStripMenuItem;
 
 namespace GitUI.CommandsDialogs.BrowseDialog;

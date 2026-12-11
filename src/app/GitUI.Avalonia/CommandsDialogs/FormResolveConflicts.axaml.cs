@@ -18,6 +18,7 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using Microsoft;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs;
@@ -1769,7 +1770,7 @@ public partial class FormResolveConflicts : GitModuleForm
 
     private void ConflictedFiles_KeyDown(object? sender, KeyEventArgs e)
     {
-        if (KeysMapper.ToKeys(e) == WinFormsShims.Keys.Enter)
+        if (KeysMapper.ToKeys(e) == Keys.Enter)
         {
             OpenMergeTool();
             e.Handled = true;
@@ -1784,22 +1785,22 @@ public partial class FormResolveConflicts : GitModuleForm
     protected override void OnKeyDown(KeyEventArgs e)
     {
         // The WinForms context menu ShortcutKeys work while the menu is closed.
-        WinFormsShims.Keys keyData = KeysMapper.ToKeys(e);
-        if (keyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D1))
+        Keys keyData = KeysMapper.ToKeys(e);
+        if (keyData == (Keys.Control | Keys.D1))
         {
             ContextChooseLocal_Click(this, EventArgs.Empty);
             e.Handled = true;
             return;
         }
 
-        if (keyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D2))
+        if (keyData == (Keys.Control | Keys.D2))
         {
             ContextChooseRemote_Click(this, EventArgs.Empty);
             e.Handled = true;
             return;
         }
 
-        if (keyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D3))
+        if (keyData == (Keys.Control | Keys.D3))
         {
             ContextChooseBase_Click(this, EventArgs.Empty);
             e.Handled = true;

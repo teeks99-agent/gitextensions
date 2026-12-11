@@ -15,6 +15,7 @@ using GitUI.Compat;
 using GitUI.UserControls.Settings;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.BrowseDialog;
@@ -101,16 +102,16 @@ public partial class FormUpdates : GitExtensionsDialog
         base.OnKeyDown(e);
     }
 
-    protected bool ProcessCmdKey(WinFormsShims.Keys keyData)
+    protected bool ProcessCmdKey(Keys keyData)
     {
         // We need to override ProcessCmdKey as mnemonics on labels do not behave the same as buttons
-        if (keyData == (WinFormsShims.Keys.Alt | WinFormsShims.Keys.L))
+        if (keyData == (Keys.Alt | Keys.L))
         {
             LaunchUrl(LaunchType.ChangeLog);
             return true;
         }
 
-        if (keyData == (WinFormsShims.Keys.Alt | WinFormsShims.Keys.D))
+        if (keyData == (Keys.Alt | Keys.D))
         {
             LaunchUrl(LaunchType.DirectDownload);
             return true;

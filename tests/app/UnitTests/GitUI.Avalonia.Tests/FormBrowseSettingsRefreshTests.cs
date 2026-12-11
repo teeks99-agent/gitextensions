@@ -24,7 +24,6 @@ using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
 using SourceControls = GitUI.Compat.WinFormsControls;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -36,8 +35,8 @@ namespace GitExtensionsTests;
 [Category("P8.6i.126")]
 public sealed class FormBrowseSettingsRefreshTests
 {
-    private const WinFormsShims.Keys OldKey = WinFormsShims.Keys.Control | WinFormsShims.Keys.F20;
-    private const WinFormsShims.Keys NewKey = WinFormsShims.Keys.Control | WinFormsShims.Keys.F21;
+    private const Keys OldKey = Keys.Control | Keys.F20;
+    private const Keys NewKey = Keys.Control | Keys.F21;
     private const string TranslationCommandName = "ShowRemoteBranches";
     private static readonly FieldInfo ToolsField = typeof(CustomDiffMergeToolCache).GetField("_tools", BindingFlags.Instance | BindingFlags.NonPublic)
         ?? throw new InvalidOperationException("The source-owned custom-tool cache must exist.");
@@ -349,7 +348,7 @@ public sealed class FormBrowseSettingsRefreshTests
             failure?.Throw();
         }
 
-        private void SetKeys(WinFormsShims.Keys key)
+        private void SetKeys(Keys key)
         {
             _hotkeys[FormBrowse.HotkeySettingsName] =
             [new HotkeyCommand((int)FormBrowse.Command.AddNotes, nameof(FormBrowse.Command.AddNotes)) { KeyData = key }];

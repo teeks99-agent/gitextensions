@@ -22,6 +22,7 @@ using GitUI.Hotkey;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
@@ -358,8 +359,8 @@ public sealed class WorkingDirectorySelectorTests
                 .Single(item => item.Header as string == "_Close (go to Dashboard)");
             HotkeyCommand openCommand = browse.Commands!.Single(command => command.CommandCode == (int)FormBrowse.Command.OpenRepo);
             HotkeyCommand closeCommand = browse.Commands!.Single(command => command.CommandCode == (int)FormBrowse.Command.CloseRepository);
-            openCommand.KeyData = GitExtensions.Shims.WinForms.Keys.Control | GitExtensions.Shims.WinForms.Keys.Oemcomma;
-            closeCommand.KeyData = GitExtensions.Shims.WinForms.Keys.Shift | GitExtensions.Shims.WinForms.Keys.W;
+            openCommand.KeyData = Keys.Control | Keys.Oemcomma;
+            closeCommand.KeyData = Keys.Shift | Keys.W;
 
             selector.RefreshShortcutKeys(browse.Commands);
             Dispatcher.UIThread.RunJobs();
@@ -1040,10 +1041,10 @@ public sealed class WorkingDirectorySelectorTests
 
         browse.Commands.Should().Contain(command =>
             command.CommandCode == (int)FormBrowse.Command.OpenRepo
-            && command.KeyData == (GitExtensions.Shims.WinForms.Keys.Control | GitExtensions.Shims.WinForms.Keys.O));
+            && command.KeyData == (Keys.Control | Keys.O));
         browse.Commands.Should().Contain(command =>
             command.CommandCode == (int)FormBrowse.Command.CloseRepository
-            && command.KeyData == (GitExtensions.Shims.WinForms.Keys.Control | GitExtensions.Shims.WinForms.Keys.W));
+            && command.KeyData == (Keys.Control | Keys.W));
     }
 
     private static void Initialize(WorkingDirectoryToolStripSplitButton selector)

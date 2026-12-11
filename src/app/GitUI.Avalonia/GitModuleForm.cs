@@ -5,7 +5,6 @@ using GitUI.CommandsDialogs;
 using GitUI.ScriptsEngine;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
@@ -105,7 +104,7 @@ public class GitModuleForm : GitExtensionsForm, IGitUICommandsSource, ResourceMa
         }
     }
 
-    public override bool ProcessHotkey(WinFormsShims.Keys keyData)
+    public override bool ProcessHotkey(Keys keyData)
     {
         if (!HotkeysEnabled)
         {
@@ -123,7 +122,7 @@ public class GitModuleForm : GitExtensionsForm, IGitUICommandsSource, ResourceMa
         }
 
         // Avalonia reports modifier-only and unsupported key events as None; they are not assignable script hotkeys.
-        if (keyData == WinFormsShims.Keys.None)
+        if (keyData == Keys.None)
         {
             return false;
         }

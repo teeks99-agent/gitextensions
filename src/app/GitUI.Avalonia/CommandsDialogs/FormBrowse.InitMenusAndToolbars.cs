@@ -17,7 +17,6 @@ using GitUI.UserControls;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager.Hotkey;
 using Brush = Avalonia.Media.IBrush;
-using Keys = GitExtensions.Shims.WinForms.Keys;
 
 namespace GitUI.CommandsDialogs;
 

@@ -9,7 +9,7 @@ using GitUI.ScriptsEngine;
 using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
-using Keys = GitExtensions.Shims.WinForms.Keys;
+using ResourceManager.Hotkey;
 
 namespace GitUI.CommandsDialogs;
 

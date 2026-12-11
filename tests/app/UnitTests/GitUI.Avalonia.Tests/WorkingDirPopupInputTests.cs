@@ -9,6 +9,7 @@ using GitUI;
 using GitUI.CommandsDialogs.Menus;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
+using ResourceManager.Hotkey;
 
 namespace GitExtensionsTests;
 
@@ -53,7 +54,7 @@ public sealed class WorkingDirPopupInputTests
         fixture.Settle();
 
         KeyModifiers primaryControl = KeysMapper.ToKeyGesture(
-            GitExtensions.Shims.WinForms.Keys.Control | GitExtensions.Shims.WinForms.Keys.A)!.KeyModifiers;
+            Keys.Control | Keys.A)!.KeyModifiers;
         bool launches = ToKeyModifiers(upModifiers) == primaryControl;
         fixture.Current.Should().Equal(launches ? Array.Empty<string>() : new[] { fixture.Paths[0] });
         fixture.Launched.Should().Equal(launches ? new[] { fixture.Paths[0] } : Array.Empty<string>());

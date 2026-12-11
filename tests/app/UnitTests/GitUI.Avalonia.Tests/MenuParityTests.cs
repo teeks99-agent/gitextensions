@@ -13,6 +13,7 @@ using GitUI.CommandsDialogs.Menus;
 using GitUI.Compat;
 using GitUI.Hotkey;
 using NSubstitute;
+using ResourceManager.Hotkey;
 
 namespace GitExtensionsTests;
 
@@ -72,15 +73,15 @@ public sealed class MenuParityTests
 
         MenuItem open = menu.OpenRepositoryMenuItem;
         open.InputGesture.Should().Be(KeysMapper.ToKeyGesture(
-            GitExtensions.Shims.WinForms.Keys.Control | GitExtensions.Shims.WinForms.Keys.O));
+            Keys.Control | Keys.O));
         WinFormsToolStripMenuSizer.GetShortcutDisplayString(open).Should().Be("Ctrl+O");
         browse.Commands!.Single(command => command.CommandCode == (int)FormBrowse.Command.OpenRepo).KeyData =
-            GitExtensions.Shims.WinForms.Keys.Control | GitExtensions.Shims.WinForms.Keys.Oemcomma;
+            Keys.Control | Keys.Oemcomma;
 
         menu.RefreshShortcutKeys(browse.Commands);
 
         open.InputGesture.Should().Be(KeysMapper.ToKeyGesture(
-            GitExtensions.Shims.WinForms.Keys.Control | GitExtensions.Shims.WinForms.Keys.Oemcomma));
+            Keys.Control | Keys.Oemcomma));
         WinFormsToolStripMenuSizer.GetShortcutDisplayString(open).Should().Be("Ctrl+,");
         menu.RefreshShortcutKeys(null);
         open.InputGesture.Should().BeNull();

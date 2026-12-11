@@ -30,6 +30,7 @@ using GitUIPluginInterfaces;
 using Microsoft;
 using Microsoft.VisualStudio.Threading;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using ContextMenuStrip = GitUI.Compat.WinFormsControls.ContextMenuStrip;
 using ToolTip = GitUI.Compat.Components.ToolTip;
 using WinFormsShims = GitExtensions.Shims.WinForms;
@@ -478,7 +479,7 @@ public sealed partial class FormCommit : GitModuleForm
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
-        if (KeysMapper.ToKeys(e) == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Enter)
+        if (KeysMapper.ToKeys(e) == (Keys.Control | Keys.Enter)
             && !Message.IsKeyboardFocusWithin)
         {
             FocusCommitMessage();
@@ -603,7 +604,7 @@ public sealed partial class FormCommit : GitModuleForm
         toolbarCommitOverflow.IsVisible = !showInline;
     }
 
-    public override bool ProcessHotkey(WinFormsShims.Keys keyData)
+    public override bool ProcessHotkey(Keys keyData)
     {
         // generic handling of this form's hotkeys (upstream)
         if (base.ProcessHotkey(keyData))

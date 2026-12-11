@@ -34,6 +34,7 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 
 using ResourceManager;
+using ResourceManager.Hotkey;
 using Color = System.Drawing.Color;
 using PixelPoint = Avalonia.PixelPoint;
 using Rectangle = Avalonia.Rect;
@@ -2165,7 +2166,7 @@ public partial class FileStatusList : GitModuleControl
 
     private void FileStatusListView_KeyDown(object? sender, KeyEventArgs e)
     {
-        if (KeysMapper.ToKeys(e) == (WinFormsShims.Keys.Control | WinFormsShims.Keys.A))
+        if (KeysMapper.ToKeys(e) == (Keys.Control | Keys.A))
         {
             SelectAll();
             e.Handled = true;

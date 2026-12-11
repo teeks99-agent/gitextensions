@@ -955,7 +955,7 @@ public sealed class FileViewerSearchTests
         [
             new HotkeyCommand((int)FileViewer.Command.FindNextOrOpenWithDifftool, nameof(FileViewer.Command.FindNextOrOpenWithDifftool))
             {
-                KeyData = WinFormsShims.Keys.F3,
+                KeyData = Keys.F3,
             },
         ]);
         IGitUICommands commands = Substitute.For<IGitUICommands>();
@@ -971,7 +971,7 @@ public sealed class FileViewerSearchTests
         accessor.TxtLookFor.Text = "target";
         viewer.ReloadHotkeys();
 
-        viewer.ProcessHotkey(WinFormsShims.Keys.F3).Should().BeTrue();
+        viewer.ProcessHotkey(Keys.F3).Should().BeTrue();
         Dispatcher.UIThread.RunJobs();
         await ThreadHelper.JoinPendingOperationsAsync(CancellationToken.None);
 
@@ -987,11 +987,11 @@ public sealed class FileViewerSearchTests
         [
             new HotkeyCommand((int)FileViewer.Command.Find, nameof(FileViewer.Command.Find))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.F,
+                KeyData = Keys.Control | Keys.F,
             },
             new HotkeyCommand((int)FileViewer.Command.NextChange, nameof(FileViewer.Command.NextChange))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.Down,
+                KeyData = Keys.Control | Keys.Down,
             },
         ]);
         IGitUICommands commands = Substitute.For<IGitUICommands>();
@@ -1024,7 +1024,7 @@ public sealed class FileViewerSearchTests
         [
             new HotkeyCommand((int)FileViewer.Command.NextChange, nameof(FileViewer.Command.NextChange))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.Down,
+                KeyData = Keys.Control | Keys.Down,
             },
         ]);
         IGitUICommands commands = Substitute.For<IGitUICommands>();

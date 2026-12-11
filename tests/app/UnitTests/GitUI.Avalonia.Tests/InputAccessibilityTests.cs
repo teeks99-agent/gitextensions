@@ -20,7 +20,7 @@ using GitUI.Compat;
 using GitUI.HelperDialogs;
 using GitUIPluginInterfaces;
 using NSubstitute;
-using WinFormsKeys = GitExtensions.Shims.WinForms.Keys;
+using ResourceManager.Hotkey;
 
 namespace GitExtensionsTests;
 
@@ -413,7 +413,7 @@ public sealed class InputAccessibilityTests
     [Test]
     public void Persisted_Control_hotkeys_should_project_to_macOS_Meta()
     {
-        KeyGesture gesture = KeysMapper.ToKeyGesture(WinFormsKeys.Control | WinFormsKeys.K, useMetaForControl: true)!;
+        KeyGesture gesture = KeysMapper.ToKeyGesture(Keys.Control | Keys.K, useMetaForControl: true)!;
 
         gesture.Key.Should().Be(Key.K);
         gesture.KeyModifiers.Should().Be(KeyModifiers.Meta);

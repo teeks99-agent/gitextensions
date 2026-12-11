@@ -8,7 +8,6 @@ using GitUI.Hotkey;
 using Microsoft;
 using ResourceManager;
 using ResourceManager.Hotkey;
-using Keys = GitExtensions.Shims.WinForms.Keys;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 

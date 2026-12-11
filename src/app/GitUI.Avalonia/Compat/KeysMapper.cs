@@ -1,64 +1,64 @@
 ﻿using Avalonia.Input;
 using GitExtensions.Platform;
-using WinFormsShims = GitExtensions.Shims.WinForms;
+using ResourceManager.Hotkey;
 
 namespace GitUI.Compat;
 
-/// <summary>Maps Avalonia key events to the persisted WinForms-compatible hotkey values.</summary>
+/// <summary>Maps between Avalonia keys and the <see cref="Keys"/> values that hotkey settings save.</summary>
 internal static class KeysMapper
 {
-    public static KeyGesture? ToKeyGesture(WinFormsShims.Keys? keyData)
+    public static KeyGesture? ToKeyGesture(Keys? keyData)
         => ToKeyGesture(keyData, AppPlatform.IsMacOS);
 
     // parity-scaffolding: Verifies the macOS Command projection on Windows and Linux test hosts.
-    internal static KeyGesture? ToKeyGesture(WinFormsShims.Keys? keyData, bool useMetaForControl)
+    internal static KeyGesture? ToKeyGesture(Keys? keyData, bool useMetaForControl)
     {
         if (keyData is null)
         {
             return null;
         }
 
-        WinFormsShims.Keys keyCode = keyData.Value & WinFormsShims.Keys.KeyCode;
+        Keys keyCode = keyData.Value & Keys.KeyCode;
         Key key = keyCode switch
         {
-            >= WinFormsShims.Keys.A and <= WinFormsShims.Keys.Z => Key.A + (keyCode - WinFormsShims.Keys.A),
-            >= WinFormsShims.Keys.D0 and <= WinFormsShims.Keys.D9 => Key.D0 + (keyCode - WinFormsShims.Keys.D0),
-            >= WinFormsShims.Keys.NumPad0 and <= WinFormsShims.Keys.NumPad9 => Key.NumPad0 + (keyCode - WinFormsShims.Keys.NumPad0),
-            >= WinFormsShims.Keys.F1 and <= WinFormsShims.Keys.F24 => Key.F1 + (keyCode - WinFormsShims.Keys.F1),
-            WinFormsShims.Keys.Back => Key.Back,
-            WinFormsShims.Keys.Tab => Key.Tab,
-            WinFormsShims.Keys.Enter => Key.Enter,
-            WinFormsShims.Keys.Escape => Key.Escape,
-            WinFormsShims.Keys.Space => Key.Space,
-            WinFormsShims.Keys.PageUp => Key.PageUp,
-            WinFormsShims.Keys.PageDown => Key.PageDown,
-            WinFormsShims.Keys.End => Key.End,
-            WinFormsShims.Keys.Home => Key.Home,
-            WinFormsShims.Keys.Left => Key.Left,
-            WinFormsShims.Keys.Up => Key.Up,
-            WinFormsShims.Keys.Right => Key.Right,
-            WinFormsShims.Keys.Down => Key.Down,
-            WinFormsShims.Keys.Insert => Key.Insert,
-            WinFormsShims.Keys.Delete => Key.Delete,
-            WinFormsShims.Keys.Multiply => Key.Multiply,
-            WinFormsShims.Keys.Add => Key.Add,
-            WinFormsShims.Keys.Subtract => Key.Subtract,
-            WinFormsShims.Keys.Decimal => Key.Decimal,
-            WinFormsShims.Keys.Divide => Key.Divide,
-            WinFormsShims.Keys.OemSemicolon => Key.OemSemicolon,
-            WinFormsShims.Keys.Oemplus => Key.OemPlus,
-            WinFormsShims.Keys.Oemcomma => Key.OemComma,
-            WinFormsShims.Keys.OemMinus => Key.OemMinus,
-            WinFormsShims.Keys.OemPeriod => Key.OemPeriod,
-            WinFormsShims.Keys.OemQuestion => Key.OemQuestion,
-            WinFormsShims.Keys.Oemtilde => Key.OemTilde,
-            WinFormsShims.Keys.OemOpenBrackets => Key.OemOpenBrackets,
-            WinFormsShims.Keys.OemPipe => Key.OemPipe,
-            WinFormsShims.Keys.OemCloseBrackets => Key.OemCloseBrackets,
-            WinFormsShims.Keys.OemQuotes => Key.OemQuotes,
-            WinFormsShims.Keys.OemBackslash => Key.OemBackslash,
-            WinFormsShims.Keys.BrowserBack => Key.BrowserBack,
-            WinFormsShims.Keys.BrowserForward => Key.BrowserForward,
+            >= Keys.A and <= Keys.Z => Key.A + (keyCode - Keys.A),
+            >= Keys.D0 and <= Keys.D9 => Key.D0 + (keyCode - Keys.D0),
+            >= Keys.NumPad0 and <= Keys.NumPad9 => Key.NumPad0 + (keyCode - Keys.NumPad0),
+            >= Keys.F1 and <= Keys.F24 => Key.F1 + (keyCode - Keys.F1),
+            Keys.Back => Key.Back,
+            Keys.Tab => Key.Tab,
+            Keys.Enter => Key.Enter,
+            Keys.Escape => Key.Escape,
+            Keys.Space => Key.Space,
+            Keys.PageUp => Key.PageUp,
+            Keys.PageDown => Key.PageDown,
+            Keys.End => Key.End,
+            Keys.Home => Key.Home,
+            Keys.Left => Key.Left,
+            Keys.Up => Key.Up,
+            Keys.Right => Key.Right,
+            Keys.Down => Key.Down,
+            Keys.Insert => Key.Insert,
+            Keys.Delete => Key.Delete,
+            Keys.Multiply => Key.Multiply,
+            Keys.Add => Key.Add,
+            Keys.Subtract => Key.Subtract,
+            Keys.Decimal => Key.Decimal,
+            Keys.Divide => Key.Divide,
+            Keys.OemSemicolon => Key.OemSemicolon,
+            Keys.Oemplus => Key.OemPlus,
+            Keys.Oemcomma => Key.OemComma,
+            Keys.OemMinus => Key.OemMinus,
+            Keys.OemPeriod => Key.OemPeriod,
+            Keys.OemQuestion => Key.OemQuestion,
+            Keys.Oemtilde => Key.OemTilde,
+            Keys.OemOpenBrackets => Key.OemOpenBrackets,
+            Keys.OemPipe => Key.OemPipe,
+            Keys.OemCloseBrackets => Key.OemCloseBrackets,
+            Keys.OemQuotes => Key.OemQuotes,
+            Keys.OemBackslash => Key.OemBackslash,
+            Keys.BrowserBack => Key.BrowserBack,
+            Keys.BrowserForward => Key.BrowserForward,
             _ => Key.None,
         };
         if (key == Key.None)
@@ -67,17 +67,17 @@ internal static class KeysMapper
         }
 
         KeyModifiers modifiers = KeyModifiers.None;
-        if (keyData.Value.HasFlag(WinFormsShims.Keys.Shift))
+        if (keyData.Value.HasFlag(Keys.Shift))
         {
             modifiers |= KeyModifiers.Shift;
         }
 
-        if (keyData.Value.HasFlag(WinFormsShims.Keys.Control))
+        if (keyData.Value.HasFlag(Keys.Control))
         {
             modifiers |= useMetaForControl ? KeyModifiers.Meta : KeyModifiers.Control;
         }
 
-        if (keyData.Value.HasFlag(WinFormsShims.Keys.Alt))
+        if (keyData.Value.HasFlag(Keys.Alt))
         {
             modifiers |= KeyModifiers.Alt;
         }
@@ -85,76 +85,76 @@ internal static class KeysMapper
         return new KeyGesture(key, modifiers);
     }
 
-    public static WinFormsShims.Keys ToKeys(KeyEventArgs e)
+    public static Keys ToKeys(KeyEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
         return ToKeys(e.Key, e.KeyModifiers);
     }
 
-    public static WinFormsShims.Keys ToKeys(Key key, KeyModifiers modifiers)
+    public static Keys ToKeys(Key key, KeyModifiers modifiers)
     {
-        WinFormsShims.Keys mappedKey = key switch
+        Keys mappedKey = key switch
         {
-            >= Key.A and <= Key.Z => WinFormsShims.Keys.A + (key - Key.A),
-            >= Key.D0 and <= Key.D9 => WinFormsShims.Keys.D0 + (key - Key.D0),
-            >= Key.NumPad0 and <= Key.NumPad9 => WinFormsShims.Keys.NumPad0 + (key - Key.NumPad0),
-            >= Key.F1 and <= Key.F24 => WinFormsShims.Keys.F1 + (key - Key.F1),
-            Key.Back => WinFormsShims.Keys.Back,
-            Key.Tab => WinFormsShims.Keys.Tab,
-            Key.Enter => WinFormsShims.Keys.Enter,
-            Key.Escape => WinFormsShims.Keys.Escape,
-            Key.Space => WinFormsShims.Keys.Space,
-            Key.PageUp => WinFormsShims.Keys.PageUp,
-            Key.PageDown => WinFormsShims.Keys.PageDown,
-            Key.End => WinFormsShims.Keys.End,
-            Key.Home => WinFormsShims.Keys.Home,
-            Key.Left => WinFormsShims.Keys.Left,
-            Key.Up => WinFormsShims.Keys.Up,
-            Key.Right => WinFormsShims.Keys.Right,
-            Key.Down => WinFormsShims.Keys.Down,
-            Key.Insert => WinFormsShims.Keys.Insert,
-            Key.Delete => WinFormsShims.Keys.Delete,
-            Key.Multiply => WinFormsShims.Keys.Multiply,
-            Key.Add => WinFormsShims.Keys.Add,
-            Key.Subtract => WinFormsShims.Keys.Subtract,
-            Key.Decimal => WinFormsShims.Keys.Decimal,
-            Key.Divide => WinFormsShims.Keys.Divide,
-            Key.OemSemicolon => WinFormsShims.Keys.OemSemicolon,
-            Key.OemPlus => WinFormsShims.Keys.Oemplus,
-            Key.OemComma => WinFormsShims.Keys.Oemcomma,
-            Key.OemMinus => WinFormsShims.Keys.OemMinus,
-            Key.OemPeriod => WinFormsShims.Keys.OemPeriod,
-            Key.OemQuestion => WinFormsShims.Keys.OemQuestion,
-            Key.OemTilde => WinFormsShims.Keys.Oemtilde,
-            Key.OemOpenBrackets => WinFormsShims.Keys.OemOpenBrackets,
-            Key.OemPipe => WinFormsShims.Keys.OemPipe,
-            Key.OemCloseBrackets => WinFormsShims.Keys.OemCloseBrackets,
-            Key.OemQuotes => WinFormsShims.Keys.OemQuotes,
-            Key.OemBackslash => WinFormsShims.Keys.OemBackslash,
-            Key.BrowserBack => WinFormsShims.Keys.BrowserBack,
-            Key.BrowserForward => WinFormsShims.Keys.BrowserForward,
-            _ => WinFormsShims.Keys.None,
+            >= Key.A and <= Key.Z => Keys.A + (key - Key.A),
+            >= Key.D0 and <= Key.D9 => Keys.D0 + (key - Key.D0),
+            >= Key.NumPad0 and <= Key.NumPad9 => Keys.NumPad0 + (key - Key.NumPad0),
+            >= Key.F1 and <= Key.F24 => Keys.F1 + (key - Key.F1),
+            Key.Back => Keys.Back,
+            Key.Tab => Keys.Tab,
+            Key.Enter => Keys.Enter,
+            Key.Escape => Keys.Escape,
+            Key.Space => Keys.Space,
+            Key.PageUp => Keys.PageUp,
+            Key.PageDown => Keys.PageDown,
+            Key.End => Keys.End,
+            Key.Home => Keys.Home,
+            Key.Left => Keys.Left,
+            Key.Up => Keys.Up,
+            Key.Right => Keys.Right,
+            Key.Down => Keys.Down,
+            Key.Insert => Keys.Insert,
+            Key.Delete => Keys.Delete,
+            Key.Multiply => Keys.Multiply,
+            Key.Add => Keys.Add,
+            Key.Subtract => Keys.Subtract,
+            Key.Decimal => Keys.Decimal,
+            Key.Divide => Keys.Divide,
+            Key.OemSemicolon => Keys.OemSemicolon,
+            Key.OemPlus => Keys.Oemplus,
+            Key.OemComma => Keys.Oemcomma,
+            Key.OemMinus => Keys.OemMinus,
+            Key.OemPeriod => Keys.OemPeriod,
+            Key.OemQuestion => Keys.OemQuestion,
+            Key.OemTilde => Keys.Oemtilde,
+            Key.OemOpenBrackets => Keys.OemOpenBrackets,
+            Key.OemPipe => Keys.OemPipe,
+            Key.OemCloseBrackets => Keys.OemCloseBrackets,
+            Key.OemQuotes => Keys.OemQuotes,
+            Key.OemBackslash => Keys.OemBackslash,
+            Key.BrowserBack => Keys.BrowserBack,
+            Key.BrowserForward => Keys.BrowserForward,
+            _ => Keys.None,
         };
 
-        if (mappedKey == WinFormsShims.Keys.None)
+        if (mappedKey == Keys.None)
         {
             return mappedKey;
         }
 
         if (modifiers.HasFlag(KeyModifiers.Shift))
         {
-            mappedKey |= WinFormsShims.Keys.Shift;
+            mappedKey |= Keys.Shift;
         }
 
         if (modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(KeyModifiers.Meta))
         {
             // Persisted Git Extensions Ctrl shortcuts map to Command on macOS.
-            mappedKey |= WinFormsShims.Keys.Control;
+            mappedKey |= Keys.Control;
         }
 
         if (modifiers.HasFlag(KeyModifiers.Alt))
         {
-            mappedKey |= WinFormsShims.Keys.Alt;
+            mappedKey |= Keys.Alt;
         }
 
         return mappedKey;

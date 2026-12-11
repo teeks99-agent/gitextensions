@@ -199,10 +199,10 @@ public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Win
     /// Checks if the form wants to handle the key and executes that hotkey
     /// (without propagating an unhandled key to the base class function as in <cref>ProcessCmdKey</cref>).
     /// </summary>
-    public virtual bool ProcessHotkey(WinFormsShims.Keys keyData)
+    public virtual bool ProcessHotkey(Keys keyData)
     {
         // Avalonia maps modifier-only and unsupported key events to None; None is not an assignable hotkey.
-        if (!HotkeysEnabled || keyData == WinFormsShims.Keys.None)
+        if (!HotkeysEnabled || keyData == Keys.None)
         {
             return false;
         }
@@ -295,13 +295,13 @@ public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Win
     /// <summary>Overridden: Checks if a hotkey wants to handle the key before letting the message propagate</summary>
     protected virtual bool ProcessCmdKey(Key key, KeyModifiers keyModifiers)
     {
-        WinFormsShims.Keys keyData = KeysMapper.ToKeys(key, keyModifiers);
+        Keys keyData = KeysMapper.ToKeys(key, keyModifiers);
         if (ProcessHotkey(keyData))
         {
             return true;
         }
 
-        if (HelpButton && keyData == WinFormsShims.Keys.F1)
+        if (HelpButton && keyData == Keys.F1)
         {
             CancelEventArgs help = new();
             OnHelpButtonClicked(help);
@@ -311,13 +311,13 @@ public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Win
             }
         }
 
-        if (keyData == WinFormsShims.Keys.Enter && AcceptButton is { IsEnabled: true } acceptButton)
+        if (keyData == Keys.Enter && AcceptButton is { IsEnabled: true } acceptButton)
         {
             acceptButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, acceptButton));
             return true;
         }
 
-        if (CloseOnEscape && keyData == WinFormsShims.Keys.Escape)
+        if (CloseOnEscape && keyData == Keys.Escape)
         {
             if (CancelButton is { IsEnabled: true } cancelButton)
             {
@@ -337,7 +337,7 @@ public class GitExtensionsFormBase : Window, ITranslate, WinFormsShims.IWin32Win
     // AvaloniaEdit handles Escape at the editor before it can reach the dialog's key route.
     internal void ProcessEditorEscape() => ProcessCmdKey(Key.Escape, KeyModifiers.None);
 
-    protected WinFormsShims.Keys GetShortcutKeys<T>(T commandCode)
+    protected Keys GetShortcutKeys<T>(T commandCode)
         where T : struct, Enum
         => _hotkeys.GetShortcutKey(commandCode);
 

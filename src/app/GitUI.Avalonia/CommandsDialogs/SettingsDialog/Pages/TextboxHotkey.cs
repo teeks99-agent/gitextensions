@@ -7,13 +7,12 @@ using GitExtUtils;
 using GitUI.Compat;
 using GitUI.Hotkey;
 using ResourceManager.Hotkey;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.SettingsDialog.Pages;
 
 public class TextboxHotkey : TextBox
 {
-    private WinFormsShims.Keys _keyData;
+    private Keys _keyData;
 
     private IHotkeySettingsManager HotkeySettingsManager
     {
@@ -31,7 +30,7 @@ public class TextboxHotkey : TextBox
     protected override Type StyleKeyOverride => typeof(TextBox);
 
     /// <summary>Gets or sets the KeyData.</summary>
-    public WinFormsShims.Keys KeyData
+    public Keys KeyData
     {
         get => _keyData;
         set
@@ -43,7 +42,7 @@ public class TextboxHotkey : TextBox
 
             _keyData = value;
 
-            if (_keyData != WinFormsShims.Keys.None)
+            if (_keyData != Keys.None)
             {
                 // TODO: do not change text color on already assigned keys, which occur only once
                 if (HotkeySettingsManager.IsUniqueKey(_keyData)
@@ -66,11 +65,11 @@ public class TextboxHotkey : TextBox
     protected override void OnKeyDown(KeyEventArgs e)
         => e.Handled = ProcessCmdKey(KeysMapper.ToKeys(e));
 
-    protected bool ProcessCmdKey(WinFormsShims.Keys keyData)
+    protected bool ProcessCmdKey(Keys keyData)
     {
         // We don't want only a modifier key pressed
         // TODO Further restrict the allowed keys
-        if (keyData != WinFormsShims.Keys.None && !keyData.GetKeyCode().IsModifierKey())
+        if (keyData != Keys.None && !keyData.GetKeyCode().IsModifierKey())
         {
             KeyData = keyData;
         }

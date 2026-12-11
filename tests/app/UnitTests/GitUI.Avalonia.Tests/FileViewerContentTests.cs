@@ -42,6 +42,7 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
@@ -1091,7 +1092,7 @@ public sealed class FileViewerContentTests
         {
             HotkeyCommand command = new((int)FileViewer.Command.TreatFileAsText, nameof(FileViewer.Command.TreatFileAsText))
             {
-                KeyData = GitExtensions.Shims.WinForms.Keys.Control | GitExtensions.Shims.WinForms.Keys.B,
+                KeyData = Keys.Control | Keys.B,
             };
             HotkeySettingsTestSupport.CreateManagerWithoutUserScripts().SaveSettings([new HotkeySettings(FileViewer.HotkeySettingsName, command)]);
         }

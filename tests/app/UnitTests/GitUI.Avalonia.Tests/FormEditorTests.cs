@@ -23,6 +23,7 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
@@ -218,7 +219,7 @@ public sealed class FormEditorTests
 
         accessor.HasChanges.Should().BeTrue();
         accessor.IsSaveEnabled.Should().BeTrue();
-        form.ProcessHotkey(WinFormsShims.Keys.Control | WinFormsShims.Keys.S).Should().BeTrue();
+        form.ProcessHotkey(Keys.Control | Keys.S).Should().BeTrue();
 
         accessor.HasChanges.Should().BeFalse();
         accessor.IsSaveEnabled.Should().BeFalse();
@@ -247,7 +248,7 @@ public sealed class FormEditorTests
         try
         {
             accessor.FileViewer.TextEditor.Text = "edited";
-            form.ProcessHotkey(WinFormsShims.Keys.Control | WinFormsShims.Keys.S).Should().BeTrue();
+            form.ProcessHotkey(Keys.Control | Keys.S).Should().BeTrue();
 
             File.ReadAllText(filePath, _commands.Module.FilesEncoding).Should().Be("edited");
             File.Exists(processRelativePath).Should().BeFalse();

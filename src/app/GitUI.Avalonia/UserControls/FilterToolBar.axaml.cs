@@ -518,8 +518,8 @@ internal sealed partial class FilterToolBar : TranslatedControl
         IReadOnlyList<HotkeyCommand> hotkeys,
         RevisionGridControl.Command command)
     {
-        WinFormsShims.Keys keys = hotkeys.FirstOrDefault(hotkey => hotkey.CommandCode == (int)command)?.KeyData
-            ?? WinFormsShims.Keys.None;
+        Keys keys = hotkeys.FirstOrDefault(hotkey => hotkey.CommandCode == (int)command)?.KeyData
+            ?? Keys.None;
         menuItem.InputGesture = KeysMapper.ToKeyGesture(keys);
     }
 

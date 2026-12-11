@@ -23,6 +23,7 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
@@ -60,32 +61,31 @@ public sealed class HotkeyTests
         }
     }
 
-    [TestCase(Key.F5, KeyModifiers.None, WinFormsShims.Keys.F5)]
-    [TestCase(Key.B, KeyModifiers.Control | KeyModifiers.Shift, WinFormsShims.Keys.B | WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift)]
-    [TestCase(Key.OemComma, KeyModifiers.Meta, WinFormsShims.Keys.Oemcomma | WinFormsShims.Keys.Control)]
-    [TestCase(Key.OemBackslash, KeyModifiers.None, WinFormsShims.Keys.OemBackslash)]
-    [TestCase(Key.Left, KeyModifiers.Alt, WinFormsShims.Keys.Left | WinFormsShims.Keys.Alt)]
-    [TestCase(Key.None, KeyModifiers.Control, WinFormsShims.Keys.None)]
-    public void KeysMapper_should_map_key_and_modifiers(Key key, KeyModifiers modifiers, WinFormsShims.Keys expected)
+    [TestCase(Key.F5, KeyModifiers.None, Keys.F5)]
+    [TestCase(Key.B, KeyModifiers.Control | KeyModifiers.Shift, Keys.B | Keys.Control | Keys.Shift)]
+    [TestCase(Key.OemComma, KeyModifiers.Meta, Keys.Oemcomma | Keys.Control)]
+    [TestCase(Key.OemBackslash, KeyModifiers.None, Keys.OemBackslash)]
+    [TestCase(Key.Left, KeyModifiers.Alt, Keys.Left | Keys.Alt)]
+    [TestCase(Key.None, KeyModifiers.Control, Keys.None)]
+    public void KeysMapper_should_map_key_and_modifiers(Key key, KeyModifiers modifiers, Keys expected)
     {
         KeysMapper.ToKeys(key, modifiers).Should().Be(expected);
     }
 
     [Test]
     [Category("P8.6i.126")]
-    public void Browse_navigate_shortcut_should_keep_the_WinForms_OemBackslash_label()
+    public void Browse_navigate_shortcut_should_be_labelled_OemBackslash()
     {
-        WinFormsShims.Keys shortcut = WinFormsShims.Keys.Control | WinFormsShims.Keys.OemBackslash;
+        Keys shortcut = Keys.Control | Keys.OemBackslash;
 
-        new WinFormsShims.KeysConverter().ConvertToString(null, null, shortcut)
-            .Should().Be("Ctrl+OemBackslash");
+        shortcut.ToShortcutKeyDisplayString().Should().Be("Ctrl+OemBackslash");
     }
 
-    [TestCase(WinFormsShims.Keys.F5, Key.F5, KeyModifiers.None)]
-    [TestCase(WinFormsShims.Keys.B | WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift, Key.B, KeyModifiers.Control | KeyModifiers.Shift)]
-    [TestCase(WinFormsShims.Keys.Oemcomma | WinFormsShims.Keys.Alt, Key.OemComma, KeyModifiers.Alt)]
+    [TestCase(Keys.F5, Key.F5, KeyModifiers.None)]
+    [TestCase(Keys.B | Keys.Control | Keys.Shift, Key.B, KeyModifiers.Control | KeyModifiers.Shift)]
+    [TestCase(Keys.Oemcomma | Keys.Alt, Key.OemComma, KeyModifiers.Alt)]
     public void KeysMapper_should_map_persisted_hotkeys_to_Avalonia_gestures(
-        WinFormsShims.Keys keyData,
+        Keys keyData,
         Key expectedKey,
         KeyModifiers expectedModifiers)
     {
@@ -110,58 +110,58 @@ public sealed class HotkeyTests
             hotkeys.Should().OnlyContain(command => Enum.IsDefined(typeof(FormBrowse.Command), command.CommandCode));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.Commit
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Space));
+                && command.KeyData == (Keys.Control | Keys.Space));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.GitBash
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.G));
+                && command.KeyData == (Keys.Control | Keys.G));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.MergeBranches
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.M));
+                && command.KeyData == (Keys.Control | Keys.M));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.Rebase
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.E));
+                && command.KeyData == (Keys.Control | Keys.Shift | Keys.E));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.ManageWorkTrees
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Alt | WinFormsShims.Keys.W));
+                && command.KeyData == (Keys.Control | Keys.Alt | Keys.W));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.FocusRevisionGrid
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D1));
+                && command.KeyData == (Keys.Control | Keys.D1));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.FocusCommitInfo
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D2));
+                && command.KeyData == (Keys.Control | Keys.D2));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.FocusDiff
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D3));
+                && command.KeyData == (Keys.Control | Keys.D3));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.FocusFileTree
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D4));
+                && command.KeyData == (Keys.Control | Keys.D4));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.FocusGpgInfo
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D5));
+                && command.KeyData == (Keys.Control | Keys.D5));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.FocusGitConsole
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D6));
+                && command.KeyData == (Keys.Control | Keys.D6));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.FocusOutputHistoryAndToggleIfPanel
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D9));
+                && command.KeyData == (Keys.Control | Keys.D9));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.FocusNextTab
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Tab));
+                && command.KeyData == (Keys.Control | Keys.Tab));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.OpenSettings
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Oemcomma));
+                && command.KeyData == (Keys.Control | Keys.Oemcomma));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.QuickFetch
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.Down));
+                && command.KeyData == (Keys.Control | Keys.Shift | Keys.Down));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.QuickPullOrFetch
-                && command.KeyData == WinFormsShims.Keys.F8);
+                && command.KeyData == Keys.F8);
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.OpenWithDifftoolFirstToLocal
-                && command.KeyData == (WinFormsShims.Keys.Alt | WinFormsShims.Keys.F3));
+                && command.KeyData == (Keys.Alt | Keys.F3));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.StashStaged
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.Alt | WinFormsShims.Keys.Up));
+                && command.KeyData == (Keys.Control | Keys.Shift | Keys.Alt | Keys.Up));
         }
         finally
         {
@@ -182,28 +182,28 @@ public sealed class HotkeyTests
             hotkeys.Should().HaveCount(18);
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormCommit.Command.FocusUnstagedFiles
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D1));
+                && command.KeyData == (Keys.Control | Keys.D1));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormCommit.Command.FocusCommitMessage
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.D4));
+                && command.KeyData == (Keys.Control | Keys.D4));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormCommit.Command.ToggleSelectionFilter
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.F));
+                && command.KeyData == (Keys.Control | Keys.F));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormCommit.Command.StageAll
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.S));
+                && command.KeyData == (Keys.Control | Keys.S));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormCommit.Command.OpenWithDifftool
-                && command.KeyData == WinFormsShims.Keys.F3);
+                && command.KeyData == Keys.F3);
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormCommit.Command.ConventionalCommit_PrefixMessageWithScope
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.T));
+                && command.KeyData == (Keys.Control | Keys.Shift | Keys.T));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormCommit.Command.SelectNext_AlternativeHotkey1
-                && command.KeyData == (WinFormsShims.Keys.Alt | WinFormsShims.Keys.Down));
+                && command.KeyData == (Keys.Alt | Keys.Down));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormCommit.Command.SelectPrevious_AlternativeHotkey2
-                && command.KeyData == (WinFormsShims.Keys.Alt | WinFormsShims.Keys.Left));
+                && command.KeyData == (Keys.Alt | Keys.Left));
         }
         finally
         {
@@ -228,7 +228,7 @@ public sealed class HotkeyTests
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == script.HotkeyCommandIdentifier
                 && command.Name == "Review"
-                && command.KeyData == WinFormsShims.Keys.None);
+                && command.KeyData == Keys.None);
         }
         finally
         {
@@ -244,7 +244,7 @@ public sealed class HotkeyTests
         IScriptsManager scripts = Substitute.For<IScriptsManager>();
         scripts.GetScripts().Returns(new System.ComponentModel.BindingList<ScriptInfo>([script]));
         IHotkeySettingsManager settingsManager = new HotkeySettingsManager(scripts);
-        WinFormsShims.Keys key = WinFormsShims.Keys.Control | WinFormsShims.Keys.D7;
+        Keys key = Keys.Control | Keys.D7;
         settingsManager.SaveSettings([new HotkeySettings(FormSettings.HotkeySettingsName, new HotkeyCommand(script.HotkeyCommandIdentifier, "Review") { KeyData = key })]);
 
         IReadOnlyList<HotkeyCommand> hotkeys = settingsManager.LoadHotkeys(FileViewer.HotkeySettingsName);
@@ -267,22 +267,22 @@ public sealed class HotkeyTests
             hotkeys.Should().HaveCount(20);
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FileViewer.Command.Find
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.F));
+                && command.KeyData == (Keys.Control | Keys.F));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FileViewer.Command.FindNextOrOpenWithDifftool
-                && command.KeyData == WinFormsShims.Keys.F3);
+                && command.KeyData == Keys.F3);
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FileViewer.Command.FindPrevious
-                && command.KeyData == (WinFormsShims.Keys.Shift | WinFormsShims.Keys.F3));
+                && command.KeyData == (Keys.Shift | Keys.F3));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FileViewer.Command.GoToLine
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.G));
+                && command.KeyData == (Keys.Control | Keys.G));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FileViewer.Command.NextChange
-                && command.KeyData == (WinFormsShims.Keys.Alt | WinFormsShims.Keys.Down));
+                && command.KeyData == (Keys.Alt | Keys.Down));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FileViewer.Command.IgnoreAllWhitespace
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.W));
+                && command.KeyData == (Keys.Control | Keys.Shift | Keys.W));
         }
         finally
         {
@@ -303,10 +303,10 @@ public sealed class HotkeyTests
 
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormResolveConflicts.Commands.ChooseRemote
-                && command.KeyData == WinFormsShims.Keys.R);
+                && command.KeyData == Keys.R);
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormResolveConflicts.Commands.Rescan
-                && command.KeyData == WinFormsShims.Keys.F5);
+                && command.KeyData == Keys.F5);
         }
         finally
         {
@@ -327,13 +327,13 @@ public sealed class HotkeyTests
 
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormStash.Command.NextStash
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.N));
+                && command.KeyData == (Keys.Control | Keys.N));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormStash.Command.PreviousStash
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.P));
+                && command.KeyData == (Keys.Control | Keys.P));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormStash.Command.Refresh
-                && command.KeyData == WinFormsShims.Keys.F5);
+                && command.KeyData == Keys.F5);
         }
         finally
         {
@@ -354,13 +354,13 @@ public sealed class HotkeyTests
 
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)RevisionGridControl.Command.SelectCurrentRevision
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.C));
+                && command.KeyData == (Keys.Control | Keys.Shift | Keys.C));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)RevisionGridControl.Command.ShowRemoteBranches
-                && command.KeyData == (WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.R));
+                && command.KeyData == (Keys.Control | Keys.Shift | Keys.R));
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)RevisionGridControl.Command.RenameRef
-                && command.KeyData == WinFormsShims.Keys.F2);
+                && command.KeyData == Keys.F2);
         }
         finally
         {
@@ -380,7 +380,7 @@ public sealed class HotkeyTests
                     FormBrowse.HotkeySettingsName,
                     new HotkeyCommand((int)FormBrowse.Command.QuickPullOrFetch, nameof(FormBrowse.Command.QuickPullOrFetch))
                     {
-                        KeyData = WinFormsShims.Keys.F6,
+                        KeyData = Keys.F6,
                     }),
             ];
             XmlSerializer serializer = new(typeof(HotkeySettings[]), [typeof(HotkeyCommand)]);
@@ -398,7 +398,7 @@ public sealed class HotkeyTests
 
             hotkeys.Should().ContainSingle(command =>
                 command.CommandCode == (int)FormBrowse.Command.QuickPullOrFetch
-                && command.KeyData == WinFormsShims.Keys.F6);
+                && command.KeyData == Keys.F6);
         }
         finally
         {
@@ -419,17 +419,17 @@ public sealed class HotkeyTests
                 .Single(setting => setting.Name == FormBrowse.HotkeySettingsName)
                 .Commands!
                 .Single(command => command.CommandCode == (int)FormBrowse.Command.QuickPullOrFetch);
-            quickPullOrFetch.KeyData = WinFormsShims.Keys.F6;
+            quickPullOrFetch.KeyData = Keys.F6;
 
             manager.SaveSettings(settings);
 
             AppSettings.SerializedHotkeys.Value.Should().Contain(nameof(FormBrowse.Command.QuickPullOrFetch));
-            manager.IsUniqueKey(WinFormsShims.Keys.F6).Should().BeTrue();
+            manager.IsUniqueKey(Keys.F6).Should().BeTrue();
             manager.LoadHotkeys(FormBrowse.HotkeySettingsName)
                 .Should()
                 .ContainSingle(command =>
                     command.CommandCode == (int)FormBrowse.Command.QuickPullOrFetch
-                    && command.KeyData == WinFormsShims.Keys.F6);
+                    && command.KeyData == Keys.F6);
         }
         finally
         {
@@ -460,7 +460,7 @@ public sealed class HotkeyTests
         (FormBrowse form, IGitUICommands commands, _) = CreateBrowseForm(
             new HotkeyCommand((int)FormBrowse.Command.Commit, nameof(FormBrowse.Command.Commit))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.Space,
+                KeyData = Keys.Control | Keys.Space,
             });
         form.Show();
         try
@@ -482,11 +482,11 @@ public sealed class HotkeyTests
         (FormBrowse form, _, _) = CreateBrowseForm(
             new HotkeyCommand((int)FormBrowse.Command.OpenSettings, nameof(FormBrowse.Command.OpenSettings))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.Oemcomma,
+                KeyData = Keys.Control | Keys.Oemcomma,
             },
             new HotkeyCommand((int)FormBrowse.Command.QuickFetch, nameof(FormBrowse.Command.QuickFetch))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.Down,
+                KeyData = Keys.Control | Keys.Shift | Keys.Down,
             });
 
         ToolTip.GetTip(form.EditSettings).Should().Be("Settings\u00A0(Ctrl+,)");
@@ -507,7 +507,7 @@ public sealed class HotkeyTests
             [
                 new HotkeyCommand((int)FileViewer.Command.NextChange, nameof(FileViewer.Command.NextChange))
                 {
-                    KeyData = WinFormsShims.Keys.Alt | WinFormsShims.Keys.Down,
+                    KeyData = Keys.Alt | Keys.Down,
                 },
             ]);
         form.Show();
@@ -588,11 +588,11 @@ public sealed class HotkeyTests
 
             hotkeys.Should().BeEquivalentTo(
             [
-                new HotkeyCommand((int)RepoObjectsTree.Command.Delete, nameof(RepoObjectsTree.Command.Delete)) { KeyData = WinFormsShims.Keys.Delete },
-                new HotkeyCommand((int)RepoObjectsTree.Command.MultiSelect, nameof(RepoObjectsTree.Command.MultiSelect)) { KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.Space },
-                new HotkeyCommand((int)RepoObjectsTree.Command.MultiSelectWithChildren, nameof(RepoObjectsTree.Command.MultiSelectWithChildren)) { KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.Shift | WinFormsShims.Keys.Space },
-                new HotkeyCommand((int)RepoObjectsTree.Command.Rename, nameof(RepoObjectsTree.Command.Rename)) { KeyData = WinFormsShims.Keys.F2 },
-                new HotkeyCommand((int)RepoObjectsTree.Command.Search, nameof(RepoObjectsTree.Command.Search)) { KeyData = WinFormsShims.Keys.F3 },
+                new HotkeyCommand((int)RepoObjectsTree.Command.Delete, nameof(RepoObjectsTree.Command.Delete)) { KeyData = Keys.Delete },
+                new HotkeyCommand((int)RepoObjectsTree.Command.MultiSelect, nameof(RepoObjectsTree.Command.MultiSelect)) { KeyData = Keys.Control | Keys.Space },
+                new HotkeyCommand((int)RepoObjectsTree.Command.MultiSelectWithChildren, nameof(RepoObjectsTree.Command.MultiSelectWithChildren)) { KeyData = Keys.Control | Keys.Shift | Keys.Space },
+                new HotkeyCommand((int)RepoObjectsTree.Command.Rename, nameof(RepoObjectsTree.Command.Rename)) { KeyData = Keys.F2 },
+                new HotkeyCommand((int)RepoObjectsTree.Command.Search, nameof(RepoObjectsTree.Command.Search)) { KeyData = Keys.F3 },
             ], options => options.WithStrictOrdering());
         }
         finally
@@ -625,7 +625,7 @@ public sealed class HotkeyTests
             [
                 new HotkeyCommand((int)RepoObjectsTree.Command.Delete, nameof(RepoObjectsTree.Command.Delete))
                 {
-                    KeyData = WinFormsShims.Keys.Delete,
+                    KeyData = Keys.Delete,
                 },
             ]);
         form.Show();
@@ -678,7 +678,7 @@ public sealed class HotkeyTests
             [
                 new HotkeyCommand(script.HotkeyCommandIdentifier, script.Name)
                 {
-                    KeyData = WinFormsShims.Keys.Alt | WinFormsShims.Keys.S,
+                    KeyData = Keys.Alt | Keys.S,
                 },
             ]);
         form.Show();
@@ -721,7 +721,7 @@ public sealed class HotkeyTests
             [
                 new HotkeyCommand(script.HotkeyCommandIdentifier, script.Name)
                 {
-                    KeyData = WinFormsShims.Keys.None,
+                    KeyData = Keys.None,
                 },
             ]);
         form.Show();
@@ -745,14 +745,14 @@ public sealed class HotkeyTests
     [Category("P8.6h.3b.2b.2b.2b.5")]
     public void GitExtensionsFormBase_should_not_dispatch_an_unassigned_hotkey()
     {
-        HotkeyCommand unassigned = new(17, "Unassigned") { KeyData = WinFormsShims.Keys.None };
+        HotkeyCommand unassigned = new(17, "Unassigned") { KeyData = Keys.None };
         IGitUICommands commands = CreateHotkeyCommands([unassigned]);
         TestHotkeyForm form = new(commands);
 
-        form.ProcessHotkey(WinFormsShims.Keys.None).Should().BeFalse();
+        form.ProcessHotkey(Keys.None).Should().BeFalse();
         form.ExecutedCommand.Should().BeNull();
 
-        form.ProcessHotkey(WinFormsShims.Keys.F5).Should().BeFalse();
+        form.ProcessHotkey(Keys.F5).Should().BeFalse();
         form.ExecutedCommand.Should().BeNull();
     }
 
@@ -760,11 +760,11 @@ public sealed class HotkeyTests
     [Category("P8.6h.3b.2b.2b.2b.5")]
     public void GitExtensionsFormBase_should_dispatch_an_assigned_hotkey()
     {
-        HotkeyCommand assigned = new(17, "Refresh") { KeyData = WinFormsShims.Keys.F5 };
+        HotkeyCommand assigned = new(17, "Refresh") { KeyData = Keys.F5 };
         IGitUICommands commands = CreateHotkeyCommands([assigned]);
         TestHotkeyForm form = new(commands);
 
-        form.ProcessHotkey(WinFormsShims.Keys.F5).Should().BeTrue();
+        form.ProcessHotkey(Keys.F5).Should().BeTrue();
         form.ExecutedCommand.Should().Be(assigned.CommandCode);
     }
 
@@ -772,14 +772,14 @@ public sealed class HotkeyTests
     [Category("P8.6h.3b.2b.2b.2b.5")]
     public void GitExtensionsControl_should_not_dispatch_an_unassigned_hotkey()
     {
-        HotkeyCommand unassigned = new(19, "Unassigned") { KeyData = WinFormsShims.Keys.None };
+        HotkeyCommand unassigned = new(19, "Unassigned") { KeyData = Keys.None };
         IGitUICommands commands = CreateHotkeyCommands([unassigned]);
         TestHotkeyControl control = new(commands);
 
-        control.ProcessHotkey(WinFormsShims.Keys.None).Should().BeFalse();
+        control.ProcessHotkey(Keys.None).Should().BeFalse();
         control.ExecutedCommand.Should().BeNull();
 
-        control.ProcessHotkey(WinFormsShims.Keys.F5).Should().BeFalse();
+        control.ProcessHotkey(Keys.F5).Should().BeFalse();
         control.ExecutedCommand.Should().BeNull();
     }
 
@@ -787,11 +787,11 @@ public sealed class HotkeyTests
     [Category("P8.6h.3b.2b.2b.2b.5")]
     public void GitExtensionsControl_should_dispatch_an_assigned_hotkey()
     {
-        HotkeyCommand assigned = new(19, "Refresh") { KeyData = WinFormsShims.Keys.F5 };
+        HotkeyCommand assigned = new(19, "Refresh") { KeyData = Keys.F5 };
         IGitUICommands commands = CreateHotkeyCommands([assigned]);
         TestHotkeyControl control = new(commands);
 
-        control.ProcessHotkey(WinFormsShims.Keys.F5).Should().BeTrue();
+        control.ProcessHotkey(Keys.F5).Should().BeTrue();
         control.ExecutedCommand.Should().Be(assigned.CommandCode);
     }
 
@@ -808,14 +808,14 @@ public sealed class HotkeyTests
                     (int)RevisionDiffControl.Command.StageSelectedFile,
                     nameof(RevisionDiffControl.Command.StageSelectedFile))
                 {
-                    KeyData = WinFormsShims.Keys.None,
+                    KeyData = Keys.None,
                 },
             ]);
         FileStatusList fileStatusList = form.fileTree.FileStatusList;
         int stageInvocations = 0;
         fileStatusList.FindControl<MenuItem>("tsmiStageFile")!.Click += (_, _) => stageInvocations++;
 
-        fileStatusList.ProcessHotkey(WinFormsShims.Keys.None).Should().BeFalse();
+        fileStatusList.ProcessHotkey(Keys.None).Should().BeFalse();
 
         stageInvocations.Should().Be(0);
     }
@@ -830,7 +830,7 @@ public sealed class HotkeyTests
                 (int)RevisionGridControl.Command.ShowRemoteBranches,
                 nameof(RevisionGridControl.Command.ShowRemoteBranches))
             {
-                KeyData = WinFormsShims.Keys.None,
+                KeyData = Keys.None,
             });
         form.Show();
         try
@@ -891,7 +891,7 @@ public sealed class HotkeyTests
         (FormBrowse form, IGitUICommands commands, _) = CreateBrowseForm(
             new HotkeyCommand((int)FormBrowse.Command.CreateTag, nameof(FormBrowse.Command.CreateTag))
             {
-                KeyData = WinFormsShims.Keys.Control | WinFormsShims.Keys.T,
+                KeyData = Keys.Control | Keys.T,
             });
         form.Show();
         try
@@ -938,23 +938,23 @@ public sealed class HotkeyTests
             [
                 new HotkeyCommand((int)FormBrowse.Command.FocusDiff, nameof(FormBrowse.Command.FocusDiff))
                 {
-                    KeyData = WinFormsShims.Keys.F6,
+                    KeyData = Keys.F6,
                 },
                 new HotkeyCommand((int)FormBrowse.Command.FocusFileTree, nameof(FormBrowse.Command.FocusFileTree))
                 {
-                    KeyData = WinFormsShims.Keys.F9,
+                    KeyData = Keys.F9,
                 },
                 new HotkeyCommand((int)FormBrowse.Command.FocusGpgInfo, nameof(FormBrowse.Command.FocusGpgInfo))
                 {
-                    KeyData = WinFormsShims.Keys.F10,
+                    KeyData = Keys.F10,
                 },
                 new HotkeyCommand((int)FormBrowse.Command.FocusNextTab, nameof(FormBrowse.Command.FocusNextTab))
                 {
-                    KeyData = WinFormsShims.Keys.F7,
+                    KeyData = Keys.F7,
                 },
                 new HotkeyCommand((int)FormBrowse.Command.FocusPrevTab, nameof(FormBrowse.Command.FocusPrevTab))
                 {
-                    KeyData = WinFormsShims.Keys.F8,
+                    KeyData = Keys.F8,
                 },
             ], revisionHotkeys: [], repositoryModule: module);
             TaskCompletionSource loaded = new();
@@ -1010,7 +1010,7 @@ public sealed class HotkeyTests
                 (int)RevisionGridControl.Command.ShowRemoteBranches,
                 nameof(RevisionGridControl.Command.ShowRemoteBranches))
             {
-                KeyData = WinFormsShims.Keys.F6,
+                KeyData = Keys.F6,
             });
         form.Show();
         try
@@ -1098,7 +1098,7 @@ public sealed class HotkeyTests
             [
                 new HotkeyCommand((int)RevisionDiffControl.Command.StageSelectedFile, "Stage")
                 {
-                    KeyData = WinFormsShims.Keys.F6,
+                    KeyData = Keys.F6,
                 },
             ]);
         using (form)
@@ -1108,7 +1108,7 @@ public sealed class HotkeyTests
             int stageInvocations = 0;
             form.fileTree.FileStatusList.FindControl<MenuItem>("tsmiStageFile")!.Click += (_, _) => stageInvocations++;
 
-            form.ProcessHotkey(WinFormsShims.Keys.F6).Should().BeTrue();
+            form.ProcessHotkey(Keys.F6).Should().BeTrue();
 
             stageInvocations.Should().Be(1);
             form.Close();
@@ -1121,7 +1121,7 @@ public sealed class HotkeyTests
         (FormBrowse form, _, _) = CreateBrowseForm(
             new HotkeyCommand((int)FormBrowse.Command.Commit, nameof(FormBrowse.Command.Commit))
             {
-                KeyData = WinFormsShims.Keys.F7,
+                KeyData = Keys.F7,
             });
         try
         {

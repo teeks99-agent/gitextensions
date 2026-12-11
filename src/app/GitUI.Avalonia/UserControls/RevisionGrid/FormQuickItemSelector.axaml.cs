@@ -4,6 +4,7 @@ using Avalonia.Input;
 using GitExtensions.Extensibility.Translations;
 using GitUI.Compat;
 using ResourceManager;
+using ResourceManager.Hotkey;
 using DrawingPoint = System.Drawing.Point;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
@@ -99,9 +100,9 @@ internal partial class FormQuickItemSelector : GitExtensionsForm
         base.OnKeyDown(e);
     }
 
-    protected bool ProcessCmdKey(WinFormsShims.Keys keyData)
+    protected bool ProcessCmdKey(Keys keyData)
     {
-        if (keyData == WinFormsShims.Keys.Escape)
+        if (keyData == Keys.Escape)
         {
             DialogResult = WinFormsShims.DialogResult.Cancel;
             if (IsVisible)

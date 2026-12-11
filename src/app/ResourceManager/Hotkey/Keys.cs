@@ -1,12 +1,9 @@
-namespace GitExtensions.Shims.WinForms;
+namespace ResourceManager.Hotkey;
 
 /// <summary>
-///  Stand-in for <c>System.Windows.Forms.Keys</c>; values match WinForms (virtual-key codes
-///  plus modifier flags) so persisted hotkey settings remain compatible.
+///  A key and its modifiers, as a hotkey setting saves it. The names and values are those that
+///  Git Extensions has always saved: Windows virtual-key codes plus modifier flags.
 /// </summary>
-/// <remarks>
-///  Consumed by: <c>ResourceManager/Hotkey/*</c> (hotkey commands, display strings).
-/// </remarks>
 [Flags]
 public enum Keys
 {

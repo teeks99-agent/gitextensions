@@ -9,6 +9,7 @@ using GitExtensions.Shims.WinForms;
 using GitUI.CommandsDialogs;
 using GitUI.Compat;
 using GitUI.Editor;
+using ResourceManager.Hotkey;
 
 namespace GitExtensions.Compat;
 

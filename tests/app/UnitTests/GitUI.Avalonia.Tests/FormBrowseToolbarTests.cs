@@ -27,7 +27,6 @@ using NSubstitute;
 using ResourceManager;
 using ResourceManager.Hotkey;
 using Image = Avalonia.Controls.Image;
-using Keys = GitExtensions.Shims.WinForms.Keys;
 using Point = Avalonia.Point;
 
 namespace GitExtensionsTests;

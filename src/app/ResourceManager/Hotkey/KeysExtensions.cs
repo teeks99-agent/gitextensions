@@ -1,6 +1,4 @@
-﻿using System.Globalization;
-
-namespace ResourceManager.Hotkey;
+﻿namespace ResourceManager.Hotkey;
 
 public static class KeysExtensions
 {
@@ -64,7 +62,7 @@ public static class KeysExtensions
         }
 
         // Get the string representation
-        string? str = key.ToCultureSpecificString();
+        string? str = key.GetName();
 
         // Strip the leading 'D' if it's a Decimal Key (D1, D2, ...)
         if (str?.Length is 2 && str[0] == 'D')
@@ -81,17 +79,19 @@ public static class KeysExtensions
     public static string ToShortcutKeyToolTipString(this Keys key)
         => key == Keys.None ? "" : $"({key.ToShortcutKeyDisplayString()})";
 
-    private static string? ToCultureSpecificString(this Keys key)
-    {
-        if (key == Keys.None)
+    /// <summary>
+    ///  Gets the name of one key or modifier, as menus show it.
+    /// </summary>
+    private static string? GetName(this Keys key)
+        => key switch
         {
-            return null;
-        }
+            Keys.None => null,
+            Keys.Control => "Ctrl",
+            Keys.Shift => "Shift",
+            Keys.Alt => "Alt",
 
-        // var str = key.ToString(); // OLD: this is culture unspecific
-        CultureInfo culture = CultureInfo.CurrentUICulture; // TODO: replace this with the GitExtensions language setting
-
-        // for modifier keys this yields for example "Ctrl+None" thus we have to strip the rest after the +
-        return new KeysConverter().ConvertToString(null, culture, key)?.SubstringUntil('+');
-    }
+            // Enum.ToString() may name the 0xE2 key by its Oem102 alias.
+            Keys.OemBackslash => nameof(Keys.OemBackslash),
+            _ => key.ToString(),
+        };
 }

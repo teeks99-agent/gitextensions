@@ -27,7 +27,7 @@ using GitUI.UserControls.RevisionGrid;
 using GitUIPluginInterfaces;
 
 using ResourceManager;
-using Keys = Avalonia.Input.KeyModifiers;
+using ResourceManager.Hotkey;
 using TreeNode = Avalonia.Controls.TreeViewItem;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
@@ -960,7 +960,7 @@ public sealed partial class RepoObjectsTree : GitModuleControl
         _scrollAdapter.EnsureVerticallyVisible(item);
     }
 
-    public override bool ProcessHotkey(WinFormsShims.Keys keyData)
+    public override bool ProcessHotkey(Keys keyData)
     {
         if (_txtBranchCriterion.IsKeyboardFocusWithin && GitExtensionsControl.IsTextEditKey(keyData))
         {
@@ -1150,9 +1150,9 @@ public sealed partial class RepoObjectsTree : GitModuleControl
         /// identified by the path of <paramref name="nodeTexts"/> for UI tests.</summary>
         /// <typeparam name="TExpected">The expected type of the selected node. The type of the returned node will be validated against this.</typeparam>
         /// <param name="nodeTexts">The path of node texts used to select a single node starting from the first tree level.</param>
-        /// <param name="multiple">Whether to select multiple; simulates holding <see cref="Keys.Control"/> while clicking.</param>
+        /// <param name="multiple">Whether to select multiple; simulates holding <see cref="KeyModifiers.Control"/> while clicking.</param>
         /// <param name="includingDescendants">Whether to include descendants in the multi-selection;
-        /// simulates holding <see cref="Keys.Shift"/> while clicking.</param>
+        /// simulates holding <see cref="KeyModifiers.Shift"/> while clicking.</param>
         /// <exception cref="ArgumentException">Thrown if either <paramref name="nodeTexts"/> don't point to an existing node
         /// or the selected node is not of type <typeparamref name="TExpected"/>.</exception>
         public void SelectNode<TExpected>(string[] nodeTexts, bool multiple = false, bool includingDescendants = false)
