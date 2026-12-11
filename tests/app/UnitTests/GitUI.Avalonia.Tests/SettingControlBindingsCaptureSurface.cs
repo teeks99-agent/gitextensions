@@ -32,10 +32,7 @@ internal class SettingControlBindingsCaptureSurface : Grid
         AddBinding("Password", new PasswordSetting("Token", "secret"), "passwordControl", settings);
         AddBinding("Integer", new NumberSetting<int>("Interval", 42), "numberControl", settings);
 
-        NumberSetting<double> ratio = new("Ratio", 1.5)
-        {
-            CustomControl = new WinFormsShims.TextBox(),
-        };
+        NumberSetting<double> ratio = new("Ratio", 1.5);
         Control numberTextControl = AddBinding("Decimal", ratio, "numberTextControl", settings);
         if (useNullAndInvalidValues)
         {

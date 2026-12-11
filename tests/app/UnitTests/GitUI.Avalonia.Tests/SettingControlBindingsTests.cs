@@ -8,7 +8,6 @@ using GitExtensions.ParityCapture;
 using GitUI.Compat;
 using GitUI.SettingControlBindings;
 using GitUI.Theming;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -137,11 +136,8 @@ public sealed class SettingControlBindingsTests
     [AvaloniaTest]
     public void Numeric_text_binding_should_validate_and_store_the_same_supported_types()
     {
-        NumberSetting<int> setting = new("Interval", 42)
-        {
-            CustomControl = new WinFormsShims.TextBox(),
-        };
-        PluginSettingBinding binding = SettingControlBindingsProvider.CreateControlBinding(setting);
+        NumberSetting<int> setting = new("Interval", 42);
+        PluginSettingBinding binding = SettingControlBindingsProvider.CreateControlBinding<int>(setting, control: null);
         TextBox control = binding.GetControl().Should().BeOfType<TextBox>().Subject;
         control.Classes.Should().Contain("plugin-setting-number");
         TestSettingsSource settings = new() { SettingLevel = SettingLevel.Global };
@@ -178,60 +174,6 @@ public sealed class SettingControlBindingsTests
             setting[settings].Should().Be(expected);
             control.Classes.Should().NotContain("plugin-setting-invalid");
         }
-    }
-
-    [AvaloniaTest]
-    public void Portable_custom_control_models_should_preserve_the_original_control_contract()
-    {
-        WinFormsShims.TextBox textModel = new()
-        {
-            BorderStyle = WinFormsShims.BorderStyle.None,
-            Height = 40,
-            Multiline = true,
-            ReadOnly = true,
-            Text = "model text",
-        };
-        StringSetting stringSetting = new("Custom", "default") { CustomControl = textModel };
-
-        TextBox textControl = SettingControlBindingsProvider.CreateControlBinding(stringSetting)
-            .GetControl().Should().BeOfType<TextBox>().Subject;
-
-        textControl.Text.Should().Be("model text");
-        textControl.IsReadOnly.Should().BeTrue();
-        textControl.AcceptsReturn.Should().BeTrue();
-        textControl.Height.Should().Be(40);
-        textControl.BorderThickness.Should().Be(new Avalonia.Thickness(0));
-
-        WinFormsShims.CheckBox checkModel = new()
-        {
-            CheckState = WinFormsShims.CheckState.Indeterminate,
-            Text = "Tri-state",
-        };
-        BoolSetting boolSetting = new("TriState", defaultValue: false) { CustomControl = checkModel };
-        CheckBox checkControl = SettingControlBindingsProvider.CreateControlBinding(boolSetting)
-            .GetControl().Should().BeOfType<CheckBox>().Subject;
-
-        checkControl.Content.Should().Be("Tri-state");
-        checkControl.IsChecked.Should().BeNull();
-        checkControl.IsThreeState.Should().BeTrue();
-    }
-
-    [AvaloniaTest]
-    public void Pseudo_binding_should_round_trip_the_portable_model_through_its_native_adapter()
-    {
-        WinFormsShims.TextBox model = new() { Text = "initial" };
-        PseudoSetting setting = new(model);
-        PluginSettingBinding binding = SettingControlBindingsProvider.CreateControlBinding(setting);
-        TextBox control = binding.GetControl().Should().BeOfType<TextBox>().Subject;
-        TestSettingsSource settings = new();
-
-        control.Text = "native edit";
-        binding.SaveSetting(settings);
-        model.Text.Should().Be("native edit");
-
-        model.Text = "model update";
-        binding.LoadSetting(settings);
-        control.Text.Should().Be("model update");
     }
 
     [AvaloniaTest]
@@ -338,11 +280,6 @@ public sealed class SettingControlBindingsTests
     public void Credentials_binding_should_disable_and_clear_unsupported_setting_levels()
     {
         CredentialsSetting setting = new("Credentials", "Credentials", () => null);
-        setting.CustomControl = new GitExtensions.Extensibility.Settings.UserControls.CredentialsControl
-        {
-            UserName = "real-user",
-            Password = "real-password",
-        };
         PluginSettingBinding binding = SettingControlBindingsProvider.CreateControlBinding(setting);
         TestSettingsSource settings = new() { SettingLevel = SettingLevel.Distributed };
 
@@ -365,8 +302,6 @@ public sealed class SettingControlBindingsTests
             "passwordTextBox");
         control.IsEnabled.Should().BeFalse();
         control.GetLogicalDescendants().OfType<TextBox>().Should().OnlyContain(textBox => string.IsNullOrEmpty(textBox.Text));
-        setting.CustomControl.UserName.Should().BeEmpty();
-        setting.CustomControl.Password.Should().BeEmpty();
     }
 
     [AvaloniaTest]
@@ -384,20 +319,20 @@ public sealed class SettingControlBindingsTests
 
         fields[0].Text.Should().Be("user");
         fields[1].Text.Should().Be("secret");
-        setting.CustomControl!.UserName.Should().Be("user");
-        setting.CustomControl.Password.Should().Be("secret");
+        setting.GetValueOrDefault(settings).UserName.Should().Be("user");
+        setting.GetValueOrDefault(settings).Password.Should().Be("secret");
 
         fields[0].Text = string.Empty;
         binding.SaveSetting(settings);
     }
 
     [AvaloniaTest]
-    public void Unsupported_setting_should_keep_the_original_actionable_error()
+    public void Unsupported_setting_should_name_its_type()
     {
         Action action = () => SettingControlBindingsProvider.CreateControlBinding(new UnknownSetting());
 
         action.Should().Throw<NotSupportedException>()
-            .WithMessage("*No control binding registered for UnknownSetting.*ISetting.CreateControlBinding*");
+            .WithMessage("No control binding registered for UnknownSetting.");
     }
 
     private sealed class TestSettingsSource : SettingsSource

@@ -1,8 +1,6 @@
 ﻿using Avalonia.Controls;
 using GitExtensions.Extensibility.Settings;
-using GitExtensions.Extensibility.Settings.UserControls;
 using GitUI.Compat;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.SettingControlBindings;
 
@@ -49,16 +47,15 @@ public static class SettingControlBindingsProvider
     ///  Creates a control binding for the given <see cref="CredentialsSetting"/>.
     /// </summary>
     /// <param name="setting">The setting to bind.</param>
-    /// <param name="control">An optional pre-existing control to bind to.</param>
-    public static PluginSettingBinding CreateControlBinding(CredentialsSetting setting, CredentialsControl? control)
-        => new CredentialsSettingControlBinding(setting, control);
+    public static PluginSettingBinding CreateControlBinding(CredentialsSetting setting)
+        => new CredentialsSettingControlBinding(setting);
 
     /// <summary>
     ///  Creates a control binding for the given <see cref="PseudoSetting"/>.
     /// </summary>
     /// <param name="setting">The setting to bind.</param>
     public static PluginSettingBinding CreateControlBinding(PseudoSetting setting)
-        => new PseudoSettingControlBinding(setting, customControl: null);
+        => new PseudoSettingControlBinding(setting);
 
     /// <summary>
     ///  Creates a control binding for the given <see cref="NumberSetting{T}"/> where T is <see cref="int"/>.
@@ -90,29 +87,19 @@ public static class SettingControlBindingsProvider
     /// </exception>
     public static PluginSettingBinding CreateControlBinding(ISetting setting)
     {
-        if (setting.CreateControlBinding() is { } customBinding)
-        {
-            return PluginSettingControlFactory.Create(customBinding);
-        }
-
         return setting switch
         {
             BoolSetting s => CreateControlBinding(s, control: null),
-            CredentialsSetting s => CreateControlBinding(s, s.CustomControl),
+            CredentialsSetting s => CreateControlBinding(s),
             PasswordSetting s => CreateControlBinding(s, control: null),
             StringSetting s => CreateControlBinding(s, control: null),
             ChoiceSetting s => CreateControlBinding(s, control: null),
             PseudoSetting s => CreateControlBinding(s),
-            NumberSetting<int> s when s.CustomControl is WinFormsShims.TextBox =>
-                new NumberSettingTextBoxBinding<int>(s, customControl: null),
             NumberSetting<int> s => CreateControlBinding(s, (Control?)null),
             NumberSetting<float> s => CreateControlBinding(s, control: null),
             NumberSetting<double> s => CreateControlBinding(s, control: null),
             NumberSetting<long> s => CreateControlBinding(s, control: null),
-            _ => throw new NotSupportedException($"""
-                No control binding registered for {setting.GetType().Name}.
-                Consider implementing ISetting.CreateControlBinding and provide your own control binding in your plugin.
-                """)
+            _ => throw new NotSupportedException($"No control binding registered for {setting.GetType().Name}.")
         };
     }
 }

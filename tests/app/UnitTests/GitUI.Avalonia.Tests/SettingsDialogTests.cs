@@ -4068,22 +4068,22 @@ public sealed class SettingsDialogTests
         }
     }
 
-    private sealed class TestBinding : ISettingControlBinding
+    private sealed class TestBinding : PluginSettingBinding
     {
         public int LoadCount { get; private set; }
 
         public int SaveCount { get; private set; }
 
-        public string Caption() => string.Empty;
+        public override string Caption() => string.Empty;
 
-        public WinFormsShims.Control GetControl() => new();
+        public override Control GetControl() => new Border();
 
-        public GitExtensions.Extensibility.Settings.ISetting GetSetting()
+        public override GitExtensions.Extensibility.Settings.ISetting GetSetting()
             => throw new NotSupportedException();
 
-        public void LoadSetting(SettingsSource settings) => LoadCount++;
+        public override void LoadSetting(SettingsSource settings) => LoadCount++;
 
-        public void SaveSetting(SettingsSource settings) => SaveCount++;
+        public override void SaveSetting(SettingsSource settings) => SaveCount++;
     }
 
     private sealed class TestSettingsSource : SettingsSource

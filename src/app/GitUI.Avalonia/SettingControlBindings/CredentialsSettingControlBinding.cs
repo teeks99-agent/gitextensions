@@ -3,22 +3,19 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using GitExtensions.Extensibility.Settings;
-using GitExtensions.Extensibility.Settings.UserControls;
 using GitUI.Compat;
 
 namespace GitUI.SettingControlBindings;
 
 internal sealed class CredentialsSettingControlBinding : SettingControlBinding<CredentialsSetting, Grid>
 {
-    public CredentialsSettingControlBinding(CredentialsSetting setting, CredentialsControl? control)
+    public CredentialsSettingControlBinding(CredentialsSetting setting)
         : base(setting, customControl: null)
     {
-        Setting.CustomControl = control ?? new CredentialsControl();
     }
 
     public override Grid CreateControl()
     {
-        CredentialsControl model = Setting.CustomControl ??= new CredentialsControl();
         TextBox passwordTextBox = new()
         {
             Height = 23,
@@ -35,7 +32,7 @@ internal sealed class CredentialsSettingControlBinding : SettingControlBinding<C
         Grid mainTableLayoutPanel = new()
         {
             Name = "mainTableLayoutPanel",
-            ColumnDefinitions = new ColumnDefinitions(model.ShowUserName ? "Auto,*,Auto,*" : "0,0,Auto,*"),
+            ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,*"),
             Height = 24,
         };
         Grid control = new()
@@ -43,11 +40,11 @@ internal sealed class CredentialsSettingControlBinding : SettingControlBinding<C
             Height = 24,
             Children = { mainTableLayoutPanel },
         };
-        control.Tag = (model, userNameTextBox, passwordTextBox);
-        TextBlock userNameLabel = CreateLabel(model.UserNameLabelText, "userNameLabel", column: 0, model.ShowUserName);
-        TextBlock passwordLabel = CreateLabel(model.PasswordLabelText, "passwordLabel", column: 2, isVisible: true);
-        PlaceTextBox(userNameTextBox, column: 1, model.ShowUserName);
-        PlaceTextBox(passwordTextBox, column: 3, isVisible: true);
+        control.Tag = (userNameTextBox, passwordTextBox);
+        TextBlock userNameLabel = CreateLabel("User name", "userNameLabel", column: 0);
+        TextBlock passwordLabel = CreateLabel("API token/Password", "passwordLabel", column: 2);
+        PlaceTextBox(userNameTextBox, column: 1);
+        PlaceTextBox(passwordTextBox, column: 3);
 
         // Match the source TableLayoutPanel.Controls order, which is also the semantic
         // accessibility and capture-tree order.
@@ -57,12 +54,11 @@ internal sealed class CredentialsSettingControlBinding : SettingControlBinding<C
         mainTableLayoutPanel.Children.Add(passwordLabel);
         return control;
 
-        static TextBlock CreateLabel(string labelText, string labelName, int column, bool isVisible)
+        static TextBlock CreateLabel(string labelText, string labelName, int column)
         {
             TextBlock label = new()
             {
                 Height = 20,
-                IsVisible = isVisible,
                 Margin = column == 0 ? new Thickness(0, 3, 4, 0) : new Thickness(4, 3, 4, 0),
                 Name = labelName,
                 Text = labelText,
@@ -73,9 +69,8 @@ internal sealed class CredentialsSettingControlBinding : SettingControlBinding<C
             return label;
         }
 
-        static void PlaceTextBox(TextBox textBox, int column, bool isVisible)
+        static void PlaceTextBox(TextBox textBox, int column)
         {
-            textBox.IsVisible = isVisible;
             textBox.Margin = column == 1 ? new Thickness(4, 0) : new Thickness(4, 0, 0, 0);
             Grid.SetColumn(textBox, column);
         }
@@ -83,21 +78,16 @@ internal sealed class CredentialsSettingControlBinding : SettingControlBinding<C
 
     public override void LoadSetting(SettingsSource settings, Grid control)
     {
-        (CredentialsControl model, TextBox userNameTextBox, TextBox passwordTextBox) =
-            ((CredentialsControl, TextBox, TextBox))control.Tag!;
+        (TextBox userNameTextBox, TextBox passwordTextBox) = ((TextBox, TextBox))control.Tag!;
         if (SettingLevelSupported(settings.SettingLevel))
         {
             NetworkCredential credentials = Setting.GetValueOrDefault(settings);
-            model.UserName = credentials.UserName;
-            model.Password = credentials.Password;
             userNameTextBox.Text = credentials.UserName;
             passwordTextBox.Text = credentials.Password;
             control.IsEnabled = true;
         }
         else
         {
-            model.UserName = string.Empty;
-            model.Password = string.Empty;
             userNameTextBox.Text = string.Empty;
             passwordTextBox.Text = string.Empty;
             control.IsEnabled = false;
@@ -106,13 +96,10 @@ internal sealed class CredentialsSettingControlBinding : SettingControlBinding<C
 
     public override void SaveSetting(SettingsSource settings, Grid control)
     {
-        (CredentialsControl model, TextBox userNameTextBox, TextBox passwordTextBox) =
-            ((CredentialsControl, TextBox, TextBox))control.Tag!;
+        (TextBox userNameTextBox, TextBox passwordTextBox) = ((TextBox, TextBox))control.Tag!;
         if (SettingLevelSupported(settings.SettingLevel))
         {
-            model.UserName = userNameTextBox.Text ?? string.Empty;
-            model.Password = passwordTextBox.Text ?? string.Empty;
-            Setting.SaveValue(settings, model.UserName, model.Password);
+            Setting.SaveValue(settings, userNameTextBox.Text ?? string.Empty, passwordTextBox.Text ?? string.Empty);
 
             // Reload actual settings.
             LoadSetting(settings, control);

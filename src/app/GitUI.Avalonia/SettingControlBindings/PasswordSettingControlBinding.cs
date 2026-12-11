@@ -15,7 +15,7 @@ internal class PasswordSettingControlBinding : SettingControlBinding<PasswordSet
     public override TextBox CreateControl()
     {
         // Avalonia renders the portable custom-control model through a native control.
-        TextBox control = PluginSettingControlFactory.CreateTextBox(Setting.CustomControl);
+        TextBox control = PluginSettingControlFactory.CreateTextBox();
         control.PasswordChar = '\u25CF';
         return control;
     }

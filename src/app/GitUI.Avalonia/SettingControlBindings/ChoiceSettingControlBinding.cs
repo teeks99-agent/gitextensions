@@ -15,9 +15,7 @@ internal sealed class ChoiceSettingControlBinding : SettingControlBinding<Choice
         // Avalonia's non-editable ComboBox is the native DropDownList equivalent.
         ComboBox control = new()
         {
-            ItemsSource = Setting.CustomControl?.Items.Count > 0
-                ? Setting.CustomControl.Items.Cast<object>().ToArray()
-                : Setting.Values.Cast<object>().ToArray(),
+            ItemsSource = Setting.Values.Cast<object>().ToArray(),
         };
         return control;
     }

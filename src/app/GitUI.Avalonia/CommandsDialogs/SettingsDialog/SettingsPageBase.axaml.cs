@@ -22,10 +22,9 @@ public abstract partial class SettingsPageBase : TranslatedControl, ISettingsPag
     private readonly ToolTip toolTip1 = new();
 #pragma warning restore SX1309
 
-    private readonly List<ISettingControlBinding> _controlBindings = [];
     private IReadOnlyList<string>? _childrenText;
     private ISettingsPageHost? _pageHost;
-    private readonly List<PluginSettingBinding> _avaloniaBindings = [];
+    private readonly List<PluginSettingBinding> _bindings = [];
 
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<SettingsPageBase, string?>(nameof(Text));
@@ -136,13 +135,8 @@ public abstract partial class SettingsPageBase : TranslatedControl, ISettingsPag
 
     protected virtual void SettingsToPage()
     {
-        foreach (ISettingControlBinding cb in _controlBindings)
-        {
-            cb.LoadSetting(GetCurrentSettings());
-        }
-
         SettingsSource settings = GetCurrentSettings();
-        foreach (PluginSettingBinding binding in _avaloniaBindings)
+        foreach (PluginSettingBinding binding in _bindings)
         {
             binding.LoadSetting(settings);
         }
@@ -150,13 +144,8 @@ public abstract partial class SettingsPageBase : TranslatedControl, ISettingsPag
 
     protected virtual void PageToSettings()
     {
-        foreach (ISettingControlBinding cb in _controlBindings)
-        {
-            cb.SaveSetting(GetCurrentSettings());
-        }
-
         SettingsSource settings = GetCurrentSettings();
-        foreach (PluginSettingBinding binding in _avaloniaBindings)
+        foreach (PluginSettingBinding binding in _bindings)
         {
             binding.SaveSetting(settings);
         }
@@ -164,15 +153,17 @@ public abstract partial class SettingsPageBase : TranslatedControl, ISettingsPag
 
     protected abstract SettingsSource GetCurrentSettings();
 
-    public void AddControlBinding(ISettingControlBinding binding)
+    protected IReadOnlyList<PluginSettingBinding> SettingBindings => _bindings;
+
+    public void AddControlBinding(PluginSettingBinding binding)
     {
-        _controlBindings.Add(binding);
+        _bindings.Add(binding);
     }
 
     protected void AddSettingBinding(ISetting<string> setting, ComboBox comboBox)
     {
         StringComboBoxAdapter adapter = new(setting, comboBox);
-        _avaloniaBindings.Add(SettingControlBindingsProvider.CreateControlBinding(adapter, comboBox));
+        _bindings.Add(SettingControlBindingsProvider.CreateControlBinding(adapter, comboBox));
     }
 
     /// <summary>

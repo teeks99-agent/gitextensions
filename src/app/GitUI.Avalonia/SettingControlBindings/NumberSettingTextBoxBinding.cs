@@ -25,7 +25,7 @@ internal class NumberSettingTextBoxBinding<T> : SettingControlBinding<NumberSett
     public override TextBox CreateControl()
     {
         // Avalonia renders the portable custom-control model through a native control.
-        TextBox textBox = PluginSettingControlFactory.CreateTextBox(Setting.CustomControl as GitExtensions.Shims.WinForms.TextBox);
+        TextBox textBox = PluginSettingControlFactory.CreateTextBox();
         textBox.Classes.Add("plugin-setting-number");
         textBox.TextChanged += OnTextChanged;
         return textBox;

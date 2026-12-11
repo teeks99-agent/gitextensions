@@ -30,7 +30,7 @@ internal class StringSettingControlBinding : SettingControlBinding<StringSetting
     public override TextBox CreateControl()
     {
         // Avalonia renders the portable custom-control model through a native control.
-        return PluginSettingControlFactory.CreateTextBox(Setting.CustomControl);
+        return PluginSettingControlFactory.CreateTextBox();
     }
 
     public override void LoadSetting(SettingsSource settings, TextBox control)

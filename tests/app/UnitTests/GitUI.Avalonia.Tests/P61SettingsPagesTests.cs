@@ -761,26 +761,26 @@ public sealed class P61SettingsPagesTests
         public override string ToString() => Name;
     }
 
-    private sealed class TestSettingControlBinding(BoolSetting setting) : ISettingControlBinding
+    private sealed class TestSettingControlBinding(BoolSetting setting) : GitUI.Compat.PluginSettingBinding
     {
-        private readonly GitExtensions.Shims.WinForms.CheckBox _control = new();
+        private readonly CheckBox _control = new() { IsThreeState = true };
 
         internal int LoadCount { get; private set; }
 
-        public GitExtensions.Shims.WinForms.Control GetControl() => _control;
+        public override Control GetControl() => _control;
 
-        public void LoadSetting(SettingsSource settings)
+        public override void LoadSetting(SettingsSource settings)
         {
             LoadCount++;
-            _control.CheckState = GitExtensions.Shims.WinForms.CheckState.Indeterminate;
+            _control.IsChecked = null;
         }
 
-        public void SaveSetting(SettingsSource settings)
+        public override void SaveSetting(SettingsSource settings)
         {
         }
 
-        public string Caption() => setting.Caption;
+        public override string Caption() => setting.Caption;
 
-        public ISetting GetSetting() => setting;
+        public override ISetting GetSetting() => setting;
     }
 }

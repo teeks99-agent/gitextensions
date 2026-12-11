@@ -6,7 +6,6 @@ namespace GitUI.CommandsDialogs.SettingsDialog;
 
 public abstract partial class AutoLayoutSettingsPage : DistributedSettingsPage, ISettingsLayout
 {
-    private readonly List<PluginSettingBinding> _settingBindings = [];
     private ISettingsLayout? _settingsLayout;
 
     public AutoLayoutSettingsPage(IServiceProvider serviceProvider)
@@ -46,7 +45,7 @@ public abstract partial class AutoLayoutSettingsPage : DistributedSettingsPage, 
         };
     }
 
-    public void AddSettingControl(ISettingControlBinding controlBinding)
+    public void AddSettingControl(PluginSettingBinding controlBinding)
     {
         GetSettingsLayout().AddSettingControl(controlBinding);
     }
@@ -60,46 +59,14 @@ public abstract partial class AutoLayoutSettingsPage : DistributedSettingsPage, 
     {
         GetSettingsLayout().AddSettingsLayout(layout);
     }
-
-    public new void AddControlBinding(ISettingControlBinding controlBinding)
-    {
-        // Avalonia cannot host the WinForms-shaped control returned by the shared binding.
-        // TableSettingsLayout registers the native control it materializes for this binding.
-    }
-
-    internal void AddAvaloniaBinding(PluginSettingBinding binding) => _settingBindings.Add(binding);
-
-    protected IReadOnlyList<PluginSettingBinding> SettingBindings => _settingBindings;
-
-    protected override void SettingsToPage()
-    {
-        SettingsSource settings = GetCurrentSettings();
-        foreach (PluginSettingBinding binding in _settingBindings)
-        {
-            binding.Load(settings);
-        }
-
-        base.SettingsToPage();
-    }
-
-    protected override void PageToSettings()
-    {
-        SettingsSource settings = GetCurrentSettings();
-        foreach (PluginSettingBinding binding in _settingBindings)
-        {
-            binding.Save(settings);
-        }
-
-        base.PageToSettings();
-    }
 }
 
 public interface ISettingsLayout
 {
-    void AddSettingControl(ISettingControlBinding controlBinding);
+    void AddSettingControl(PluginSettingBinding controlBinding);
     void AddSettingsLayout(ISettingsLayout layout);
     Control GetControl();
-    void AddControlBinding(ISettingControlBinding controlBinding);
+    void AddControlBinding(PluginSettingBinding controlBinding);
 }
 
 public abstract class BaseSettingsLayout : ISettingsLayout
@@ -111,18 +78,18 @@ public abstract class BaseSettingsLayout : ISettingsLayout
         ParentLayout = parentLayout;
     }
 
-    public void AddControlBinding(ISettingControlBinding aControlBinding)
+    public void AddControlBinding(PluginSettingBinding controlBinding)
     {
-        ParentLayout.AddControlBinding(aControlBinding);
+        ParentLayout.AddControlBinding(controlBinding);
     }
 
-    public void AddSettingControl(ISettingControlBinding aControlBinding)
+    public void AddSettingControl(PluginSettingBinding controlBinding)
     {
-        AddControlBinding(aControlBinding);
-        AddSettingControlImpl(aControlBinding);
+        AddControlBinding(controlBinding);
+        AddSettingControlImpl(controlBinding);
     }
 
-    public abstract void AddSettingControlImpl(ISettingControlBinding controlBinding);
+    public abstract void AddSettingControlImpl(PluginSettingBinding controlBinding);
     public abstract void AddSettingsLayout(ISettingsLayout layout);
     public abstract Control GetControl();
 }
@@ -138,14 +105,9 @@ public class TableSettingsLayout : BaseSettingsLayout
         Panel = panel;
     }
 
-    public override void AddSettingControlImpl(ISettingControlBinding controlBinding)
-        => AddSettingControl(PluginSettingControlFactory.Create(controlBinding));
-
-    // The native binding already owns its control when constructed by the plugin settings page.
-    internal void AddSettingControl(PluginSettingBinding binding)
+    public override void AddSettingControlImpl(PluginSettingBinding binding)
     {
         _currentRow++;
-        GetRootLayout().AddAvaloniaBinding(binding);
         Panel.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
         string? caption = binding.Caption();
@@ -181,16 +143,5 @@ public class TableSettingsLayout : BaseSettingsLayout
     public override Control GetControl()
     {
         return Panel;
-    }
-
-    private AutoLayoutSettingsPage GetRootLayout()
-    {
-        ISettingsLayout layout = ParentLayout;
-        while (layout is BaseSettingsLayout nested)
-        {
-            layout = nested.ParentLayout;
-        }
-
-        return (AutoLayoutSettingsPage)layout;
     }
 }

@@ -146,7 +146,7 @@ public sealed class PluginSettingsTests
     }
 
     [AvaloniaTest]
-    public void Generic_renderer_should_adapt_pseudo_and_custom_headless_controls()
+    public void Generic_renderer_should_show_pseudo_setting_text()
     {
         PseudoSetting pseudoSetting = new("Warning text", height: 80);
         PluginSettingBinding pseudoBinding = PluginSettingControlFactory.Create(pseudoSetting);
@@ -157,24 +157,13 @@ public sealed class PluginSettingsTests
         pseudoText.IsReadOnly.Should().BeTrue();
         pseudoText.AcceptsReturn.Should().BeTrue();
         pseudoText.Height.Should().Be(80);
-
-        TestCustomSetting customSetting = new();
-        PluginSettingBinding customBinding = PluginSettingControlFactory.Create(customSetting);
-        customBinding.Load(new TestSettingsSource());
-        TextBox customText = customBinding.Control.Should().BeOfType<TextBox>().Subject;
-        customText.Text.Should().Be("loaded");
-        customText.Text = "saved";
-        customBinding.Save(new TestSettingsSource());
-        customSetting.Binding.SavedText.Should().Be("saved");
     }
 
     [AvaloniaTest]
     public void Generic_renderer_should_forward_headless_link_activation()
     {
         bool activated = false;
-        WinFormsShims.LinkLabel model = new() { Text = "Open token page" };
-        model.Click += (_, _) => activated = true;
-        PluginSettingBinding binding = PluginSettingControlFactory.Create(new PseudoSetting(model));
+        PluginSettingBinding binding = PluginSettingControlFactory.Create(new PseudoSetting("Open token page", () => activated = true));
 
         binding.Load(new TestSettingsSource());
 
@@ -345,17 +334,6 @@ public sealed class PluginSettingsTests
             => _values[name] = value;
     }
 
-    private sealed class TestCustomSetting : ISetting
-    {
-        internal TestCustomBinding Binding { get; } = new();
-
-        public string Name => "Custom";
-
-        public string Caption => "Custom caption";
-
-        public ISettingControlBinding CreateControlBinding() => Binding;
-    }
-
     private sealed class EmbeddedIconPlugin : GitPluginBase
     {
         internal EmbeddedIconPlugin()
@@ -367,22 +345,5 @@ public sealed class PluginSettingsTests
         }
 
         public override bool Execute(GitUIEventArgs args) => false;
-    }
-
-    private sealed class TestCustomBinding : ISettingControlBinding
-    {
-        private readonly WinFormsShims.TextBox _control = new();
-
-        internal string? SavedText { get; private set; }
-
-        public WinFormsShims.Control GetControl() => _control;
-
-        public void LoadSetting(SettingsSource settings) => _control.Text = "loaded";
-
-        public void SaveSetting(SettingsSource settings) => SavedText = _control.Text;
-
-        public string Caption() => "Custom caption";
-
-        public ISetting GetSetting() => throw new NotSupportedException();
     }
 }
