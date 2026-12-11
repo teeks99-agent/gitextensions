@@ -246,6 +246,10 @@ public sealed class TranslationParityTests
             .Where(className => !string.IsNullOrWhiteSpace(className))
             .Select(className => assembly.GetType(className!, throwOnError: true)!)
             .Where(type => typeof(ITranslate).IsAssignableFrom(type))
+
+            // GitUI.Compat holds stand-ins for system dialogs, such as the font dialog, which the
+            // operating system translated; they have no entries in the translation catalog.
+            .Where(type => type.Namespace != "GitUI.Compat")
             .Distinct()
             .OrderBy(type => type.FullName, StringComparer.Ordinal)
             .ToArray();

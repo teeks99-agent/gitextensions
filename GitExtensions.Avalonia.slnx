@@ -3,9 +3,11 @@
        the shared engine and their tests. See src/app/GitExtensions.Avalonia/README.md. -->
   <Folder Name="/eng/tools/">
     <Project Path="eng/tools/ImagesResxToAvalonia/ImagesResxToAvalonia.csproj" />
+    <Project Path="eng/tools/ParityCaptureSchema/ParityCaptureSchema.csproj" />
   </Folder>
   <Folder Name="/externals/">
     <Project Path="externals/Git.hub.Portable/Git.hub.Portable.csproj" />
+    <Project Path="externals/NetSpell.SpellChecker/SpellChecker.csproj" />
   </Folder>
   <Folder Name="/src/app/">
     <Project Path="src/app/GitCommands/GitCommands.csproj" />
