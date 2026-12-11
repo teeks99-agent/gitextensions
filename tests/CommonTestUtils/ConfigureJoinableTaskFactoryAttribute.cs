@@ -48,13 +48,9 @@ public sealed class ConfigureJoinableTaskFactoryAttribute : Attribute, ITestActi
 
         Thread.CurrentThread.GetApartmentState().Should().Be(ApartmentState.STA);
 
-        // This form is created to obtain a UI synchronization context only.
-        using (new Form())
-        {
-            // Store the shared JoinableTaskContext
-            ThreadHelper.JoinableTaskContext = new JoinableTaskContext();
-            _hangReporter = new HangReporter(ThreadHelper.JoinableTaskContext);
-        }
+        // Store the shared JoinableTaskContext
+        ThreadHelper.JoinableTaskContext = new JoinableTaskContext();
+        _hangReporter = new HangReporter(ThreadHelper.JoinableTaskContext);
     }
 
     public void AfterTest(ITest test)

@@ -115,7 +115,6 @@ public sealed partial class FormCommit : GitModuleForm
     private event Action? OnStageAreaLoaded;
 
     private readonly ICommitTemplateManager _commitTemplateManager = null!;
-    private readonly WinFormsShims.Control _commitMessageManagerOwner = null!;
     private readonly GitRevision? _editedCommit;
     private readonly MenuItem _addSelectionToCommitMessageToolStripMenuItem = null!;
     private readonly AsyncLoader _unstagedLoader = new();
@@ -305,9 +304,7 @@ public sealed partial class FormCommit : GitModuleForm
         commitTemplatesOverflowMenuItem.Click += (_, _) => commitTemplatesToolStripMenuItem.Flyout!.ShowAt(toolbarCommitOverflow);
         createBranchOverflowMenuItem.Click += createBranchToolStripButton_Click;
         toolbarCommit.SizeChanged += (_, _) => UpdateToolbarCommitOverflow();
-        _commitMessageManagerOwner = new WinFormsShims.Control();
         _commitMessageManager = new CommitMessageManager(
-            _commitMessageManagerOwner,
             Module.WorkingDirGitDir,
             Module.CommitEncoding,
             commitMessage);
@@ -421,20 +418,9 @@ public sealed partial class FormCommit : GitModuleForm
 
             async Task PersistCommitMessageAsync()
             {
-                try
-                {
-                    await _commitMessageManager.SetMergeOrCommitMessageAsync(message);
-                    await _commitMessageManager.SetAmendStateAsync(amend);
-                }
-                finally
-                {
-                    _commitMessageManagerOwner.Dispose();
-                }
+                await _commitMessageManager.SetMergeOrCommitMessageAsync(message);
+                await _commitMessageManager.SetAmendStateAsync(amend);
             }
-        }
-        else
-        {
-            _commitMessageManagerOwner?.Dispose();
         }
 
         _closePersistenceTask = Task.WhenAll(_closePersistenceTask, _unstagedTask);

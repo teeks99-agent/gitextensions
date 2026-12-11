@@ -55,7 +55,7 @@ public static class AvaloniaThreadingExtensions
             }
             catch (OperationCanceledException)
             {
-                // Match TaskManager.InvokeAndForget: cancellation is an expected terminal state.
+                // As in TaskManager.FileAndForget, cancellation is an expected terminal state.
             }
             catch (Exception ex)
             {

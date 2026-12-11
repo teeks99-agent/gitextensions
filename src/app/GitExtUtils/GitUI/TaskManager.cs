@@ -103,32 +103,6 @@ public class TaskManager
         FileAndForget(() => task.WaitAsync(infiniteTimeout));
     }
 
-    /// <summary>
-    /// Asynchronously run <paramref name="asyncAction"/> on the UI thread and forward all exceptions to <see cref="Application.OnThreadException"/> except for <see cref="OperationCanceledException"/>, which is ignored.
-    /// </summary>
-    public void InvokeAndForget(Control control, Func<Task> asyncAction, CancellationToken cancellationToken = default)
-    {
-        _ = JoinableTaskFactory.RunAsync(() =>
-            HandleExceptionsAsync(async () =>
-                {
-                    if (!JoinableTaskContext.IsOnMainThread)
-                    {
-                        await control.SwitchToMainThreadAsync(cancellationToken.CombineWith(_switchToMainThreadCancellationToken).Token);
-                    }
-
-                    await asyncAction();
-                },
-                ReportExceptionOnMainThreadAsync));
-    }
-
-    /// <summary>
-    /// Asynchronously run <paramref name="action"/> on the UI thread and forward all exceptions to <see cref="Application.OnThreadException"/> except for <see cref="OperationCanceledException"/>, which is ignored.
-    /// </summary>
-    public void InvokeAndForget(Control control, Action action, CancellationToken cancellationToken = default)
-    {
-        InvokeAndForget(control, AsyncAction(action), cancellationToken);
-    }
-
     public async Task JoinPendingOperationsAsync(CancellationToken cancellationToken)
     {
         try

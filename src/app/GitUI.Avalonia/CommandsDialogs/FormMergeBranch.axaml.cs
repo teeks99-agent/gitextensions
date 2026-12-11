@@ -22,7 +22,6 @@ public partial class FormMergeBranch : GitModuleForm
     private readonly TranslationString _formMergeBranchHoverShowImageLabelText = new("Hover to see scenario when fast forward is possible.");
     private readonly string? _defaultBranch;
     private ICommitMessageManager _commitMessageManager = null!;
-    private readonly WinFormsShims.Control _commitMessageManagerOwner = null!;
 
     public FormMergeBranch()
     {
@@ -48,8 +47,6 @@ public partial class FormMergeBranch : GitModuleForm
         addLogMessages.IsCheckedChanged += addMessages_CheckedChanged;
         addMergeMessage.IsCheckedChanged += addMergeMessage_CheckedChanged;
         nbMessages.ValueChanged += nbMessages_ValueChanged;
-
-        _commitMessageManagerOwner = new WinFormsShims.Control();
 
         noCommit.IsChecked = AppSettings.DontCommitMerge;
         helpImageDisplayUserControl1.IsVisible = !AppSettings.DontShowHelpImages;
@@ -114,12 +111,6 @@ public partial class FormMergeBranch : GitModuleForm
         Branches.Select();
     }
 
-    protected override void OnClosed(EventArgs e)
-    {
-        _commitMessageManagerOwner?.Dispose();
-        base.OnClosed(e);
-    }
-
     private void InitializeStaticContent()
     {
         _NO_TRANSLATE_mergeStrategy.ItemsSource =
@@ -182,7 +173,6 @@ public partial class FormMergeBranch : GitModuleForm
                     // Use a Git-directory sibling so configured host Git can read the staged message from Flatpak.
                     preparedMessage = new TemporaryFileExport("MERGE_MSG", module.WorkingDirGitDir);
                     _commitMessageManager = new CommitMessageManager(
-                        _commitMessageManagerOwner,
                         Path.GetDirectoryName(preparedMessage.FileName)!,
                         module.CommitEncoding);
                     await _commitMessageManager.WriteCommitMessageToFileAsync(

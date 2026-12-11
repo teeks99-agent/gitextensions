@@ -173,9 +173,7 @@ public partial class FormRevertCommit : GitExtensionsDialog
         IGitModule module = commands.Module;
         bool autoCommit = AutoCommit.IsChecked == true;
         const string operationHead = "REVERT_HEAD";
-        using WinFormsShims.Control commitMessageManagerOwner = new();
         CommitMessageManager commitMessageManager = new(
-            commitMessageManagerOwner,
             module.WorkingDirGitDir,
             module.CommitEncoding);
         string existingCommitMessage = ThreadHelper.JoinableTaskFactory.Run(
