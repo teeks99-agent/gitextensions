@@ -1,5 +1,6 @@
 using GitCommands;
 using GitCommands.UserRepositoryHistory;
+using GitUI.Compat;
 
 namespace GitUI.CommandsDialogs.BrowseDialog.DashboardControl;
 
@@ -72,7 +73,7 @@ public sealed class UserRepositoriesListController : IUserRepositoriesListContro
 
         RecentRepoSplitter splitter = new()
         {
-            MeasureFont = AppSettings.Font,
+            MeasureCaptionWidth = AvaloniaFontSettings.CreateWidthMeasurer(AppSettings.Font),
 
             MaxTopRepositories = AppSettings.MaxTopRepositories,
             RecentReposComboMinWidth = AppSettings.RecentReposComboMinWidth,

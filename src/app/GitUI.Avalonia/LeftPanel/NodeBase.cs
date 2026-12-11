@@ -5,7 +5,6 @@ using GitCommands;
 using GitUI.Compat;
 using Microsoft;
 using TreeNode = Avalonia.Controls.TreeViewItem;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.LeftPanel;
 
@@ -101,10 +100,10 @@ internal abstract class NodeBase
         ToolTip.SetTip(TreeViewNode, null);
     }
 
-    protected virtual WinFormsShims.FontStyle GetFontStyle()
-        => IsSelected ? WinFormsShims.FontStyle.Underline : WinFormsShims.FontStyle.Regular;
+    protected virtual NodeTextStyle GetFontStyle()
+        => IsSelected ? NodeTextStyle.Underline : NodeTextStyle.Regular;
 
-    private void SetFont(WinFormsShims.FontStyle style)
+    private void SetFont(NodeTextStyle style)
     {
         if (TreeViewNode.Header is not StackPanel panel
             || panel.Children.OfType<TextBlock>().FirstOrDefault() is not TextBlock text)
@@ -112,7 +111,7 @@ internal abstract class NodeBase
             return;
         }
 
-        if (style == WinFormsShims.FontStyle.Regular)
+        if (style == NodeTextStyle.Regular)
         {
             // For regular, reset to use the NativeTreeView font
             ResetFont();
@@ -122,15 +121,15 @@ internal abstract class NodeBase
         if (text is NativeTreeTextBlock nativeText)
         {
             nativeText.UsesAmbientFont = false;
-            nativeText.UsesNodeFontForMeasurement = style.HasFlag(WinFormsShims.FontStyle.Bold) || style.HasFlag(WinFormsShims.FontStyle.Italic);
+            nativeText.UsesNodeFontForMeasurement = style.HasFlag(NodeTextStyle.Bold) || style.HasFlag(NodeTextStyle.Italic);
         }
 
         text.FontFamily = new FontFamily(AppSettings.Font.Name);
         text.FontSize = AvaloniaFontSettings.ToDeviceIndependentPixels(AppSettings.Font.Size);
 
-        text.FontWeight = style.HasFlag(WinFormsShims.FontStyle.Bold) ? FontWeight.Bold : FontWeight.Normal;
-        text.FontStyle = style.HasFlag(WinFormsShims.FontStyle.Italic) ? Avalonia.Media.FontStyle.Italic : Avalonia.Media.FontStyle.Normal;
-        text.TextDecorations = style.HasFlag(WinFormsShims.FontStyle.Underline)
+        text.FontWeight = style.HasFlag(NodeTextStyle.Bold) ? FontWeight.Bold : FontWeight.Normal;
+        text.FontStyle = style.HasFlag(NodeTextStyle.Italic) ? Avalonia.Media.FontStyle.Italic : Avalonia.Media.FontStyle.Normal;
+        text.TextDecorations = style.HasFlag(NodeTextStyle.Underline)
             ? TextDecorations.Underline
             : null;
     }
@@ -150,4 +149,16 @@ internal abstract class NodeBase
     internal virtual void OnDoubleClick()
     {
     }
+}
+
+/// <summary>
+///  How a node's text is styled.
+/// </summary>
+[Flags]
+internal enum NodeTextStyle
+{
+    Regular = 0,
+    Bold = 1,
+    Italic = 2,
+    Underline = 4,
 }

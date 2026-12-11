@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommonTestUtils;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI;
 using GitUI.Compat;
@@ -18,8 +19,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using Font = GitExtensions.Shims.WinForms.Font;
-using ShimFontStyle = GitExtensions.Shims.WinForms.FontStyle;
 
 namespace GitExtensionsTests;
 
@@ -39,12 +38,10 @@ public sealed class RevisionGridFontMetricsTests
     public void GetRowHeight_should_use_the_configured_source_family_size_and_style(
         string family, float points, bool bold, bool italic, int nativeHeight)
     {
-        Font original = AppSettings.Font;
+        FontDescription original = AppSettings.Font;
         try
         {
-            ShimFontStyle style = (bold ? ShimFontStyle.Bold : ShimFontStyle.Regular)
-                | (italic ? ShimFontStyle.Italic : ShimFontStyle.Regular);
-            AppSettings.Font = new Font(family, points, style);
+            AppSettings.Font = new FontDescription(family, points, Bold: bold, Italic: italic);
             Button child = new() { FontFamily = new FontFamily("Consolas"), FontSize = 48, FontWeight = FontWeight.Bold };
             double actual = RevisionGridControl.GetRowHeight(child);
             if (OperatingSystem.IsWindows())
@@ -71,20 +68,20 @@ public sealed class RevisionGridFontMetricsTests
     [AvaloniaTest]
     public void GetRowHeight_should_ignore_independently_styled_child_fonts_and_remeasure_changed_settings()
     {
-        Font original = AppSettings.Font;
+        FontDescription original = AppSettings.Font;
         try
         {
-            AppSettings.Font = new Font("Arial", 9);
+            AppSettings.Font = new FontDescription("Arial", 9);
             Button child = new() { FontFamily = new FontFamily("Consolas"), FontSize = 32, FontStyle = FontStyle.Italic };
             double initial = RevisionGridControl.GetRowHeight(child);
             child.FontFamily = new FontFamily("Segoe UI");
             child.FontSize = 60;
             child.FontWeight = FontWeight.Bold;
             RevisionGridControl.GetRowHeight(child).Should().Be(initial);
-            AppSettings.Font = new Font("Consolas", 22, ShimFontStyle.Bold | ShimFontStyle.Italic);
+            AppSettings.Font = new FontDescription("Consolas", 22, Bold: true, Italic: true);
             double changed = RevisionGridControl.GetRowHeight(child);
             changed.Should().BeGreaterThan(initial);
-            AppSettings.Font = new Font("Arial", 9);
+            AppSettings.Font = new FontDescription("Arial", 9);
             RevisionGridControl.GetRowHeight(child).Should().Be(initial);
         }
         finally
@@ -119,13 +116,13 @@ public sealed class RevisionGridFontMetricsTests
     [AvaloniaTest]
     public void Published_font_changes_should_resize_realized_rows_and_their_avatar_column_without_replacing_selection()
     {
-        Font originalFont = AppSettings.Font;
+        FontDescription originalFont = AppSettings.Font;
         bool originalShowAvatars = AppSettings.ShowAuthorAvatarColumn;
         Window? window = null;
         try
         {
             AppSettings.ShowAuthorAvatarColumn.Value = true;
-            AppSettings.Font = new Font("Segoe UI", 9);
+            AppSettings.Font = new FontDescription("Segoe UI", 9);
             AvaloniaFontSettings.ApplyAppSettings();
             RevisionGridControl control = new() { UICommandsSource = CreateCommandsSource() };
             GitRevision revision = new(ObjectId.WorkTreeId) { Subject = "Working directory" };
@@ -143,7 +140,7 @@ public sealed class RevisionGridFontMetricsTests
             list.SelectedItem = revision;
             object? itemsSource = list.ItemsSource;
 
-            AppSettings.Font = new Font("Arial", 22, ShimFontStyle.Bold | ShimFontStyle.Italic);
+            AppSettings.Font = new FontDescription("Arial", 22, Bold: true, Italic: true);
             AvaloniaFontSettings.ApplyAppSettings();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
@@ -168,7 +165,7 @@ public sealed class RevisionGridFontMetricsTests
     [AvaloniaTest]
     public async Task Reloaded_non_head_cells_should_keep_the_published_normal_font()
     {
-        Font originalFont = AppSettings.Font;
+        FontDescription originalFont = AppSettings.Font;
         using AppSettingsTestScope settings = new();
         using GitModuleTestHelper repository = new();
         repository.Module.GitExecutable.GetOutput("commit --allow-empty --author=\"Other Author <older@example.invalid>\" -m older");
@@ -261,7 +258,7 @@ public sealed class RevisionGridFontMetricsTests
     public void Author_cell_should_keep_the_configured_normal_style_and_replace_it_for_emphasis(
         bool bold, bool italic, bool emphasized)
     {
-        Font original = AppSettings.Font;
+        FontDescription original = AppSettings.Font;
         Window? window = null;
         try
         {
@@ -295,7 +292,7 @@ public sealed class RevisionGridFontMetricsTests
     public void Subject_and_body_should_share_the_source_normal_or_style_replacing_bold_font(
         bool bold, bool italic, bool emphasized)
     {
-        Font original = AppSettings.Font;
+        FontDescription original = AppSettings.Font;
         Window? window = null;
         bool originalShowBody = AppSettings.ShowCommitBodyInRevisionGrid;
         try
@@ -339,7 +336,7 @@ public sealed class RevisionGridFontMetricsTests
     public void Ref_capsules_should_keep_normal_styles_but_replace_italic_on_selected_refs(
         bool bold, bool italic, bool emphasized)
     {
-        Font original = AppSettings.Font;
+        FontDescription original = AppSettings.Font;
         Window? window = null;
         try
         {
@@ -362,7 +359,7 @@ public sealed class RevisionGridFontMetricsTests
     [AvaloniaTest]
     public void Explicit_normal_ref_font_should_keep_the_configured_bold_italic_style()
     {
-        Font original = AppSettings.Font;
+        FontDescription original = AppSettings.Font;
         Window? window = null;
         try
         {
@@ -429,8 +426,8 @@ public sealed class RevisionGridFontMetricsTests
         }
     }
 
-    private static Font CreateFont(bool bold, bool italic)
-        => new("Arial", 11, (bold ? ShimFontStyle.Bold : ShimFontStyle.Regular) | (italic ? ShimFontStyle.Italic : ShimFontStyle.Regular));
+    private static FontDescription CreateFont(bool bold, bool italic)
+        => new("Arial", 11, Bold: bold, Italic: italic);
 
     private static IGitUICommandsSource CreateCommandsSource()
     {

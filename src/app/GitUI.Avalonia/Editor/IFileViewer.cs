@@ -1,7 +1,7 @@
 using Avalonia.Input;
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using Color = System.Drawing.Color;
-using Font = GitExtensions.Shims.WinForms.Font;
 using KeyEventHandler = System.EventHandler<Avalonia.Input.KeyEventArgs>;
 using MouseEventHandler = System.EventHandler<Avalonia.Input.PointerEventArgs>;
 
@@ -63,7 +63,7 @@ public interface IFileViewer
     void GoToLine(int lineNumber);
     int MaxLineNumber { get; }
 
-    Font Font { get; set; }
+    FontDescription Font { get; set; }
 
     void SetFileLoader(GetNextFileFnc fileLoader);
 

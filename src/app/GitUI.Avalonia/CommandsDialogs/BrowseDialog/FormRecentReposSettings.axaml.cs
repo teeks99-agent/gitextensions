@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
 using GitCommands.UserRepositoryHistory;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform.Host;
 using GitExtUtils.GitUI.Theming;
 using GitUI.Compat;
@@ -168,9 +169,11 @@ public partial class FormRecentReposSettings : GitExtensionsForm
             SortRecentRepos = sortRecentRepos.IsChecked == true,
             SortTopRepos = sortTopRepos.IsChecked == true,
             RecentReposComboMinWidth = Convert.ToInt32(comboMinWidthEdit.Value),
-            MeasureFont = new WinFormsShims.Font(TopLB.FontFamily.Name, AvaloniaFontSettings.ToPoints(TopLB.FontSize),
-                (TopLB.FontWeight >= FontWeight.Bold ? WinFormsShims.FontStyle.Bold : WinFormsShims.FontStyle.Regular)
-                | (TopLB.FontStyle == FontStyle.Italic ? WinFormsShims.FontStyle.Italic : WinFormsShims.FontStyle.Regular)),
+            MeasureCaptionWidth = AvaloniaFontSettings.CreateWidthMeasurer(new FontDescription(
+                TopLB.FontFamily.Name,
+                AvaloniaFontSettings.ToPoints(TopLB.FontSize),
+                Bold: TopLB.FontWeight >= FontWeight.Bold,
+                Italic: TopLB.FontStyle == FontStyle.Italic)),
         };
 
         splitter.SplitRecentRepos(_repositoryHistory, topRepos, recentRepos);

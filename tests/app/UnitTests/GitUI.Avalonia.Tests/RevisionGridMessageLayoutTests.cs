@@ -28,7 +28,6 @@ using ResourceManager;
 using SkiaSharp;
 using ColorHelper = GitExtUtils.GitUI.Theming.ColorHelper;
 using DrawingColor = System.Drawing.Color;
-using Font = GitExtensions.Shims.WinForms.Font;
 using KnownColor = System.Drawing.KnownColor;
 
 namespace GitExtensionsTests;
@@ -432,7 +431,7 @@ public sealed class RevisionGridMessageLayoutTests
 
     private sealed class RowFixture : IDisposable
     {
-        private readonly Font _font = AppSettings.Font;
+        private readonly FontDescription _font = AppSettings.Font;
         private readonly bool _showBody = AppSettings.ShowCommitBodyInRevisionGrid;
         private readonly bool _notesColumn = AppSettings.ShowGitNotesColumn.Value;
         private readonly bool _avatars = AppSettings.ShowAuthorAvatarColumn;
@@ -445,7 +444,7 @@ public sealed class RevisionGridMessageLayoutTests
         public RowFixture(int points, string subject, string? body, bool showBody = true, string theme = "light",
             bool defaultStarColumn = false, bool initiallyMultiline = false)
         {
-            AppSettings.Font = new Font("Segoe UI", points);
+            AppSettings.Font = new FontDescription("Segoe UI", points);
             AppSettings.ShowCommitBodyInRevisionGrid.Value = showBody;
             AppSettings.ShowGitNotesColumn.Value = false;
             AppSettings.ShowAuthorAvatarColumn.Value = false;
@@ -548,7 +547,7 @@ public sealed class RevisionGridMessageLayoutTests
 
         public void SetFont(string family)
         {
-            AppSettings.Font = new Font(family, 9);
+            AppSettings.Font = new FontDescription(family, 9);
             AvaloniaFontSettings.ApplyAppSettings();
             Refresh();
         }

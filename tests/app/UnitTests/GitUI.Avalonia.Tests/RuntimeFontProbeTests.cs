@@ -8,7 +8,7 @@ using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using GitCommands;
 using GitExtensions.Compat;
-using WinFormsShims = GitExtensions.Shims.WinForms;
+using GitExtensions.Extensibility;
 
 namespace GitExtensionsTests;
 
@@ -38,20 +38,9 @@ public sealed class RuntimeFontProbeTests
     [TestCase(true, false, "Bold")]
     [TestCase(false, true, "Italic")]
     [TestCase(true, true, "Bold, Italic")]
-    public void CaptureRequestedFont_should_report_actual_shim_style_flags(bool bold, bool italic, string expectedStyle)
+    public void CaptureRequestedFont_should_report_the_configured_style(bool bold, bool italic, string expectedStyle)
     {
-        WinFormsShims.FontStyle style = WinFormsShims.FontStyle.Regular;
-        if (bold)
-        {
-            style |= WinFormsShims.FontStyle.Bold;
-        }
-
-        if (italic)
-        {
-            style |= WinFormsShims.FontStyle.Italic;
-        }
-
-        using WinFormsShims.Font font = new("configured-family", 11, style);
+        FontDescription font = new("configured-family", 11, Bold: bold, Italic: italic);
         RuntimeFontProbe.CaptureRequestedFont("ui", font).Should().Be(new RuntimeFontProbe.RequestedFont("ui", "configured-family", 11, expectedStyle));
     }
 
@@ -124,12 +113,8 @@ public sealed class RuntimeFontProbeTests
         {
             GlyphTypeface[] actualTypefaces = blocks.Select(block => block.TextLayout.TextLines
                 .SelectMany(line => line.TextRuns).OfType<ShapedTextRun>().First().ShapedBuffer.GlyphTypeface).ToArray();
-            string uiFamily = AppSettings.Font.Name;
-            float uiSize = AppSettings.Font.Size;
-            WinFormsShims.FontStyle uiStyle = AppSettings.Font.Style;
-            string commitFamily = AppSettings.CommitFont.Name;
-            float commitSize = AppSettings.CommitFont.Size;
-            WinFormsShims.FontStyle commitStyle = AppSettings.CommitFont.Style;
+            FontDescription uiFont = AppSettings.Font;
+            FontDescription commitFont = AppSettings.CommitFont;
             RuntimeFontProbe.FontReport report = RuntimeFontProbe.CreateReport(window);
 
             report.SchemaVersion.Should().Be(1);
@@ -172,12 +157,8 @@ public sealed class RuntimeFontProbeTests
 
             blocks[1].FontWeight.Should().Be(FontWeight.Bold);
             blocks[2].FontStyle.Should().Be(FontStyle.Italic);
-            AppSettings.Font.Name.Should().Be(uiFamily);
-            AppSettings.Font.Size.Should().Be(uiSize);
-            AppSettings.Font.Style.Should().Be(uiStyle);
-            AppSettings.CommitFont.Name.Should().Be(commitFamily);
-            AppSettings.CommitFont.Size.Should().Be(commitSize);
-            AppSettings.CommitFont.Style.Should().Be(commitStyle);
+            AppSettings.Font.Should().Be(uiFont);
+            AppSettings.CommitFont.Should().Be(commitFont);
             window.Content.Should().BeSameAs(panel);
         }
         finally

@@ -2,7 +2,6 @@ using System.Diagnostics;
 using GitExtensions.Extensibility.Git;
 using GitUI.LeftPanel.Interfaces;
 using GitUI.Properties;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.LeftPanel;
 
@@ -18,8 +17,8 @@ internal sealed class LocalBranchNode : BaseBranchLeafNode, IGitRefActions, ICan
     /// <summary>Indicates whether this is the currently checked-out branch.</summary>
     public bool IsCurrent { get; }
 
-    protected override WinFormsShims.FontStyle GetFontStyle()
-        => base.GetFontStyle() | (IsCurrent ? WinFormsShims.FontStyle.Bold : WinFormsShims.FontStyle.Regular);
+    protected override NodeTextStyle GetFontStyle()
+        => base.GetFontStyle() | (IsCurrent ? NodeTextStyle.Bold : NodeTextStyle.Regular);
 
     public override bool Equals(object? obj)
         => base.Equals(obj) && obj is LocalBranchNode;

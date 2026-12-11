@@ -23,7 +23,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using Font = GitExtensions.Shims.WinForms.Font;
 
 namespace GitExtensionsTests;
 
@@ -567,7 +566,7 @@ public sealed class RevisionGridRefHitInfoTests
 
     private sealed class SettingsScope : IDisposable
     {
-        private readonly Font _font = AppSettings.Font;
+        private readonly FontDescription _font = AppSettings.Font;
         private readonly bool _showRemotes = AppSettings.ShowRemoteBranches;
         private readonly bool _showTags = AppSettings.ShowTags;
         private readonly bool _tooltips = AppSettings.ShowRevisionGridTooltips.Value;
@@ -575,7 +574,7 @@ public sealed class RevisionGridRefHitInfoTests
 
         public SettingsScope()
         {
-            AppSettings.Font = new Font("Segoe UI", 9);
+            AppSettings.Font = new FontDescription("Segoe UI", 9);
             AppSettings.ShowRemoteBranches.Value = true;
             AppSettings.ShowTags.Value = true;
             AppSettings.ShowRevisionGridTooltips.Value = true;

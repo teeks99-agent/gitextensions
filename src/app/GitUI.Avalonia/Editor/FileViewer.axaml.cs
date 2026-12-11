@@ -416,7 +416,7 @@ public partial class FileViewer : GitModuleControl
 
     internal bool HasFileName => !string.IsNullOrEmpty(_fileName);
 
-    public WinFormsShims.Font Font
+    public FontDescription Font
     {
         get => internalFileViewer.Font;
         set => internalFileViewer.Font = value;

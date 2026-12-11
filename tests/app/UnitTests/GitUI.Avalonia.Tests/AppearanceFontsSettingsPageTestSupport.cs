@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
 using Avalonia.Controls;
+using GitExtensions.Extensibility;
 using GitUI.CommandsDialogs.SettingsDialog.Pages;
 using GitUI.Compat;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -26,10 +26,10 @@ internal static class AppearanceFontsSettingsPageTestSupport
         public bool DiffDialogFixedPitchOnly => DiffFontDialog(page).FixedPitchOnly;
 
         public void SetFonts(
-            WinFormsShims.Font diff,
-            WinFormsShims.Font application,
-            WinFormsShims.Font commit,
-            WinFormsShims.Font monospace)
+            FontDescription diff,
+            FontDescription application,
+            FontDescription commit,
+            FontDescription monospace)
         {
             SetCurrentDiffFont(page, diff);
             SetCurrentApplicationFont(page, application);
@@ -42,14 +42,14 @@ internal static class AppearanceFontsSettingsPageTestSupport
     private static extern ref readonly FontDialog DiffFontDialog(AppearanceFontsSettingsPage page);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "SetCurrentDiffFont")]
-    private static extern void SetCurrentDiffFont(AppearanceFontsSettingsPage page, WinFormsShims.Font newFont);
+    private static extern void SetCurrentDiffFont(AppearanceFontsSettingsPage page, FontDescription newFont);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "SetCurrentApplicationFont")]
-    private static extern void SetCurrentApplicationFont(AppearanceFontsSettingsPage page, WinFormsShims.Font newFont);
+    private static extern void SetCurrentApplicationFont(AppearanceFontsSettingsPage page, FontDescription newFont);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "SetCurrentCommitFont")]
-    private static extern void SetCurrentCommitFont(AppearanceFontsSettingsPage page, WinFormsShims.Font newFont);
+    private static extern void SetCurrentCommitFont(AppearanceFontsSettingsPage page, FontDescription newFont);
 
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "SetCurrentMonospaceFont")]
-    private static extern void SetCurrentMonospaceFont(AppearanceFontsSettingsPage page, WinFormsShims.Font newFont);
+    private static extern void SetCurrentMonospaceFont(AppearanceFontsSettingsPage page, FontDescription newFont);
 }

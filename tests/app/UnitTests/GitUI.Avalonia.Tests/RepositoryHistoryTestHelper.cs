@@ -5,6 +5,7 @@ using GitCommands.UserRepositoryHistory;
 using GitExtensions.Extensibility.Git;
 using GitUI;
 using GitUI.CommandsDialogs.BrowseDialog.DashboardControl;
+using GitUI.Compat;
 using NSubstitute;
 
 namespace GitExtensionsTests;
@@ -91,7 +92,7 @@ internal static class RepositoryHistoryTestHelper
         List<RecentRepoInfo> recent = [];
         RecentRepoSplitter splitter = new()
         {
-            MeasureFont = AppSettings.Font,
+            MeasureCaptionWidth = AvaloniaFontSettings.CreateWidthMeasurer(AppSettings.Font),
         };
         splitter.SplitRecentRepos(repositories, top, recent);
         topCount = top.Count;

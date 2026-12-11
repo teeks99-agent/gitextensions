@@ -51,7 +51,11 @@ public class RecentRepoSplitter
     public bool SortRecentRepos { get; set; }
     public int RecentReposComboMinWidth { get; set; }
 
-    public Font? MeasureFont { get; set; }
+    /// <summary>
+    ///  Gets or sets the function that measures how wide a caption is in pixels, to shorten the captions
+    ///  to fit <see cref="RecentReposComboMinWidth"/>. Without it, the captions are not shortened to fit.
+    /// </summary>
+    public Func<string, float>? MeasureCaptionWidth { get; set; }
 
     public RecentRepoSplitter()
     {
@@ -456,16 +460,16 @@ public class RecentRepoSplitter
             // so we'll see "E:\Compa...toryName\WorkingDirName" and "E:\...\WorkingDirName" at the end.
             else
             {
-                SizeF captionSize;
+                float captionWidth;
                 bool canShorten;
                 int skipCount = 0;
                 do
                 {
                     canShorten = ShortenPath(skipCount);
                     skipCount++;
-                    captionSize = TextRenderer.MeasureText(repoInfo.Caption, MeasureFont);
+                    captionWidth = MeasureCaptionWidth?.Invoke(repoInfo.Caption ?? string.Empty) ?? 0;
                 }
-                while (captionSize.Width > RecentReposComboMinWidth - 10 && canShorten);
+                while (captionWidth > RecentReposComboMinWidth - 10 && canShorten);
             }
         }
 

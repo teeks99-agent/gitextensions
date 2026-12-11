@@ -6066,8 +6066,8 @@ public sealed class FormBrowseTests
     [AvaloniaTest]
     public async Task Working_directory_menu_captions_should_use_the_real_container_font()
     {
-        WinFormsShims.Font originalFont = AppSettings.Font;
-        AppSettings.Font = new WinFormsShims.Font(originalFont.Name, 9);
+        FontDescription originalFont = AppSettings.Font;
+        AppSettings.Font = new FontDescription(originalFont.Name, 9);
         AppSettings.MaxTopRepositories.Value = 0;
         AppSettings.ShorteningRecentRepoPathStrategy.Value = ShorteningRecentRepoPathStrategy.MiddleDots;
         AppSettings.RecentReposComboMinWidth.Value = 240;
@@ -6087,7 +6087,7 @@ public sealed class FormBrowseTests
             Repository favourite = new(path) { Category = "Team" };
             await RepositoryHistoryManager.Locals.SaveRecentHistoryAsync([recent]);
             await RepositoryHistoryManager.Locals.SaveFavouriteHistoryAsync([favourite]);
-            using WinFormsShims.Font containerFont = new(selector.FontFamily.Name, 24);
+            FontDescription containerFont = new(selector.FontFamily.Name, 24);
             string expectedCaption = Caption(containerFont);
             SourceControls.ToolStripDropDownItem favouriteContainer = selector.GetTestAccessor().CategorisedRepositoriesMenu;
             string expectedFavouriteCaption = Caption(favouriteContainer.Font);
@@ -6108,11 +6108,12 @@ public sealed class FormBrowseTests
             favouriteItem.Header.Should().Be(AvaloniaTranslationUtils.ToAvaloniaMnemonics("&1: " + expectedFavouriteCaption));
             return;
 
-            string Caption(WinFormsShims.Font font)
+            string Caption(FontDescription font)
             {
                 List<RecentRepoInfo> top = [];
                 List<RecentRepoInfo> tail = [];
-                new RecentRepoSplitter { MeasureFont = font }.SplitRecentRepos([recent], top, tail);
+                new RecentRepoSplitter { MeasureCaptionWidth = AvaloniaFontSettings.CreateWidthMeasurer(font) }
+                    .SplitRecentRepos([recent], top, tail);
                 return top.Concat(tail).Single().Caption!;
             }
         }
@@ -6752,10 +6753,10 @@ public sealed class FormBrowseTests
     [AvaloniaTest]
     public void FormBrowse_notification_bars_should_preserve_the_height_needed_by_enlarged_buttons()
     {
-        WinFormsShims.Font originalFont = AppSettings.Font;
+        FontDescription originalFont = AppSettings.Font;
         try
         {
-            AppSettings.Font = new WinFormsShims.Font("Arial", 18);
+            AppSettings.Font = new FontDescription("Arial", 18);
             using FormBrowse form = new();
             InteractiveGitActionControl standalone = new();
             foreach (string name in new[] { "notificationBarGitActionInProgress", "notificationBarBisectInProgress" })

@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Settings;
 using GitUI.Compat;
 using GitUI.ConsoleEmulation;
@@ -23,7 +24,7 @@ public partial class ConsoleStyleSettingsPage : SettingsPageWithHeader
     private readonly TranslationString _defaultThemeDisplayName = new("Default");
     private readonly TranslationString _consoleDefaultFontText = new("Console Default");
 
-    private WinFormsShims.Font? _consoleFont;
+    private FontDescription? _consoleFont;
     private readonly CheckBox? _hostShell;
 #pragma warning restore SX1309
 
@@ -157,7 +158,7 @@ public partial class ConsoleStyleSettingsPage : SettingsPageWithHeader
 
     private void consoleFontChangeButton_Click(object? sender, EventArgs e)
     {
-        consoleFontDialog.Font = _consoleFont ?? new WinFormsShims.Font("Consolas", 12);
+        consoleFontDialog.Font = _consoleFont ?? new FontDescription("Consolas", 12);
         consoleFontDialog.Text = GetTitle();
         WinFormsShims.DialogResult result = consoleFontDialog.ShowDialog(
             ApplicationForms.FindTopLevel(this) as WinFormsShims.IWin32Window);
@@ -168,7 +169,7 @@ public partial class ConsoleStyleSettingsPage : SettingsPageWithHeader
         }
     }
 
-    private void SetCurrentConsoleFont(WinFormsShims.Font? font)
+    private void SetCurrentConsoleFont(FontDescription? font)
     {
         _consoleFont = font;
         consoleFontResetButton.IsVisible = font is not null;
@@ -182,7 +183,7 @@ public partial class ConsoleStyleSettingsPage : SettingsPageWithHeader
             return;
         }
 
-        consoleFontChangeButton.Content = $"{font.FontFamily.Name}, {(int)(font.Size + 0.5F)}";
+        consoleFontChangeButton.Content = $"{font.Name}, {(int)(font.Size + 0.5F)}";
         consoleFontChangeButton.FontFamily = new FontFamily(font.Name);
         consoleFontChangeButton.FontSize = AvaloniaFontSettings.ToDeviceIndependentPixels(font.Size);
         consoleFontChangeButton.FontStyle = font.Italic ? FontStyle.Italic : FontStyle.Normal;

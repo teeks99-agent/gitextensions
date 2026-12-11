@@ -36,7 +36,6 @@ using GitUIPluginInterfaces.BuildServerIntegration;
 using Microsoft.VisualStudio.Composition;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -56,12 +55,12 @@ public sealed class BuildServerAutoDetectionColumnTests
     public async Task Detected_adapter_should_render_build_status_in_regular_generic_monospace_at_the_ui_font_size()
     {
         using AppSettingsTestScope settings = new();
-        WinFormsShims.Font previousUi = AppSettings.Font;
-        WinFormsShims.Font previousMonospace = AppSettings.MonospaceFont;
+        FontDescription previousUi = AppSettings.Font;
+        FontDescription previousMonospace = AppSettings.MonospaceFont;
         try
         {
-            AppSettings.Font = new WinFormsShims.Font("Segoe UI", 12, WinFormsShims.FontStyle.Bold);
-            AppSettings.MonospaceFont = new WinFormsShims.Font("Consolas", 20, WinFormsShims.FontStyle.Italic);
+            AppSettings.Font = new FontDescription("Segoe UI", 12, Bold: true);
+            AppSettings.MonospaceFont = new FontDescription("Consolas", 20, Italic: true);
             AvaloniaFontSettings.ApplyAppSettings();
             await VerifyDetectedAdapterAsync(showIcon: true, showText: true, verifyPalette: false, verifyFont: true);
         }

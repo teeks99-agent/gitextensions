@@ -1,8 +1,9 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.Compat;
 
@@ -30,16 +31,12 @@ public static class AvaloniaFontSettings
     }
 
     /// <summary>
-    ///  Makes the platform's Avalonia font family the non-Windows equivalent of
-    ///  <c>SystemFonts.MessageBoxFont</c> before <see cref="AppSettings"/> reads its defaults.
+    ///  Makes the platform's default font family the default font of <see cref="AppSettings"/>
+    ///  before it reads the font settings.
     /// </summary>
     public static void InstallSystemDefaults()
     {
-        WinFormsShims.Font defaultFont = new(
-            FontManager.Current.DefaultFontFamily.Name,
-            DefaultUiFontSizeInPoints);
-        WinFormsShims.SystemFonts.DefaultFont = defaultFont;
-        WinFormsShims.SystemFonts.MessageBoxFont = defaultFont;
+        AppSettings.DefaultFont = new FontDescription(FontManager.Current.DefaultFontFamily.Name, DefaultUiFontSizeInPoints);
     }
 
     /// <summary>Publishes the loaded application fonts to the shared Avalonia styles.</summary>
@@ -55,7 +52,7 @@ public static class AvaloniaFontSettings
         ApplyFont(application, "GitExtensionsMonospace", AppSettings.MonospaceFont);
     }
 
-    private static void ApplyFont(Application application, string resourcePrefix, WinFormsShims.Font font)
+    private static void ApplyFont(Application application, string resourcePrefix, FontDescription font)
     {
         application.Resources[$"{resourcePrefix}FontFamily"] = IsMonospaceResource(resourcePrefix)
             ? GetMonospaceFontFamily(font.Name)
@@ -78,6 +75,27 @@ public static class AvaloniaFontSettings
 
     internal static float ToPoints(double deviceIndependentPixels)
         => (float)(deviceIndependentPixels / DeviceIndependentPixelsPerPoint);
+
+    /// <summary>
+    ///  Creates a function that measures how wide text is in <paramref name="font"/>, in whole pixels.
+    /// </summary>
+    internal static Func<string, float> CreateWidthMeasurer(FontDescription font)
+    {
+        Typeface typeface = new(
+            font.Name,
+            font.Italic ? FontStyle.Italic : FontStyle.Normal,
+            font.Bold ? FontWeight.Bold : FontWeight.Normal);
+        double fontSize = ToDeviceIndependentPixels(font.Size);
+        return text => text.Length == 0
+            ? 0
+            : (float)Math.Ceiling(new FormattedText(
+                text,
+                CultureInfo.CurrentUICulture,
+                FlowDirection.LeftToRight,
+                typeface,
+                fontSize,
+                foreground: null).WidthIncludingTrailingWhitespace);
+    }
 
     private static string GetPlatformMonospaceFontName()
         => AppPlatform.IsMacOS ? "Menlo" : "DejaVu Sans Mono";

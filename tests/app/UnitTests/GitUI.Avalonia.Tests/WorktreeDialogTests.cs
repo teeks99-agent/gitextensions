@@ -660,10 +660,10 @@ public sealed class WorktreeDialogTests
     public void FormManageWorktree_should_use_the_configured_monospace_font_for_commit_ids()
     {
         using AppSettingsTestScope settings = new();
-        AppSettings.MonospaceFont = new WinFormsShims.Font(
+        AppSettings.MonospaceFont = new FontDescription(
             "Courier New",
             20,
-            WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
+            Bold: true, Italic: true);
         string mainPath = Path.Combine(Path.GetTempPath(), $"gitextensions-worktrees-{Guid.NewGuid():N}");
         GitWorktree main = new(mainPath, GitWorktreeHeadType.Branch, "1111111", "main", IsDeleted: false);
         IGitModule module = Substitute.For<IGitModule>();

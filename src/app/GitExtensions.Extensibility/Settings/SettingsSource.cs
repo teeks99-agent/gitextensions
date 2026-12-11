@@ -112,9 +112,9 @@ public abstract class SettingsSource : IConfigValueStore
     }
 
     [return: NotNullIfNotNull("defaultValue")]
-    public Font? GetFont(string name, Font? defaultValue) => FontParser.Parse(GetValue(name), defaultValue!);
+    public FontDescription? GetFont(string name, FontDescription? defaultValue) => FontParser.Parse(GetValue(name), defaultValue!);
 
-    public void SetFont(string name, Font? value) => SetValue(name, value?.AsString());
+    public void SetFont(string name, FontDescription? value) => SetValue(name, value?.AsString());
 
     public Color GetColor(string name, Color defaultValue)
     {

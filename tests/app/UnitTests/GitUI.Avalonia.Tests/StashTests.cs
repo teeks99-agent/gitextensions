@@ -313,11 +313,11 @@ public sealed class StashTests
     [TestCase(24)]
     public void FormStash_should_fit_the_buttons_at_larger_text_sizes(int fontSizeInPoints)
     {
-        GitExtensions.Shims.WinForms.Font originalFont = AppSettings.Font;
+        FontDescription originalFont = AppSettings.Font;
         FormStash? form = null;
         try
         {
-            AppSettings.Font = new GitExtensions.Shims.WinForms.Font(originalFont.Name, fontSizeInPoints);
+            AppSettings.Font = new FontDescription(originalFont.Name, fontSizeInPoints);
             AvaloniaFontSettings.ApplyAppSettings();
             form = new(CreateCommands().Commands);
             form.Show();

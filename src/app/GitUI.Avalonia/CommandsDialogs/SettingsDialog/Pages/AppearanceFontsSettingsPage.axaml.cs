@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Settings;
 using GitUI.Compat;
 using WinFormsShims = GitExtensions.Shims.WinForms;
@@ -14,10 +15,10 @@ public partial class AppearanceFontsSettingsPage : SettingsPageWithHeader
     private readonly FontDialog applicationDialog = new();
     private readonly FontDialog monospaceFontDialog = new();
     private readonly FontDialog commitFontDialog = new();
-    private WinFormsShims.Font? _diffFont;
-    private WinFormsShims.Font? _applicationFont;
-    private WinFormsShims.Font? _commitFont;
-    private WinFormsShims.Font? _monospaceFont;
+    private FontDescription? _diffFont;
+    private FontDescription? _applicationFont;
+    private FontDescription? _commitFont;
+    private FontDescription? _monospaceFont;
 #pragma warning restore SX1309
 
     public AppearanceFontsSettingsPage()
@@ -110,33 +111,33 @@ public partial class AppearanceFontsSettingsPage : SettingsPageWithHeader
         return result is WinFormsShims.DialogResult.OK or WinFormsShims.DialogResult.Yes;
     }
 
-    private void SetCurrentDiffFont(WinFormsShims.Font newFont)
+    private void SetCurrentDiffFont(FontDescription newFont)
     {
         _diffFont = newFont;
         SetFontButtonText(newFont, diffFontChangeButton);
     }
 
-    private void SetCurrentApplicationFont(WinFormsShims.Font newFont)
+    private void SetCurrentApplicationFont(FontDescription newFont)
     {
         _applicationFont = newFont;
         SetFontButtonText(newFont, applicationFontChangeButton);
     }
 
-    private void SetCurrentCommitFont(WinFormsShims.Font newFont)
+    private void SetCurrentCommitFont(FontDescription newFont)
     {
         _commitFont = newFont;
         SetFontButtonText(newFont, commitFontChangeButton);
     }
 
-    private void SetCurrentMonospaceFont(WinFormsShims.Font newFont)
+    private void SetCurrentMonospaceFont(FontDescription newFont)
     {
         _monospaceFont = newFont;
         SetFontButtonText(newFont, monospaceFontChangeButton);
     }
 
-    private static void SetFontButtonText(WinFormsShims.Font font, Button button)
+    private static void SetFontButtonText(FontDescription font, Button button)
     {
-        button.Content = $"{font.FontFamily.Name}, {(int)(font.Size + 0.5F)}";
+        button.Content = $"{font.Name}, {(int)(font.Size + 0.5F)}";
         button.FontFamily = new FontFamily(font.Name);
         button.FontSize = AvaloniaFontSettings.ToDeviceIndependentPixels(font.Size);
         button.FontStyle = font.Italic ? FontStyle.Italic : FontStyle.Normal;

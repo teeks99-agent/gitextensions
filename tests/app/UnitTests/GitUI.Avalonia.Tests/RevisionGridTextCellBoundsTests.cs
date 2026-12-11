@@ -5,6 +5,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI;
 using GitUI.Compat;
@@ -13,7 +14,6 @@ using GitUI.UserControls.RevisionGrid;
 using GitUI.UserControls.RevisionGrid.Columns;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
-using Font = GitExtensions.Shims.WinForms.Font;
 
 namespace GitExtensionsTests;
 
@@ -70,10 +70,10 @@ public sealed class RevisionGridTextCellBoundsTests
     [TestCase(130, 12f)]
     public void Commit_ID_should_choose_its_character_count_from_the_whole_source_column(int width, float points)
     {
-        Font original = AppSettings.MonospaceFont;
+        FontDescription original = AppSettings.MonospaceFont;
         try
         {
-            AppSettings.MonospaceFont = new Font("Consolas", points);
+            AppSettings.MonospaceFont = new FontDescription("Consolas", points);
             RevisionGridControl grid = new();
             CommitIdColumnProvider provider = new(grid);
             provider.Column.Width = new GridLength(width);
@@ -106,7 +106,7 @@ public sealed class RevisionGridTextCellBoundsTests
     public void Commit_ID_should_refit_the_live_column_on_Windows_scale_changes()
     {
         using AppSettingsTestScope settings = new();
-        AppSettings.MonospaceFont = new Font("Consolas", 10);
+        AppSettings.MonospaceFont = new FontDescription("Consolas", 10);
         RevisionGridControl grid = new();
         CommitIdColumnProvider provider = new(grid);
         TextBlock cell = (TextBlock)provider.CreateCell();

@@ -447,11 +447,11 @@ public sealed class CloneAndInitTests
     [AvaloniaTest]
     public void FormClone_should_measure_its_banner_and_content_with_an_enlarged_font()
     {
-        WinFormsShims.Font originalFont = AppSettings.Font;
+        FontDescription originalFont = AppSettings.Font;
         FormClone? form = null;
         try
         {
-            AppSettings.Font = new WinFormsShims.Font("Arial", 18);
+            AppSettings.Font = new FontDescription("Arial", 18);
             form = new(CreateCommands().Commands, url: null, openedFromProtocolHandler: false, gitModuleChanged: null);
             form.Show();
             Dispatcher.UIThread.RunJobs();

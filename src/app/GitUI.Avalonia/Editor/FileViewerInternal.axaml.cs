@@ -22,7 +22,6 @@ using GitUI.Compat;
 using GitUI.Editor.Diff;
 using GitUI.Theming;
 using Color = System.Drawing.Color;
-using Font = GitExtensions.Shims.WinForms.Font;
 using KeyEventHandler = System.EventHandler<Avalonia.Input.KeyEventArgs>;
 using MouseEventHandler = System.EventHandler<Avalonia.Input.PointerEventArgs>;
 
@@ -252,23 +251,13 @@ public partial class FileViewerInternal : GitModuleControl, IFileViewer
         return selectionMarkers;
     }
 
-    public Font Font
+    public FontDescription Font
     {
-        get
-        {
-            GitExtensions.Shims.WinForms.FontStyle style = GitExtensions.Shims.WinForms.FontStyle.Regular;
-            if (TextEditor.FontWeight == FontWeight.Bold)
-            {
-                style |= GitExtensions.Shims.WinForms.FontStyle.Bold;
-            }
-
-            if (TextEditor.FontStyle == FontStyle.Italic)
-            {
-                style |= GitExtensions.Shims.WinForms.FontStyle.Italic;
-            }
-
-            return new Font(TextEditor.FontFamily.Name, AvaloniaFontSettings.ToPoints(TextEditor.FontSize), style);
-        }
+        get => new(
+            TextEditor.FontFamily.Name,
+            AvaloniaFontSettings.ToPoints(TextEditor.FontSize),
+            Bold: TextEditor.FontWeight == FontWeight.Bold,
+            Italic: TextEditor.FontStyle == FontStyle.Italic);
 
         set
         {

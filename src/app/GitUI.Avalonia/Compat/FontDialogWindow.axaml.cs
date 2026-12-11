@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
+using GitExtensions.Extensibility;
 using ResourceManager;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
@@ -9,11 +10,11 @@ namespace GitUI.Compat;
 public partial class FontDialogWindow : GitExtensionsFormBase
 {
     public FontDialogWindow()
-        : this(new WinFormsShims.Font(FontManager.Current.DefaultFontFamily.Name, 9), fixedPitchOnly: false)
+        : this(new FontDescription(FontManager.Current.DefaultFontFamily.Name, 9), fixedPitchOnly: false)
     {
     }
 
-    internal FontDialogWindow(WinFormsShims.Font font, bool fixedPitchOnly)
+    internal FontDialogWindow(FontDescription font, bool fixedPitchOnly)
     {
         InitializeComponent();
         btnOk.Content = TranslatedStrings.OK;
@@ -29,9 +30,9 @@ public partial class FontDialogWindow : GitExtensionsFormBase
         InitializeComplete();
     }
 
-    internal WinFormsShims.Font SelectedFont { get; private set; }
+    internal FontDescription SelectedFont { get; private set; }
 
-    private void PopulateFontFamilies(WinFormsShims.Font font, bool fixedPitchOnly)
+    private void PopulateFontFamilies(FontDescription font, bool fixedPitchOnly)
     {
         List<string> fontNames = FontDialog.GetSystemFontNames(fixedPitchOnly).ToList();
         string? installedName = fontNames.FirstOrDefault(
@@ -69,7 +70,7 @@ public partial class FontDialogWindow : GitExtensionsFormBase
         DialogResult = WinFormsShims.DialogResult.OK;
     }
 
-    private WinFormsShims.Font CreateSelectedFont()
+    private FontDescription CreateSelectedFont()
     {
         string? familyName = cbxFontFamily.Text?.Trim();
         if (string.IsNullOrEmpty(familyName))
@@ -78,23 +79,12 @@ public partial class FontDialogWindow : GitExtensionsFormBase
         }
 
         float size = (float)(nudFontSize.Value ?? 9);
-        WinFormsShims.FontStyle style = WinFormsShims.FontStyle.Regular;
-        if (chkBold.IsChecked == true)
-        {
-            style |= WinFormsShims.FontStyle.Bold;
-        }
-
-        if (chkItalic.IsChecked == true)
-        {
-            style |= WinFormsShims.FontStyle.Italic;
-        }
-
-        return new WinFormsShims.Font(familyName, size, style);
+        return new FontDescription(familyName, size, Bold: chkBold.IsChecked == true, Italic: chkItalic.IsChecked == true);
     }
 
     private void UpdatePreview()
     {
-        WinFormsShims.Font font = CreateSelectedFont();
+        FontDescription font = CreateSelectedFont();
         txtPreview.FontFamily = new FontFamily(font.Name);
         txtPreview.FontSize = AvaloniaFontSettings.ToDeviceIndependentPixels(font.Size);
         txtPreview.FontStyle = font.Italic ? FontStyle.Italic : FontStyle.Normal;

@@ -178,7 +178,7 @@ internal sealed class RepositoryHistoryUIService : IRepositoryHistoryUIService
 
         RecentRepoSplitter splitter = new()
         {
-            MeasureFont = container.Font,
+            MeasureCaptionWidth = AvaloniaFontSettings.CreateWidthMeasurer(container.Font),
         };
 
         splitter.SplitRecentRepos(repositoryHistory, pinnedRepos, allRecentRepos);
@@ -232,7 +232,7 @@ internal sealed class RepositoryHistoryUIService : IRepositoryHistoryUIService
 
         RecentRepoSplitter splitter = new()
         {
-            MeasureFont = container.Font,
+            MeasureCaptionWidth = AvaloniaFontSettings.CreateWidthMeasurer(container.Font),
         };
 
         splitter.SplitRecentRepos(repositoryHistory, pinnedRepos, allRecentRepos);

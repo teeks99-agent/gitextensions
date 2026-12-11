@@ -11,6 +11,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using GitCommands;
 using GitCommands.Settings;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitUI;
@@ -1030,11 +1031,11 @@ public sealed class FileViewerSearchTests
         commands.GetService(typeof(IHotkeySettingsLoader)).Returns(loader);
         IGitUICommandsSource source = Substitute.For<IGitUICommandsSource>();
         source.UICommands.Returns(commands);
-        WinFormsShims.Font originalFont = AppSettings.FixedWidthFont;
+        FontDescription originalFont = AppSettings.FixedWidthFont;
         Window owner = new();
         try
         {
-            AppSettings.FixedWidthFont = new WinFormsShims.Font("Consolas", 10);
+            AppSettings.FixedWidthFont = new FontDescription("Consolas", 10);
             FileViewer viewer = new() { UICommandsSource = source, IsVisible = false };
             Button nextChangeButton = viewer.FindControl<Button>("nextChangeButton")!;
             owner.Content = viewer;
@@ -1071,11 +1072,11 @@ public sealed class FileViewerSearchTests
     [AvaloniaTest]
     public void FileViewer_should_apply_visible_editor_font_without_a_commands_owner()
     {
-        WinFormsShims.Font originalFont = AppSettings.FixedWidthFont;
+        FontDescription originalFont = AppSettings.FixedWidthFont;
         Window owner = new();
         try
         {
-            AppSettings.FixedWidthFont = new WinFormsShims.Font("Consolas", 10);
+            AppSettings.FixedWidthFont = new FontDescription("Consolas", 10);
             FileViewer viewer = new() { IsVisible = false };
             owner.Content = viewer;
             owner.Show();

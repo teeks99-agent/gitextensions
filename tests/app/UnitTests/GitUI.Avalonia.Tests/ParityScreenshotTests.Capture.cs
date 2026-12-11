@@ -40,7 +40,6 @@ using GitUI.UserControls;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using PortableDateColumnProvider = GitUI.UserControls.RevisionGrid.Columns.DateColumnProvider;
-using WinFormsFont = GitExtensions.Shims.WinForms.Font;
 
 namespace GitExtensionsTests;
 
@@ -1924,15 +1923,16 @@ public sealed partial class ParityScreenshotTests
     internal static CaptureConstructionClockSample SampleConstructionClock()
     {
         // parity-scaffolding: Retain configured source inputs without replacing any production clock or font.
-        WinFormsFont font = AppSettings.Font;
+        FontDescription font = AppSettings.Font;
         return CaptureConstructionClock.Sample(new CaptureConstructionFont
         {
             Family = font.Name,
             SizePoints = font.Size,
             Bold = font.Bold,
             Italic = font.Italic,
-            Underline = font.Style.HasFlag(GitExtensions.Shims.WinForms.FontStyle.Underline),
-            Strikeout = font.Style.HasFlag(GitExtensions.Shims.WinForms.FontStyle.Strikeout),
+            // The settings describe only bold and italic.
+            Underline = false,
+            Strikeout = false,
         }, AppSettings.RelativeDate);
     }
 
@@ -2467,10 +2467,10 @@ public sealed partial class ParityScreenshotTests
 
     private static void ApplyCaptureProfile(CaptureSettingsProfile profile)
     {
-        AppSettings.Font = new WinFormsFont(profile.UiFontFamily, profile.UiFontSizePoints);
-        AppSettings.FixedWidthFont = new WinFormsFont(profile.FixedFontFamily, profile.FixedFontSizePoints);
-        AppSettings.CommitFont = new WinFormsFont(profile.UiFontFamily, profile.UiFontSizePoints);
-        AppSettings.MonospaceFont = new WinFormsFont(profile.FixedFontFamily, profile.FixedFontSizePoints);
+        AppSettings.Font = new FontDescription(profile.UiFontFamily, profile.UiFontSizePoints);
+        AppSettings.FixedWidthFont = new FontDescription(profile.FixedFontFamily, profile.FixedFontSizePoints);
+        AppSettings.CommitFont = new FontDescription(profile.UiFontFamily, profile.UiFontSizePoints);
+        AppSettings.MonospaceFont = new FontDescription(profile.FixedFontFamily, profile.FixedFontSizePoints);
         AppSettings.Dictionary = "en-US";
         AppSettings.MarkIllFormedLinesInCommitMsg.Value = true;
         AppSettings.TelemetryEnabled.Value = false;
@@ -2574,10 +2574,10 @@ public sealed partial class ParityScreenshotTests
     }
 
     private sealed record CaptureSettingsSnapshot(
-        WinFormsFont Font,
-        WinFormsFont FixedWidthFont,
-        WinFormsFont CommitFont,
-        WinFormsFont MonospaceFont,
+        FontDescription Font,
+        FontDescription FixedWidthFont,
+        FontDescription CommitFont,
+        FontDescription MonospaceFont,
         ThemeId ThemeId,
         string[] ThemeVariations,
         bool UseSystemVisualStyle,

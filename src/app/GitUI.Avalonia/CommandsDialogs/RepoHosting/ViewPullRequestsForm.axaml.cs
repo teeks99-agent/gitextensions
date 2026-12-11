@@ -89,7 +89,7 @@ public partial class ViewPullRequestsForm : GitModuleForm
 
     private void WireControls()
     {
-        _postCommentText.TextBoxFont = new WinFormsShims.Font("Segoe UI", 9F);
+        _postCommentText.TextBoxFont = new FontDescription("Segoe UI", 9F);
 
         if (TryGetUICommands(out _))
         {
@@ -104,7 +104,7 @@ public partial class ViewPullRequestsForm : GitModuleForm
             supportsRecycling: false);
 
         // The native discussion uses the system message-box font specified by the source stylesheet.
-        WinFormsShims.Font messageBoxFont = WinFormsShims.SystemFonts.MessageBoxFont!;
+        FontDescription messageBoxFont = AppSettings.DefaultFont;
         _discussionWB.FontFamily = new FontFamily(messageBoxFont.Name);
         _discussionWB.FontSize = AvaloniaFontSettings.ToDeviceIndependentPixels(messageBoxFont.Size);
         _discussionWB.FontStyle = FontStyle.Normal;

@@ -9,6 +9,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using GitCommands;
 using GitCommands.Settings;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Settings;
 using GitExtensions.ParityCapture;
 using GitExtUtils.GitUI.Theming;
@@ -81,7 +82,7 @@ public sealed class CaptureConstructionObservationTests
                 Environment.SetEnvironmentVariable(key, null);
             }
 
-            AppSettings.Font = new WinFormsShims.Font("Segoe UI", 9);
+            AppSettings.Font = new FontDescription("Segoe UI", 9);
             AppSettings.ShowDateColumn.Value = true;
             AppSettings.ShowAvailableDiffTools.Value = false;
             AppSettings.RevisionGraphShowArtificialCommits.Value = false;
@@ -117,34 +118,18 @@ public sealed class CaptureConstructionObservationTests
     }
 
     [AvaloniaTest]
-    [TestCase("en-US", false, 9, 0)]
-    [TestCase("sr-Latn-RS", false, 11, 3)]
-    [TestCase("en-US", true, 9, 0)]
-    [TestCase("sr-Latn-RS", true, 14, 12)]
+    [TestCase("en-US", false, 9, false, false)]
+    [TestCase("sr-Latn-RS", false, 11, true, true)]
+    [TestCase("en-US", true, 9, false, false)]
+    [TestCase("sr-Latn-RS", true, 14, false, true)]
     public void Actual_Date_provider_should_retain_observed_width_without_replacing_its_private_clock(
-        string culture, bool relativeDate, int points, int styleFlags)
+        string culture, bool relativeDate, int points, bool bold, bool italic)
     {
-        WinFormsShims.FontStyle style = styleFlags switch
-        {
-            0 => WinFormsShims.FontStyle.Regular,
-            3 => WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic,
-            12 => WinFormsShims.FontStyle.Underline | WinFormsShims.FontStyle.Strikeout,
-            _ => throw new ArgumentOutOfRangeException(nameof(styleFlags)),
-        };
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-GB");
-        AppSettings.Font = new WinFormsShims.Font("Segoe UI", points, style);
-        WinFormsShims.Font sourceFont = AppSettings.Font;
-        sourceFont.Size.Should().Be(points);
-        sourceFont.Bold.Should().Be(style.HasFlag(WinFormsShims.FontStyle.Bold));
-        sourceFont.Italic.Should().Be(style.HasFlag(WinFormsShims.FontStyle.Italic));
-        if (styleFlags == 12)
-        {
-            sourceFont.Style.HasFlag(WinFormsShims.FontStyle.Underline).Should().BeFalse(
-                "the source settings font serialization retains only bold and italic");
-            sourceFont.Style.HasFlag(WinFormsShims.FontStyle.Strikeout).Should().BeFalse(
-                "the source settings font serialization retains only bold and italic");
-        }
+        AppSettings.Font = new FontDescription("Segoe UI", points, Bold: bold, Italic: italic);
+        FontDescription sourceFont = AppSettings.Font;
+        sourceFont.Should().Be(new FontDescription("Segoe UI", points, Bold: bold, Italic: italic));
 
         AppSettings.RelativeDate.Value = relativeDate;
         CaptureConstructionClockSample before = ParityScreenshotTests.SampleConstructionClock();
@@ -171,8 +156,8 @@ public sealed class CaptureConstructionObservationTests
                 SizePoints = sourceFont.Size,
                 Bold = sourceFont.Bold,
                 Italic = sourceFont.Italic,
-                Underline = sourceFont.Style.HasFlag(WinFormsShims.FontStyle.Underline),
-                Strikeout = sourceFont.Style.HasFlag(WinFormsShims.FontStyle.Strikeout),
+                Underline = false,
+                Strikeout = false,
             });
             CaptureConstructionObservation observation = CaptureConstructionClock.Create(before, after, columns, []);
             observation.BeforeFactory.Should().BeSameAs(before);

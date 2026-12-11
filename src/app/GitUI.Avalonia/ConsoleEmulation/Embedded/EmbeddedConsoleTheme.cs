@@ -6,11 +6,11 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using Iciclecreek.Terminal;
 using XTerm.Options;
 using MediaColor = Avalonia.Media.Color;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.ConsoleEmulation.Embedded;
 
@@ -54,7 +54,7 @@ internal static class EmbeddedConsoleTheme
 
     internal static TerminalControl CreateTerminal(ConsoleEmulatorSettings settings)
     {
-        WinFormsShims.Font font = settings.Font ?? AppSettings.MonospaceFont;
+        FontDescription font = settings.Font ?? AppSettings.MonospaceFont;
 
         // The embedded runners own PTY startup and attach the requested session.
         TerminalControl terminal = new()

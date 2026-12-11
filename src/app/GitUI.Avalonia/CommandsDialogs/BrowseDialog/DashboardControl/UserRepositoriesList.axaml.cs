@@ -26,7 +26,6 @@ using GitUI.Properties;
 using GitUIPluginInterfaces;
 using ResourceManager;
 using Color = Avalonia.Media.Color;
-using Font = GitExtensions.Shims.WinForms.Font;
 using Size = Avalonia.Size;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 using WinFormsControls = GitUI.Compat.WinFormsControls;
@@ -65,7 +64,7 @@ public partial class UserRepositoriesList : GitExtensionsControl
         }
     }
 
-    private readonly Font _secondaryFont;
+    private readonly FontDescription _secondaryFont;
     private static readonly Color DefaultFavouriteColor = Colors.DarkGoldenrod;
     private static readonly Color DefaultBranchNameColor = Color.Parse("#2D5FAF");
     private Color _favouriteColor = DefaultFavouriteColor;
@@ -130,7 +129,7 @@ public partial class UserRepositoriesList : GitExtensionsControl
             }
         };
         Resources["DashboardRepositoryHoverBrush"] = _hoverColorBrush;
-        _secondaryFont = new Font(AppSettings.Font.FontFamily, AppSettings.Font.Size - 1F);
+        _secondaryFont = AppSettings.Font with { Size = AppSettings.Font.Size - 1F, Bold = false, Italic = false };
         lblRecentRepositories.FontFamily = new FontFamily(AppSettings.Font.Name);
         lblRecentRepositories.FontSize = AvaloniaFontSettings.ToDeviceIndependentPixels(AppSettings.Font.Size + 5.5F);
         lblRecentRepositories.FontStyle = FontStyle.Normal;
@@ -854,7 +853,7 @@ public partial class UserRepositoriesList : GitExtensionsControl
         }
     }
 
-    private static string ShortenText(string text, Font font, float maxWidth)
+    private static string ShortenText(string text, FontDescription font, float maxWidth)
     {
         const char ellipsis = '…';
         TextBlock measurement = new()

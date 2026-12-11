@@ -927,7 +927,7 @@ public sealed class RepositoryHostPullRequestTests
             Grid.GetColumn(created).Should().Be(1);
             TextBlock body = FindText("Comment body");
             body.Foreground.Should().BeAssignableTo<ISolidColorBrush>().Which.Color.Should().Be(Native(KnownColor.ControlText));
-            WinFormsShims.Font systemFont = WinFormsShims.SystemFonts.MessageBoxFont!;
+            FontDescription systemFont = AppSettings.DefaultFont;
             body.FontFamily.Name.Should().Be(systemFont.Name);
             body.FontSize.Should().Be(AvaloniaFontSettings.ToDeviceIndependentPixels(systemFont.Size));
             body.FontStyle.Should().Be(FontStyle.Normal);

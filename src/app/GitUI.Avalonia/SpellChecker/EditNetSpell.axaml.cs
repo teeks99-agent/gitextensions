@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using GitCommands;
 using GitCommands.Settings;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Settings;
 using GitUI.AutoCompletion;
@@ -79,10 +80,9 @@ public partial class EditNetSpell : GitModuleControl
     private readonly IWordAtCursorExtractor _wordAtCursorExtractor = new WordAtCursorExtractor();
     private readonly System.Collections.ObjectModel.ObservableCollection<object> _spellCheckContextMenuItems = [];
     private int _contextMenuTextIndex = -1;
-    private WinFormsShims.Font _textBoxFont;
+    private FontDescription _textBoxFont;
 
-    // Avalonia resolves the WinForms-shaped point font at the native TextBox boundary.
-    public WinFormsShims.Font TextBoxFont
+    public FontDescription TextBoxFont
     {
         get => _textBoxFont;
         set
@@ -107,12 +107,8 @@ public partial class EditNetSpell : GitModuleControl
         SpellCheckContextMenu.Items.Clear();
         SpellCheckContextMenu.ItemsSource = _spellCheckContextMenuItems;
 
-        _textBoxFont = WinFormsShims.SystemFonts.DefaultFont ?? new WinFormsShims.Font("Segoe UI", 9F);
+        _textBoxFont = AppSettings.DefaultFont;
         TextBoxFont = _textBoxFont;
-        MistakeFont = new WinFormsShims.Font(
-            _textBoxFont.FontFamily,
-            _textBoxFont.Size,
-            WinFormsShims.FontStyle.Underline);
 
         _spelling = new Spelling
         {
@@ -208,10 +204,6 @@ public partial class EditNetSpell : GitModuleControl
     }
 
     public int LineCount() => GetLines().Length;
-
-    [Browsable(false)]
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public WinFormsShims.Font MistakeFont { get; set; }
 
     public int CurrentColumn
     {

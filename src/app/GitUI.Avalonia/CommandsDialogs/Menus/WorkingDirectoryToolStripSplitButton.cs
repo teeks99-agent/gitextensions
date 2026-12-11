@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using GitCommands;
 using GitCommands.UserRepositoryHistory;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.Platform.Host;
@@ -271,12 +272,12 @@ internal sealed class WorkingDirectoryToolStripSplitButton : IconSplitButton, IT
                 () => LocalRepositoryHistory.Manager.AddAsMostRecentAsync(path));
 
             List<RecentRepoInfo> pinnedRepos = [];
-            using GitExtensions.Shims.WinForms.Font measurementFont = new(button.FontFamily.Name, (float)(button.FontSize * 72 / 96),
-                (button.FontWeight >= Avalonia.Media.FontWeight.Bold ? GitExtensions.Shims.WinForms.FontStyle.Bold : GitExtensions.Shims.WinForms.FontStyle.Regular)
-                | (button.FontStyle == Avalonia.Media.FontStyle.Italic ? GitExtensions.Shims.WinForms.FontStyle.Italic : GitExtensions.Shims.WinForms.FontStyle.Regular));
+            FontDescription measurementFont = new(button.FontFamily.Name, (float)(button.FontSize * 72 / 96),
+                Bold: button.FontWeight >= Avalonia.Media.FontWeight.Bold,
+                Italic: button.FontStyle == Avalonia.Media.FontStyle.Italic);
             RecentRepoSplitter splitter = new()
             {
-                MeasureFont = measurementFont,
+                MeasureCaptionWidth = AvaloniaFontSettings.CreateWidthMeasurer(measurementFont),
             };
 
             splitter.SplitRecentRepos(recentRepositoryHistory, pinnedRepos, pinnedRepos);

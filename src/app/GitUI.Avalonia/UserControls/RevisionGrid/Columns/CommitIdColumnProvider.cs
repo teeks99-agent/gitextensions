@@ -4,10 +4,10 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Media;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI.Compat;
 using GitUIPluginInterfaces;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.UserControls.RevisionGrid.Columns;
 
@@ -37,7 +37,7 @@ internal sealed class CommitIdColumnProvider : ColumnProvider
 
     private int GetCharLengthForColumnWidth(double width)
     {
-        WinFormsShims.Font font = AppSettings.MonospaceFont;
+        FontDescription font = AppSettings.MonospaceFont;
         double renderScaling = WinFormsTextMeasurer.GetRenderScaling(_grid);
         string key = $"{font.Name}\0{font.Size}\0{font.Bold}\0{font.Italic}\0{renderScaling}";
         if (!_widthByLengthByFont.TryGetValue(key, out double[]? widthByLength))
@@ -117,7 +117,7 @@ internal sealed class CommitIdColumnProvider : ColumnProvider
     {
         try
         {
-            WinFormsShims.Font font = AppSettings.MonospaceFont;
+            FontDescription font = AppSettings.MonospaceFont;
             TextBlock probe = new()
             {
                 FontFamily = new FontFamily(font.Name),

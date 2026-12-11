@@ -5,10 +5,10 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitUI.Compat;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.CommandsDialogs.WorktreeDialog;
 
@@ -43,7 +43,7 @@ public partial class FormManageWorktree : GitExtensionsDialog
 
     private void WireControls()
     {
-        WinFormsShims.Font font = AppSettings.MonospaceFont;
+        FontDescription font = AppSettings.MonospaceFont;
         Worktrees.ItemTemplate = new FuncDataTemplate<GitWorktree>(
             (worktree, _) => CreateWorktreeRow(worktree, font),
             supportsRecycling: false);
@@ -67,7 +67,7 @@ public partial class FormManageWorktree : GitExtensionsDialog
         }
     }
 
-    private Control CreateWorktreeRow(GitWorktree? worktree, WinFormsShims.Font font)
+    private Control CreateWorktreeRow(GitWorktree? worktree, FontDescription font)
     {
         Grid row = new() { ColumnDefinitions = new ColumnDefinitions("2*,100,140,*") };
         if (worktree is null)

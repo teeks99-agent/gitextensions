@@ -11,6 +11,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitUI;
 using GitUI.Compat;
@@ -21,11 +22,9 @@ using NSubstitute;
 using ResourceManager;
 using SkiaSharp;
 using Color = Avalonia.Media.Color;
-using Font = GitExtensions.Shims.WinForms.Font;
 using FontStyle = Avalonia.Media.FontStyle;
 using Geometry = Avalonia.Media.Geometry;
 using Point = Avalonia.Point;
-using ShimFontStyle = GitExtensions.Shims.WinForms.FontStyle;
 using Size = Avalonia.Size;
 
 namespace GitExtensionsTests;
@@ -57,8 +56,7 @@ public sealed class RevisionGridRefPaintTests
         string shapeName, string caption, string family, float points, bool bold, bool italic)
     {
         using PaintScope scope = new();
-        Font font = new(family, points, (bold ? ShimFontStyle.Bold : ShimFontStyle.Regular)
-            | (italic ? ShimFontStyle.Italic : ShimFontStyle.Regular));
+        FontDescription font = new(family, points, Bold: bold, Italic: italic);
         AppSettings.Font = font;
         RefLabelShape shape = Enum.Parse<RefLabelShape>(shapeName);
         RevisionGridRefRenderer.RefLabelControl label = new(null, caption, BranchBrushKey,
@@ -223,7 +221,7 @@ public sealed class RevisionGridRefPaintTests
         fixture.First.IsHighlighted = true;
         Rect originalBounds = fixture.First.CapsuleBounds;
         using SKBitmap before = fixture.Capture("before-font");
-        Font font = new("Consolas", 18, ShimFontStyle.Bold | ShimFontStyle.Italic);
+        FontDescription font = new("Consolas", 18, Bold: true, Italic: true);
         AppSettings.Font = font;
         SetFont(fixture.First, font);
         SetFont(fixture.Second, font);
@@ -247,8 +245,7 @@ public sealed class RevisionGridRefPaintTests
     [TestCase("master", true)]
     public void RefLabelControl_should_fit_the_painted_caption_inside_its_clip_and_capsule(string caption, bool bold)
     {
-        using LabelFixture fixture = new(caption, new Font("Segoe UI", 9,
-            bold ? ShimFontStyle.Bold : ShimFontStyle.Regular));
+        using LabelFixture fixture = new(caption, new FontDescription("Segoe UI", 9, Bold: bold));
         RevisionGridRefRenderer.RefLabelControl label = fixture.Label;
         DrawingGroup drawing = new();
         using (DrawingContext context = drawing.Open())
@@ -271,8 +268,7 @@ public sealed class RevisionGridRefPaintTests
     public void Literal_trimming_should_change_at_the_source_width_boundary_without_expanding_the_source_text_allocation(
         string caption, string family, float points, bool bold, bool italic)
     {
-        Font font = new(family, points, (bold ? ShimFontStyle.Bold : ShimFontStyle.Regular)
-            | (italic ? ShimFontStyle.Italic : ShimFontStyle.Regular));
+        FontDescription font = new(family, points, Bold: bold, Italic: italic);
         using LabelFixture fixture = new(caption, font);
         RevisionGridRefRenderer.RefLabelControl label = fixture.Label;
         Size literal = MeasureLiteral(label);
@@ -319,7 +315,7 @@ public sealed class RevisionGridRefPaintTests
     [TestCase("&")]
     public void Prefix_parse_underallocation_should_ellipsis_the_literal_caption_without_replacing_its_source_bounds(string caption)
     {
-        using LabelFixture fixture = new(caption, new Font("Consolas", 9));
+        using LabelFixture fixture = new(caption, new FontDescription("Consolas", 9));
         RevisionGridRefRenderer.RefLabelControl label = fixture.Label;
         Size parsed = WinFormsTextMeasurer.MeasureTextRendererNoPadding(label, caption);
         Size literal = MeasureLiteral(label);
@@ -348,8 +344,7 @@ public sealed class RevisionGridRefPaintTests
     public void Finite_retained_label_should_keep_the_source_clip_and_ellipsis_only_its_insufficient_text_allocation(
         string family, float points, bool bold)
     {
-        using LabelFixture fixture = new("origin/main", new Font(family, points,
-            bold ? ShimFontStyle.Bold : ShimFontStyle.Regular));
+        using LabelFixture fixture = new("origin/main", new FontDescription(family, points, Bold: bold));
         RevisionGridRefRenderer.RefLabelControl label = fixture.Label;
         Size literal = MeasureLiteral(label);
         Size sourceTextSize = fixture.CachedTextSize;
@@ -375,7 +370,7 @@ public sealed class RevisionGridRefPaintTests
     [AvaloniaTest]
     public void Empty_literal_should_fit_zero_width_without_discarding_the_source_space_height()
     {
-        using LabelFixture fixture = new(string.Empty, new Font("Consolas", 9));
+        using LabelFixture fixture = new(string.Empty, new FontDescription("Consolas", 9));
         Size sourceTextSize = fixture.CachedTextSize;
         Rect sourceTextBounds = fixture.SourceTextBounds;
 
@@ -393,7 +388,7 @@ public sealed class RevisionGridRefPaintTests
     [AvaloniaTest]
     public void Live_highlight_caption_should_refresh_literal_trimming_metrics_and_restore_the_normal_caption_cache()
     {
-        using LabelFixture fixture = new("origin", new Font("Consolas", 9), highlightedCaption: "origin/main");
+        using LabelFixture fixture = new("origin", new FontDescription("Consolas", 9), highlightedCaption: "origin/main");
         RevisionGridRefRenderer.RefLabelControl label = fixture.Label;
         Size originalTextSize = fixture.CachedTextSize;
         Rect originalCapsule = label.CapsuleBounds;
@@ -423,13 +418,13 @@ public sealed class RevisionGridRefPaintTests
     [TestCase("origin/main")]
     public void Live_font_change_should_refresh_the_literal_width_boundary_without_using_stale_caption_metrics(string caption)
     {
-        using LabelFixture fixture = new(caption, new Font("Consolas", 9));
+        using LabelFixture fixture = new(caption, new FontDescription("Consolas", 9));
         RevisionGridRefRenderer.RefLabelControl label = fixture.Label;
         int previousFittingWidth = (int)Math.Ceiling(MeasureLiteral(label).Width);
         label.GetTextTrimming(previousFittingWidth).Should().Be(TextTrimming.None);
         fixture.SaveEvidence("before-font-" + caption.Replace('/', '-'));
 
-        Font font = new("Consolas", 18, ShimFontStyle.Bold | ShimFontStyle.Italic);
+        FontDescription font = new("Consolas", 18, Bold: true, Italic: true);
         AppSettings.Font = font;
         SetFont(label, font);
         fixture.Settle();
@@ -465,7 +460,7 @@ public sealed class RevisionGridRefPaintTests
             fixture.First.CapsuleBounds.Right - fixture.First.HitPointWidth + 1));
         fixture.SaveEvidence("multiline-caption", ("multiline", multiline));
 
-        Font font = new("Consolas", 18, ShimFontStyle.Bold | ShimFontStyle.Italic);
+        FontDescription font = new("Consolas", 18, Bold: true, Italic: true);
         AppSettings.Font = font;
         SetFont(fixture.First, font);
         SetFont(fixture.Second, font);
@@ -557,7 +552,7 @@ public sealed class RevisionGridRefPaintTests
         };
     }
 
-    private static void SetFont(RevisionGridRefRenderer.RefLabelControl label, Font font)
+    private static void SetFont(RevisionGridRefRenderer.RefLabelControl label, FontDescription font)
     {
         label.FontFamily = new FontFamily(font.Name);
         label.FontSize = AvaloniaFontSettings.ToDeviceIndependentPixels(font.Size);
@@ -615,12 +610,12 @@ public sealed class RevisionGridRefPaintTests
 
     private sealed class PaintScope : IDisposable
     {
-        private readonly Font _font = AppSettings.Font;
+        private readonly FontDescription _font = AppSettings.Font;
         private readonly Dictionary<string, (bool Present, object? Value)> _originalResources = [];
 
         public PaintScope()
         {
-            AppSettings.Font = new Font("Segoe UI", 9);
+            AppSettings.Font = new FontDescription("Segoe UI", 9);
             foreach (string key in new[] { BranchBrushKey, RemoteBrushKey, WindowBrushKey })
             {
                 bool present = Application.Current!.Resources.ContainsKey(key);
@@ -654,7 +649,7 @@ public sealed class RevisionGridRefPaintTests
     {
         private readonly PaintScope _scope = new();
 
-        public LabelFixture(string caption, Font font, string? highlightedCaption = null)
+        public LabelFixture(string caption, FontDescription font, string? highlightedCaption = null)
         {
             AppSettings.Font = font;
             Label = new(null, caption, BranchBrushKey, RefLabelIcon.None, RefLabelShape.Rect,
@@ -764,9 +759,9 @@ public sealed class RevisionGridRefPaintTests
                 fill: true, showHeadIndicator: false);
             if (contrastingFonts)
             {
-                AppSettings.Font = new Font("Segoe UI", 11);
+                AppSettings.Font = new FontDescription("Segoe UI", 11);
                 SetFont(First, AppSettings.Font);
-                SetFont(Second, new Font("Segoe UI", 9));
+                SetFont(Second, new FontDescription("Segoe UI", 9));
             }
             else
             {

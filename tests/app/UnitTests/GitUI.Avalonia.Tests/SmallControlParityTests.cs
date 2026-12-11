@@ -22,11 +22,11 @@ public sealed class SmallControlParityTests
     [AvaloniaTest]
     public void Interactive_action_buttons_should_fit_enlarged_fonts_and_long_captions()
     {
-        GitExtensions.Shims.WinForms.Font originalFont = AppSettings.Font;
+        FontDescription originalFont = AppSettings.Font;
         Window? window = null;
         try
         {
-            AppSettings.Font = new GitExtensions.Shims.WinForms.Font("Arial", 18);
+            AppSettings.Font = new FontDescription("Arial", 18);
             InteractiveGitActionControl control = new();
             InteractiveGitActionControl.TestAccessor accessor = control.GetTestAccessor();
             accessor.SetGitAction(InteractiveGitActionControl.GitAction.Merge, conflicts: false);

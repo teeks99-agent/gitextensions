@@ -58,7 +58,7 @@ public sealed class ConsoleAndOutputTests
     private bool _originalShowConsoleTab;
     private bool _originalShowOutputHistoryAsTab;
     private string? _originalSerializedHotkeys;
-    private WinFormsShims.Font? _originalConsoleFont;
+    private FontDescription? _originalConsoleFont;
 
     [SetUp]
     public void SetUp()
@@ -116,8 +116,8 @@ public sealed class ConsoleAndOutputTests
     [AvaloniaTest]
     public void CreateCommandController_should_use_the_monospace_font_for_redirected_process_output()
     {
-        AppSettings.MonospaceFont = new WinFormsShims.Font("Courier New", 14, WinFormsShims.FontStyle.Bold);
-        AppSettings.ConEmuConsoleFont = new WinFormsShims.Font("Consolas", 10, WinFormsShims.FontStyle.Italic);
+        AppSettings.MonospaceFont = new FontDescription("Courier New", 14, Bold: true);
+        AppSettings.ConEmuConsoleFont = new FontDescription("Consolas", 10, Italic: true);
         IConsoleCommandRunner runner = PlainTextConsoleEmulatorsRegistry.Instance.CreateCommandController();
         using (runner.Should().BeAssignableTo<IDisposable>().Which)
         {
@@ -133,10 +133,11 @@ public sealed class ConsoleAndOutputTests
     [AvaloniaTest]
     public async Task Plain_text_console_should_run_the_platform_shell_and_accept_input()
     {
-        AppSettings.ConEmuConsoleFont = new WinFormsShims.Font(
+        AppSettings.ConEmuConsoleFont = new FontDescription(
             "Courier New",
             13,
-            WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
+            Bold: true,
+            Italic: true);
         using ServiceContainer serviceContainer = CreateServiceContainer();
         IConsoleEmulatorsRegistry registry = serviceContainer.GetRequiredService<IConsoleEmulatorsRegistry>();
         AppSettings.ConsoleEmulatorName.Value = "PlainText";
@@ -598,8 +599,7 @@ public sealed class ConsoleAndOutputTests
     {
         AppSettings.ConsoleEmulatorName.Value = "Mintty";
         AppSettings.ConEmuStyle.Value = "<Solarized Light>";
-        AppSettings.ConEmuConsoleFont = new WinFormsShims.Font("Courier New", 13,
-            WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
+        AppSettings.ConEmuConsoleFont = new FontDescription("Courier New", 13, Bold: true, Italic: true);
         using ServiceContainer services = CreateServiceContainer();
         IConsoleShellRunner shell = services.GetRequiredService<IConsoleEmulatorsRegistry>().CreateShellRunner()
             ?? throw new InvalidOperationException("The platform shell was not available.");
@@ -916,10 +916,11 @@ public sealed class ConsoleAndOutputTests
     {
         AppSettings.UseConsoleEmulatorForCommands.Value = false;
         AppSettings.ConEmuConsoleFont = null;
-        AppSettings.MonospaceFont = new WinFormsShims.Font(
+        AppSettings.MonospaceFont = new FontDescription(
             "Courier New",
             17,
-            WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
+            Bold: true,
+            Italic: true);
         using ServiceContainer serviceContainer = CreateServiceContainer();
         IConsoleEmulatorsRegistry registry = serviceContainer.GetRequiredService<IConsoleEmulatorsRegistry>();
         IConsoleCommandRunner runner = registry.CreateCommandController();
@@ -1256,15 +1257,16 @@ public sealed class ConsoleAndOutputTests
     [AvaloniaTest]
     public void Output_history_should_use_the_configured_fixed_width_font()
     {
-        WinFormsShims.Font fixedWidth = AppSettings.FixedWidthFont;
-        WinFormsShims.Font monospace = AppSettings.MonospaceFont;
+        FontDescription fixedWidth = AppSettings.FixedWidthFont;
+        FontDescription monospace = AppSettings.MonospaceFont;
         try
         {
-            AppSettings.FixedWidthFont = new WinFormsShims.Font(
+            AppSettings.FixedWidthFont = new FontDescription(
                 "Courier New",
                 16,
-                WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
-            AppSettings.MonospaceFont = new WinFormsShims.Font("Cascadia Mono", 10);
+                Bold: true,
+                Italic: true);
+            AppSettings.MonospaceFont = new FontDescription("Cascadia Mono", 10);
             OutputHistoryControl control = new();
 
             control.TextBox.FontFamily.Name.Should().Be("Courier New");

@@ -12,6 +12,7 @@ using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.ParityCapture;
 using GitUI;
@@ -23,7 +24,6 @@ using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
 using SkiaSharp;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -153,16 +153,16 @@ public sealed class CommitInfoParentLayoutTests
             GetLayout(accessor.CommitMessage).TextLines.Should().HaveCount(wideRows);
             accessor.CommitMessageHeight.Should().Be(wideHeight);
 
-            AppSettings.CommitFont = new WinFormsShims.Font(family, points * 2);
-            AppSettings.Font = new WinFormsShims.Font(family, points * 2);
+            AppSettings.CommitFont = new FontDescription(family, points * 2);
+            AppSettings.Font = new FontDescription(family, points * 2);
             AvaloniaFontSettings.ApplyAppSettings();
             RunLayout(window);
             AssertParentLayout(control);
             accessor.CommitMessageHeight.Should().BeGreaterThan(wideHeight);
             AssertSelection(accessor.CommitMessage);
 
-            AppSettings.CommitFont = new WinFormsShims.Font(family, points);
-            AppSettings.Font = new WinFormsShims.Font(family, points);
+            AppSettings.CommitFont = new FontDescription(family, points);
+            AppSettings.Font = new FontDescription(family, points);
             AvaloniaFontSettings.ApplyAppSettings();
             RunLayout(window);
             AssertParentLayout(control);
@@ -672,13 +672,13 @@ public sealed class CommitInfoParentLayoutTests
 
     private static void WithConfiguredFonts(string family, int points, Action<CommitInfo, Window> verify)
     {
-        WinFormsShims.Font previousUiFont = AppSettings.Font;
-        WinFormsShims.Font previousCommitFont = AppSettings.CommitFont;
+        FontDescription previousUiFont = AppSettings.Font;
+        FontDescription previousCommitFont = AppSettings.CommitFont;
         Window? window = null;
         try
         {
-            AppSettings.Font = new WinFormsShims.Font(family, points);
-            AppSettings.CommitFont = new WinFormsShims.Font(family, points);
+            AppSettings.Font = new FontDescription(family, points);
+            AppSettings.CommitFont = new FontDescription(family, points);
             AvaloniaFontSettings.ApplyAppSettings();
             using CommitInfoTestSupport.UiContextScope uiContext = new();
             CommitInfo control = new();

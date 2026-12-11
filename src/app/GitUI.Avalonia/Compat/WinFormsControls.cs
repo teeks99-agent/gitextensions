@@ -3,6 +3,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform;
 
 namespace GitUI.Compat.WinFormsControls;
@@ -707,9 +708,9 @@ public class ToolStripDropDownItem : MenuItem
     /// <summary>
     ///  Gets the effective menu font in the source API's point units.
     /// </summary>
-    public GitExtensions.Shims.WinForms.Font Font => new(FontFamily.Name, (float)(FontSize * 72 / 96),
-        (FontWeight >= FontWeight.Bold ? GitExtensions.Shims.WinForms.FontStyle.Bold : GitExtensions.Shims.WinForms.FontStyle.Regular)
-        | (FontStyle == FontStyle.Italic ? GitExtensions.Shims.WinForms.FontStyle.Italic : GitExtensions.Shims.WinForms.FontStyle.Regular));
+    public FontDescription Font => new(FontFamily.Name, (float)(FontSize * 72 / 96),
+        Bold: FontWeight >= FontWeight.Bold,
+        Italic: FontStyle == FontStyle.Italic);
 
     // Avalonia's native popup owns item layout and mnemonic dispatch, unlike the generic menu.
     internal virtual bool UseSourceMnemonicRouting { get; set; }

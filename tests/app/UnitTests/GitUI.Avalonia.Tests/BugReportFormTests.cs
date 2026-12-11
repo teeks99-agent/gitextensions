@@ -8,6 +8,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using BugReporter;
+using GitCommands;
 using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Translations;
 using GitUI;
@@ -86,8 +87,7 @@ public sealed class BugReportFormTests
             .Select(name => typeof(UserEnvironmentInformation).GetField(name, BindingFlags.Static | BindingFlags.NonPublic)
                 ?? throw new InvalidOperationException($"Environment field {name} is missing."))
             .ToDictionary(field => field, field => field.GetValue(null));
-        var oldDefaultFont = WinFormsShims.SystemFonts.DefaultFont;
-        var oldMessageFont = WinFormsShims.SystemFonts.MessageBoxFont;
+        var oldDefaultFont = AppSettings.DefaultFont;
         var oldPresenter = GitExtensionsTests.BugReportTestSupport.TaskDialogPresenter;
         var oldEnvironment = GitExtensionsTests.BugReportTestSupport.EnvironmentInformationProvider;
         var oldExit = GitExtensionsTests.BugReportTestSupport.ExitApplication;
@@ -287,8 +287,7 @@ public sealed class BugReportFormTests
                 field.SetValue(null, value);
             }
 
-            WinFormsShims.SystemFonts.DefaultFont = oldDefaultFont;
-            WinFormsShims.SystemFonts.MessageBoxFont = oldMessageFont;
+            AppSettings.DefaultFont = oldDefaultFont;
             settings.Dispose();
             AvaloniaThemeSettings.ApplyAppSettings();
             AvaloniaFontSettings.ApplyAppSettings();

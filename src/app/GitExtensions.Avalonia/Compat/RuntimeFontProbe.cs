@@ -8,8 +8,8 @@ using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Platform;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensions.Compat;
 
@@ -110,18 +110,15 @@ internal sealed class RuntimeFontProbe
             Environment.GetEnvironmentVariable, StringComparer.Ordinal);
 
         return new FontReport(1, "captured", "postScreenshot", fontManager.DefaultFontFamily.Name,
-            uiFont, commitFont, CaptureRequestedFont("systemDefault", WinFormsShims.SystemFonts.DefaultFont),
-            CaptureRequestedFont("messageBox", WinFormsShims.SystemFonts.MessageBoxFont), environment,
+            uiFont, commitFont, CaptureRequestedFont("systemDefault", AppSettings.DefaultFont),
+            CaptureRequestedFont("messageBox", AppSettings.DefaultFont), environment,
             actualText, roles, faces);
     }
 
-    internal static RequestedFont CaptureRequestedFont(string role, WinFormsShims.Font? font)
+    internal static RequestedFont CaptureRequestedFont(string role, FontDescription? font)
         => font is null ? new(role, null, null, null) : new(role, font.Name, font.Size,
-            string.Join(", ", new[]
-            {
-                (WinFormsShims.FontStyle.Bold, "Bold"), (WinFormsShims.FontStyle.Italic, "Italic"),
-                (WinFormsShims.FontStyle.Underline, "Underline"), (WinFormsShims.FontStyle.Strikeout, "Strikeout"),
-            }.Where(flag => font.Style.HasFlag(flag.Item1)).Select(flag => flag.Item2).DefaultIfEmpty("Regular")));
+            string.Join(", ", new[] { (font.Bold, "Bold"), (font.Italic, "Italic") }
+                .Where(flag => flag.Item1).Select(flag => flag.Item2).DefaultIfEmpty("Regular")));
 
     private static ActualText CaptureActualText(TextBlock block, Dictionary<GlyphTypeface, FontData> fontData)
     {

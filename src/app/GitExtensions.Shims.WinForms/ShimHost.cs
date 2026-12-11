@@ -73,26 +73,4 @@ public static class ShimHost
         get => _osShell ?? throw new InvalidOperationException($"No {nameof(IOsShell)} has been installed. The application must assign {nameof(ShimHost)}.{nameof(OsShell)} at startup.");
         set => _osShell = value;
     }
-
-    /// <summary>
-    ///  Gets or sets the text-measurement service behind <see cref="TextRenderer"/>.
-    ///  The default is a documented approximation (average character width) so that headless
-    ///  code paths work without a UI; the application installs real text shaping at startup.
-    /// </summary>
-    public static ITextMeasurer TextMeasurer { get; set; } = new ApproximateTextMeasurer();
-
-    private sealed class ApproximateTextMeasurer : ITextMeasurer
-    {
-        // Rough average glyph-width-to-em ratio for proportional UI fonts; only used until
-        // the application installs a real measurer, and only for non-critical layout hints.
-        private const float AverageGlyphWidthFactor = 0.6f;
-
-        public Size MeasureText(string? text, Font? font)
-        {
-            float fontSize = font?.Size ?? 9F;
-            int width = (int)Math.Ceiling((text?.Length ?? 0) * fontSize * AverageGlyphWidthFactor);
-            int height = (int)Math.Ceiling(fontSize * 4 / 3);
-            return new Size(width, height);
-        }
-    }
 }

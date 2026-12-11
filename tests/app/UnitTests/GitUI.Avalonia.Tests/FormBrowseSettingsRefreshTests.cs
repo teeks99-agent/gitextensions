@@ -210,7 +210,7 @@ public sealed class FormBrowseSettingsRefreshTests
     {
         AppSettings.ShowAvailableDiffTools.Value = false;
         string fontFamily = AppSettings.Font.Name;
-        AppSettings.Font = new WinFormsShims.Font(fontFamily, 9);
+        AppSettings.Font = new FontDescription(fontFamily, 9);
         using BrowseFixture fixture = new(validRepository: false);
         FieldInfo dashboardField = typeof(FormBrowse).GetField("_dashboard", BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new AssertionException("The existing Browse Dashboard owner must exist.");
@@ -226,7 +226,7 @@ public sealed class FormBrowseSettingsRefreshTests
         before.FontWeight.Should().Be(FontWeight.Normal);
         before.FontStyle.Should().Be(FontStyle.Normal);
 
-        AppSettings.Font = new WinFormsShims.Font(fontFamily, 13, WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
+        AppSettings.Font = new FontDescription(fontFamily, 13, Bold: true, Italic: true);
         fixture.ApplyChangedSettings();
 
         dashboardField.GetValue(fixture.Form).Should().BeSameAs(dashboard);

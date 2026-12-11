@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Translations.Xliff;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
@@ -10,7 +11,7 @@ namespace GitUI.Compat;
 [LocalizableProperties]
 public sealed class FontDialog
 {
-    public WinFormsShims.Font Font { get; set; } = new(FontManager.Current.DefaultFontFamily.Name, 9);
+    public FontDescription Font { get; set; } = new(FontManager.Current.DefaultFontFamily.Name, 9);
 
     public bool FixedPitchOnly { get; set; }
 

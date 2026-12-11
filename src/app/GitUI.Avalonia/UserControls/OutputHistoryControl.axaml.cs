@@ -1,8 +1,8 @@
 ﻿using Avalonia.Media;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitUI.Compat;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.UserControls;
 
@@ -14,7 +14,7 @@ internal sealed partial class OutputHistoryControl : GitExtensionsControl
         Name = nameof(OutputHistoryControl);
 
         // AvaloniaEdit exposes the fixed-width font through separate native properties.
-        WinFormsShims.Font font = AppSettings.FixedWidthFont;
+        FontDescription font = AppSettings.FixedWidthFont;
         TextBox.FontFamily = AvaloniaFontSettings.GetMonospaceFontFamily(font.Name);
         TextBox.FontSize = AvaloniaFontSettings.ToDeviceIndependentPixels(font.Size);
         TextBox.FontStyle = font.Italic ? FontStyle.Italic : FontStyle.Normal;

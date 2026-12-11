@@ -5,11 +5,11 @@ using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitUI;
 using GitUI.CommitInfo;
 using GitUI.Compat;
 using Microsoft.VisualStudio.Threading;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -36,16 +36,16 @@ public sealed class CommitInfoBodyFontTests
     [TestCase("Consolas", 22, 34)]
     public void CommitInfo_body_and_refs_should_measure_configured_font_and_final_paragraph(string family, int points, int nativeLineHeight)
     {
-        WinFormsShims.Font previousUiFont = AppSettings.Font;
-        WinFormsShims.Font previousCommitFont = AppSettings.CommitFont;
+        FontDescription previousUiFont = AppSettings.Font;
+        FontDescription previousCommitFont = AppSettings.CommitFont;
         Window? window = null;
         try
         {
             // The real CommitInfo controls keep AXAML dynamic font resources. Publish
             // configured settings before attachment rather than overwriting a pending
             // resource binding with a direct property value that attachment replaces.
-            AppSettings.Font = new WinFormsShims.Font(family, points);
-            AppSettings.CommitFont = new WinFormsShims.Font(family, points);
+            AppSettings.Font = new FontDescription(family, points);
+            AppSettings.CommitFont = new FontDescription(family, points);
             AvaloniaFontSettings.ApplyAppSettings();
             using CommitInfoTestSupport.UiContextScope uiContext = new();
             CommitInfo control = new();
@@ -182,13 +182,13 @@ public sealed class CommitInfoBodyFontTests
     [AvaloniaTest]
     public void CommitInfo_body_font_should_follow_CommitFont_and_refs_should_follow_UIFont_without_changing_header_width_mode()
     {
-        WinFormsShims.Font previousUiFont = AppSettings.Font;
-        WinFormsShims.Font previousCommitFont = AppSettings.CommitFont;
+        FontDescription previousUiFont = AppSettings.Font;
+        FontDescription previousCommitFont = AppSettings.CommitFont;
         Window? window = null;
         try
         {
-            AppSettings.Font = new WinFormsShims.Font("Segoe UI", 11);
-            AppSettings.CommitFont = new WinFormsShims.Font("Consolas", 18);
+            AppSettings.Font = new FontDescription("Segoe UI", 11);
+            AppSettings.CommitFont = new FontDescription("Consolas", 18);
             AvaloniaFontSettings.ApplyAppSettings();
             using CommitInfoTestSupport.UiContextScope uiContext = new();
             CommitInfo control = new();
@@ -215,8 +215,8 @@ public sealed class CommitInfoBodyFontTests
             double headerMinWidth = header.MinWidth;
             header.Width.Should().Be(headerMinWidth);
 
-            AppSettings.Font = new WinFormsShims.Font("Consolas", 22);
-            AppSettings.CommitFont = new WinFormsShims.Font("Segoe UI", 9);
+            AppSettings.Font = new FontDescription("Consolas", 22);
+            AppSettings.CommitFont = new FontDescription("Segoe UI", 9);
             AvaloniaFontSettings.ApplyAppSettings();
             RunLayout(window);
             control.FontFamily.Name.Should().Be("Consolas");

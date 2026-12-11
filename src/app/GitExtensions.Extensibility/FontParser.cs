@@ -6,14 +6,14 @@ public static class FontParser
 {
     private const string InvariantCultureId = "_IC_";
 
-    public static string AsString(this Font value)
+    public static string AsString(this FontDescription value)
     {
         ArgumentNullException.ThrowIfNull(value);
         return string.Format(CultureInfo.InvariantCulture,
-            "{0};{1};{2};{3};{4}", value.FontFamily.Name, value.Size, InvariantCultureId, value.Bold ? 1 : 0, value.Italic ? 1 : 0);
+            "{0};{1};{2};{3};{4}", value.Name, value.Size, InvariantCultureId, value.Bold ? 1 : 0, value.Italic ? 1 : 0);
     }
 
-    public static Font Parse(this string? value, Font defaultValue)
+    public static FontDescription Parse(this string? value, FontDescription defaultValue)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -39,10 +39,11 @@ public static class FontParser
                 fontSize = fontSize.Replace(".", CultureInfo.InvariantCulture.NumberFormat.NumberDecimalSeparator);
             }
 
-            FontStyle fontStyle = parts.Length > 3 && parts[3] == "1" ? FontStyle.Bold : FontStyle.Regular;
-            fontStyle |= parts.Length > 4 && parts[4] == "1" ? FontStyle.Italic : FontStyle.Regular;
-
-            return new Font(parts[0], float.Parse(fontSize, CultureInfo.InvariantCulture), fontStyle);
+            return new FontDescription(
+                parts[0],
+                float.Parse(fontSize, CultureInfo.InvariantCulture),
+                Bold: parts.Length > 3 && parts[3] == "1",
+                Italic: parts.Length > 4 && parts[4] == "1");
         }
         catch
         {

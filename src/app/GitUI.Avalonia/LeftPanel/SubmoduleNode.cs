@@ -11,7 +11,6 @@ using GitUI.Compat;
 using GitUI.Properties;
 using GitUIPluginInterfaces;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.LeftPanel;
 
@@ -129,8 +128,8 @@ internal sealed class SubmoduleNode : Node
         ApplyStatus(); // Note that status is applied also after the tree is created, when status is applied
     }
 
-    protected override WinFormsShims.FontStyle GetFontStyle()
-        => base.GetFontStyle() | (IsCurrent ? WinFormsShims.FontStyle.Bold : WinFormsShims.FontStyle.Regular);
+    protected override NodeTextStyle GetFontStyle()
+        => base.GetFontStyle() | (IsCurrent ? NodeTextStyle.Bold : NodeTextStyle.Regular);
 
     private void ApplyStatus()
     {

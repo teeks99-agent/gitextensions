@@ -21,6 +21,5 @@ public static class ShimServices
         ShimHost.Clipboard = new AvaloniaClipboard(desktop);
         ShimHost.FolderPicker = new AvaloniaFolderPicker(desktop);
         ShimHost.OsShell = new AvaloniaOsShell(desktop, portal, isLinux);
-        ShimHost.TextMeasurer = new AvaloniaTextMeasurer();
     }
 }

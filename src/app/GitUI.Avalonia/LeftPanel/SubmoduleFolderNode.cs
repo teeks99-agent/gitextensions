@@ -1,6 +1,5 @@
 ﻿using GitUI.Compat;
 using GitUI.Properties;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.LeftPanel;
 
@@ -33,9 +32,9 @@ internal sealed class SubmoduleFolderNode(Tree tree, string name) : Node(tree)
         }
     }
 
-    protected override WinFormsShims.FontStyle GetFontStyle()
+    protected override NodeTextStyle GetFontStyle()
     {
-        return base.GetFontStyle() | WinFormsShims.FontStyle.Italic;
+        return base.GetFontStyle() | NodeTextStyle.Italic;
     }
 
     internal TestAccessor GetTestAccessor() => new(this);

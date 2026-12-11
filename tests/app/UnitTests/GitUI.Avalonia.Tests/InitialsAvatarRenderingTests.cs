@@ -5,11 +5,10 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitUI.Avatars;
 using GitUI.Compat;
 using SkiaSharp;
-using Font = GitExtensions.Shims.WinForms.Font;
-using ShimFontStyle = GitExtensions.Shims.WinForms.FontStyle;
 using Size = Avalonia.Size;
 
 namespace GitExtensionsTests;
@@ -47,11 +46,11 @@ public sealed class InitialsAvatarRenderingTests
     public async Task Initials_should_render_the_source_float_scale_and_offsets_at_the_requested_bitmap_size(
         string family, string name, string initials, int imageSize)
     {
-        Font previousFont = AppSettings.Font;
+        FontDescription previousFont = AppSettings.Font;
         string previousPalette = AppSettings.AvatarAuthorInitialsPalette;
         try
         {
-            AppSettings.Font = new Font(family, 9, ShimFontStyle.Bold | ShimFontStyle.Italic);
+            AppSettings.Font = new FontDescription(family, 9, Bold: true, Italic: true);
             AppSettings.AvatarAuthorInitialsPalette.Value = "OrangeRed";
             AppSettings.AvatarAuthorInitialsLuminanceThreshold.Should().Be(0.5f);
             InitialsAvatarProvider provider = new();
@@ -111,7 +110,8 @@ public sealed class InitialsAvatarRenderingTests
                 initials,
                 imageSize,
                 estimationPoints = EstimationPoints,
-                requestedStyle = AppSettings.Font.Style.ToString(),
+                requestedBold = AppSettings.Font.Bold,
+                requestedItalic = AppSettings.Font.Italic,
                 measurementApi = native ? "bitmapGdiPlusClearTypeGridFit" : "actualResolvedPortableTypeface",
                 estimated = new { Width = estimatedWidth, Height = estimatedHeight },
                 squareSize,
@@ -178,21 +178,21 @@ public sealed class InitialsAvatarRenderingTests
     [AvaloniaTest]
     public async Task Initials_should_remeasure_a_changed_font_family_but_not_inherit_configured_size_or_emphasis()
     {
-        Font previousFont = AppSettings.Font;
+        FontDescription previousFont = AppSettings.Font;
         string previousPalette = AppSettings.AvatarAuthorInitialsPalette;
         try
         {
             AppSettings.AvatarAuthorInitialsPalette.Value = "OrangeRed";
-            AppSettings.Font = new Font("Segoe UI", 9);
+            AppSettings.Font = new FontDescription("Segoe UI", 9);
             InitialsAvatarProvider provider = new();
             byte[] initial = await provider.GetAvatarAsync(Email, "Nikola Begovic", 22)
                 ?? throw new AssertionException("The initial local avatar must render.");
-            AppSettings.Font = new Font("Segoe UI", 22, ShimFontStyle.Bold | ShimFontStyle.Italic);
+            AppSettings.Font = new FontDescription("Segoe UI", 22, Bold: true, Italic: true);
             provider.UpdateFontsSettings();
             byte[] emphasized = await provider.GetAvatarAsync(Email, "Nikola Begovic", 22)
                 ?? throw new AssertionException("The same configured family must render.");
             emphasized.Should().Equal(initial, "the source estimation font remains regular 20pt independently of configured form size/style");
-            AppSettings.Font = new Font("Consolas", 11);
+            AppSettings.Font = new FontDescription("Consolas", 11);
             provider.UpdateFontsSettings();
             byte[] changed = await provider.GetAvatarAsync(Email, "Nikola Begovic", 22)
                 ?? throw new AssertionException("The updated configured family must render.");

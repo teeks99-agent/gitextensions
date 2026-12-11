@@ -1868,17 +1868,17 @@ public sealed class SettingsDialogTests
     [AvaloniaTest]
     public void Appearance_font_settings_should_roundtrip_fonts_and_end_of_line_marker_style()
     {
-        WinFormsShims.Font originalDiffFont = AppSettings.FixedWidthFont;
-        WinFormsShims.Font originalApplicationFont = AppSettings.Font;
-        WinFormsShims.Font originalCommitFont = AppSettings.CommitFont;
-        WinFormsShims.Font originalMonospaceFont = AppSettings.MonospaceFont;
+        FontDescription originalDiffFont = AppSettings.FixedWidthFont;
+        FontDescription originalApplicationFont = AppSettings.Font;
+        FontDescription originalCommitFont = AppSettings.CommitFont;
+        FontDescription originalMonospaceFont = AppSettings.MonospaceFont;
         bool originalShowEolMarkerAsGlyph = AppSettings.ShowEolMarkerAsGlyph;
         try
         {
-            AppSettings.FixedWidthFont = new WinFormsShims.Font("Consolas", 10, WinFormsShims.FontStyle.Bold);
-            AppSettings.Font = new WinFormsShims.Font("Segoe UI", 9);
-            AppSettings.CommitFont = new WinFormsShims.Font("Arial", 11, WinFormsShims.FontStyle.Italic);
-            AppSettings.MonospaceFont = new WinFormsShims.Font("Courier New", 12);
+            AppSettings.FixedWidthFont = new FontDescription("Consolas", 10, Bold: true);
+            AppSettings.Font = new FontDescription("Segoe UI", 9);
+            AppSettings.CommitFont = new FontDescription("Arial", 11, Italic: true);
+            AppSettings.MonospaceFont = new FontDescription("Courier New", 12);
             AppSettings.ShowEolMarkerAsGlyph.Value = true;
 
             AppearanceFontsSettingsPage page = new();
@@ -1893,29 +1893,18 @@ public sealed class SettingsDialogTests
             accessor.ShowEolMarkerAsGlyph.IsChecked.Should().BeTrue();
             accessor.DiffDialogFixedPitchOnly.Should().BeTrue();
 
-            WinFormsShims.Font savedDiff = new("Cascadia Mono", 13, WinFormsShims.FontStyle.Italic);
-            WinFormsShims.Font savedApplication = new("Tahoma", 10, WinFormsShims.FontStyle.Bold);
-            WinFormsShims.Font savedCommit = new("Verdana", 14);
-            WinFormsShims.Font savedMonospace = new(
-                "Lucida Console",
-                15,
-                WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
+            FontDescription savedDiff = new("Cascadia Mono", 13, Italic: true);
+            FontDescription savedApplication = new("Tahoma", 10, Bold: true);
+            FontDescription savedCommit = new("Verdana", 14);
+            FontDescription savedMonospace = new("Lucida Console", 15, Bold: true, Italic: true);
             accessor.SetFonts(savedDiff, savedApplication, savedCommit, savedMonospace);
             accessor.ShowEolMarkerAsGlyph.IsChecked = false;
             page.SaveSettings();
 
-            AppSettings.FixedWidthFont.Name.Should().Be(savedDiff.Name);
-            AppSettings.FixedWidthFont.Size.Should().Be(savedDiff.Size);
-            AppSettings.FixedWidthFont.Style.Should().Be(savedDiff.Style);
-            AppSettings.Font.Name.Should().Be(savedApplication.Name);
-            AppSettings.Font.Size.Should().Be(savedApplication.Size);
-            AppSettings.Font.Style.Should().Be(savedApplication.Style);
-            AppSettings.CommitFont.Name.Should().Be(savedCommit.Name);
-            AppSettings.CommitFont.Size.Should().Be(savedCommit.Size);
-            AppSettings.CommitFont.Style.Should().Be(savedCommit.Style);
-            AppSettings.MonospaceFont.Name.Should().Be(savedMonospace.Name);
-            AppSettings.MonospaceFont.Size.Should().Be(savedMonospace.Size);
-            AppSettings.MonospaceFont.Style.Should().Be(savedMonospace.Style);
+            AppSettings.FixedWidthFont.Should().Be(savedDiff);
+            AppSettings.Font.Should().Be(savedApplication);
+            AppSettings.CommitFont.Should().Be(savedCommit);
+            AppSettings.MonospaceFont.Should().Be(savedMonospace);
             AppSettings.ShowEolMarkerAsGlyph.Value.Should().BeFalse();
         }
         finally
@@ -1951,7 +1940,7 @@ public sealed class SettingsDialogTests
     [AvaloniaTest]
     public void Font_dialog_should_build_the_selected_font_and_refresh_its_preview()
     {
-        WinFormsShims.Font original = new("Arial", 9);
+        FontDescription original = new("Arial", 9);
         FontDialogWindow dialog = new(original, fixedPitchOnly: false);
         FontDialogWindow.TestAccessor accessor = dialog.GetTestAccessor();
 
@@ -1961,10 +1950,7 @@ public sealed class SettingsDialogTests
         accessor.Italic.IsChecked = true;
         accessor.Accept();
 
-        dialog.SelectedFont.Name.Should().Be("Courier New");
-        dialog.SelectedFont.Size.Should().Be(13.5F);
-        dialog.SelectedFont.Style.Should().Be(
-            WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
+        dialog.SelectedFont.Should().Be(new FontDescription("Courier New", 13.5F, Bold: true, Italic: true));
         accessor.Preview.FontFamily.Name.Should().Be("Courier New");
         accessor.Preview.FontWeight.Should().Be(FontWeight.Bold);
         accessor.Preview.FontStyle.Should().Be(FontStyle.Italic);
@@ -2020,7 +2006,7 @@ public sealed class SettingsDialogTests
     {
         string originalEmulator = AppSettings.ConsoleEmulatorName.Value;
         string originalStyle = AppSettings.ConEmuStyle.Value;
-        WinFormsShims.Font? originalFont = AppSettings.ConEmuConsoleFont;
+        FontDescription? originalFont = AppSettings.ConEmuConsoleFont;
         try
         {
             IConsoleEmulator plainText = CreateConsoleEmulator("PlainText", "Plain text", []);
@@ -2032,10 +2018,10 @@ public sealed class SettingsDialogTests
 
             AppSettings.ConsoleEmulatorName.Value = "themed";
             AppSettings.ConEmuStyle.Value = "dark";
-            AppSettings.ConEmuConsoleFont = new WinFormsShims.Font(
+            AppSettings.ConEmuConsoleFont = new FontDescription(
                 "Courier New",
                 11,
-                WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
+                Bold: true, Italic: true);
 
             ConsoleStyleSettingsPage page = new(serviceProvider);
             page.LoadSettings();
@@ -2056,7 +2042,7 @@ public sealed class SettingsDialogTests
             consoleStyle.Items.Cast<string>().Should().Equal("Default");
             consoleStyle.SelectedIndex.Should().Be(0);
             consoleStyle.IsEnabled.Should().BeFalse();
-            WinFormsShims.Font savedFont = new("Cascadia Mono", 13.5F, WinFormsShims.FontStyle.Bold);
+            FontDescription savedFont = new("Cascadia Mono", 13.5F, Bold: true);
             AppSettings.ConEmuConsoleFont = savedFont;
             page.LoadSettings();
             consoleEmulator.SelectedItem = plainText;
@@ -2064,10 +2050,7 @@ public sealed class SettingsDialogTests
 
             AppSettings.ConsoleEmulatorName.Value.Should().Be("PlainText");
             AppSettings.ConEmuStyle.Value.Should().Be("Default");
-            AppSettings.ConEmuConsoleFont.Should().NotBeNull();
-            AppSettings.ConEmuConsoleFont!.Name.Should().Be(savedFont.Name);
-            AppSettings.ConEmuConsoleFont.Size.Should().Be(savedFont.Size);
-            AppSettings.ConEmuConsoleFont.Style.Should().Be(savedFont.Style);
+            AppSettings.ConEmuConsoleFont.Should().Be(savedFont);
 
             consoleFontReset.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             consoleFont.Content.Should().Be("Console Default");

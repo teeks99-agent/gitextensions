@@ -1,7 +1,7 @@
 using GitCommands.Settings;
+using GitExtensions.Extensibility;
 using GitUI.ConsoleEmulation.Embedded;
 using GitUI.ConsoleEmulation.PlainText;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.ConsoleEmulation;
 
@@ -10,7 +10,7 @@ internal sealed class ConsoleEmulatorsRegistry(
     ISetting<bool> useConsoleEmulation,
     ISetting<string> consoleEmulatorName,
     ISetting<string> consoleEmulatorTheme,
-    Func<WinFormsShims.Font?> consoleFont)
+    Func<FontDescription?> consoleFont)
     : IConsoleEmulatorsRegistry
 {
     public IReadOnlyCollection<IConsoleEmulator> AvailableConsoleEmulators { get; } =

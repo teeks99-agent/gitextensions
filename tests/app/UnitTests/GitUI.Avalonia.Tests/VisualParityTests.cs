@@ -12,6 +12,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.ParityCapture;
 using GitExtUtils.GitUI.Theming;
@@ -44,20 +45,20 @@ public sealed class VisualParityTests
     {
         Application application = Application.Current
             ?? throw new InvalidOperationException("The Avalonia application was not created.");
-        WinFormsShims.Font originalUiFont = AppSettings.Font;
-        WinFormsShims.Font originalCommitFont = AppSettings.CommitFont;
-        WinFormsShims.Font originalFixedWidthFont = AppSettings.FixedWidthFont;
-        WinFormsShims.Font originalMonospaceFont = AppSettings.MonospaceFont;
+        FontDescription originalUiFont = AppSettings.Font;
+        FontDescription originalCommitFont = AppSettings.CommitFont;
+        FontDescription originalFixedWidthFont = AppSettings.FixedWidthFont;
+        FontDescription originalMonospaceFont = AppSettings.MonospaceFont;
 
         try
         {
-            AppSettings.Font = new WinFormsShims.Font(
+            AppSettings.Font = new FontDescription(
                 "Parity UI",
                 10,
-                WinFormsShims.FontStyle.Bold | WinFormsShims.FontStyle.Italic);
-            AppSettings.CommitFont = new WinFormsShims.Font("Parity Commit", 9);
-            AppSettings.FixedWidthFont = new WinFormsShims.Font("Parity Diff", 11);
-            AppSettings.MonospaceFont = new WinFormsShims.Font("Parity Monospace", 8);
+                Bold: true, Italic: true);
+            AppSettings.CommitFont = new FontDescription("Parity Commit", 9);
+            AppSettings.FixedWidthFont = new FontDescription("Parity Diff", 11);
+            AppSettings.MonospaceFont = new FontDescription("Parity Monospace", 8);
 
             AvaloniaFontSettings.ApplyAppSettings();
 

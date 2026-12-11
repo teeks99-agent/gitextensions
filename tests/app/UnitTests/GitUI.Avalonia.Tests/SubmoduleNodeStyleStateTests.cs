@@ -23,7 +23,6 @@ using GitUI.Theming;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -70,14 +69,14 @@ public sealed class SubmoduleNodeStyleStateTests
     [TestCase("custom", true)]
     public void ApplyStyle_and_RefreshDetails_should_retain_node_font_selection_and_current_state(string theme, bool current)
     {
-        WinFormsShims.Font previousFont = AppSettings.Font;
+        FontDescription previousFont = AppSettings.Font;
         try
         {
             WithIsolatedSettings(() =>
             {
                 using ThemeScope themeScope = new(theme);
                 AppSettings.RepoObjectsTreeShowSubmodules.Value = true;
-                AppSettings.Font = new WinFormsShims.Font("Consolas", 13);
+                AppSettings.Font = new FontDescription("Consolas", 13);
                 AvaloniaFontSettings.ApplyAppSettings();
                 string topPath = Path.Combine(Path.GetTempPath(), "GitExtensions-submodule-style-model");
                 string submodulePath = Path.Combine(topPath, "externals", "foo");
@@ -125,7 +124,7 @@ public sealed class SubmoduleNodeStyleStateTests
                     AssertStyle(window, accessor, node, item, selected: true, "Consolas", 13);
                     Record(window, theme, "status-refreshed", node);
 
-                    AppSettings.Font = new WinFormsShims.Font("Arial", 15);
+                    AppSettings.Font = new FontDescription("Arial", 15);
                     AvaloniaFontSettings.ApplyAppSettings();
                     node.ApplyStyle();
                     AssertStyle(window, accessor, node, item, selected: true, "Arial", 15);

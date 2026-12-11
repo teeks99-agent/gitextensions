@@ -665,31 +665,37 @@ public static partial class AppSettings
 
     #region Fonts
 
-    public static Font FixedWidthFont
+    /// <summary>
+    ///  Gets or sets the font of the UI and of commit messages unless the user chose others.
+    ///  The app sets it to the platform's font at startup.
+    /// </summary>
+    public static FontDescription DefaultFont { get; set; } = new("Segoe UI", 9);
+
+    public static FontDescription FixedWidthFont
     {
-        get => GetFont("difffont", new Font("Consolas", 10));
+        get => GetFont("difffont", new FontDescription("Consolas", 10));
         set => SetFont("difffont", value);
     }
 
-    public static Font CommitFont
+    public static FontDescription CommitFont
     {
-        get => GetFont("commitfont", SystemFonts.MessageBoxFont!);
+        get => GetFont("commitfont", DefaultFont);
         set => SetFont("commitfont", value);
     }
 
-    public static Font MonospaceFont
+    public static FontDescription MonospaceFont
     {
-        get => GetFont("monospacefont", new Font("Consolas", 9));
+        get => GetFont("monospacefont", new FontDescription("Consolas", 9));
         set => SetFont("monospacefont", value);
     }
 
-    public static Font Font
+    public static FontDescription Font
     {
-        get => GetFont("font", SystemFonts.MessageBoxFont!);
+        get => GetFont("font", DefaultFont);
         set => SetFont("font", value);
     }
 
-    public static Font? ConEmuConsoleFont
+    public static FontDescription? ConEmuConsoleFont
     {
         get => GetFont("conemuconsolefont", null);
         set => SetFont("conemuconsolefont", value);
@@ -902,8 +908,8 @@ public static partial class AppSettings
 
     // Font
     [return: NotNullIfNotNull("defaultValue")]
-    public static Font? GetFont(string name, Font? defaultValue) => SettingsContainer.GetFont(name, defaultValue);
-    public static void SetFont(string name, Font? value) => SettingsContainer.SetFont(name, value);
+    public static FontDescription? GetFont(string name, FontDescription? defaultValue) => SettingsContainer.GetFont(name, defaultValue);
+    public static void SetFont(string name, FontDescription? value) => SettingsContainer.SetFont(name, value);
 
     #endregion
 

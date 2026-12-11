@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using GitExtensions.Extensibility.Git;
 using GitUI.Compat;
 using GitUI.Properties;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.LeftPanel;
 
@@ -60,8 +59,8 @@ internal sealed class WorktreeNode(Tree tree, GitWorktree worktree, bool isCurre
         }
     }
 
-    protected override WinFormsShims.FontStyle GetFontStyle()
-        => base.GetFontStyle() | (IsCurrent ? WinFormsShims.FontStyle.Bold : WinFormsShims.FontStyle.Regular);
+    protected override NodeTextStyle GetFontStyle()
+        => base.GetFontStyle() | (IsCurrent ? NodeTextStyle.Bold : NodeTextStyle.Regular);
 
     public override void ApplyStyle()
     {

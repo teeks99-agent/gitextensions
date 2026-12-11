@@ -1624,13 +1624,13 @@ public sealed class FormCommitTests
     [AvaloniaTest]
     public void FormCommit_should_apply_commit_font_auto_wrap_and_second_line_indentation()
     {
-        WinFormsShims.Font commitFont = AppSettings.CommitFont;
+        FontDescription commitFont = AppSettings.CommitFont;
         int maxFirstLine = AppSettings.CommitValidationMaxCntCharsFirstLine;
         int maxPerLine = AppSettings.CommitValidationMaxCntCharsPerLine;
         bool secondLineEmpty = AppSettings.CommitValidationSecondLineMustBeEmpty;
         bool autoWrap = AppSettings.CommitValidationAutoWrap;
         bool indentAfterFirstLine = AppSettings.CommitValidationIndentAfterFirstLine;
-        using WinFormsShims.Font expectedFont = new("Consolas", 13F);
+        FontDescription expectedFont = new("Consolas", 13F);
         try
         {
             AppSettings.CommitFont = expectedFont;

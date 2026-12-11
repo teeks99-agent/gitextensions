@@ -252,7 +252,7 @@ public class InitialsAvatarProvider : IAvatarProvider
 
     public void UpdateFontsSettings()
     {
-        string fontFamilyName = AppSettings.Font.FontFamily.Name;
+        string fontFamilyName = AppSettings.Font.Name;
         _fontFamily = new FontFamily(fontFamilyName);
     }
 }

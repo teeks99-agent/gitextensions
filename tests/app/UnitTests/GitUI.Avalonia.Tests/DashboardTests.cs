@@ -18,6 +18,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
 using GitCommands.UserRepositoryHistory;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Translations;
 using GitExtensions.ParityCapture;
@@ -102,14 +103,14 @@ public sealed class DashboardTests
     [TestCase(15)]
     public void Dashboard_contribution_minimum_should_follow_the_last_link_and_survive_a_small_host(int fontSize)
     {
-        GitExtensions.Shims.WinForms.Font originalFont = AppSettings.Font;
+        FontDescription originalFont = AppSettings.Font;
         RepositoryHistorySnapshot snapshot = new([], []);
         Dashboard dashboard = CreateDashboard();
         Initialize(dashboard, CreateController(snapshot), CreateHistory(snapshot));
         Window window = new() { Width = 686, Height = 250, Content = dashboard };
         try
         {
-            AppSettings.Font = new GitExtensions.Shims.WinForms.Font("Segoe UI", fontSize);
+            AppSettings.Font = new FontDescription("Segoe UI", fontSize);
             window.Show();
             dashboard.RefreshContent();
             Dispatcher.UIThread.RunJobs();
@@ -660,8 +661,8 @@ public sealed class DashboardTests
     [TestCase(20)]
     public void Dashboard_link_caption_regions_and_images_should_use_native_integer_client_alignment(int fontPoints)
     {
-        GitExtensions.Shims.WinForms.Font originalFont = AppSettings.Font;
-        AppSettings.Font = new GitExtensions.Shims.WinForms.Font("Segoe UI", fontPoints);
+        FontDescription originalFont = AppSettings.Font;
+        AppSettings.Font = new FontDescription("Segoe UI", fontPoints);
         RepositoryHistorySnapshot snapshot = new([], []);
         Dashboard dashboard = CreateDashboard();
         Initialize(dashboard, CreateController(snapshot), CreateHistory(snapshot));
@@ -805,8 +806,8 @@ public sealed class DashboardTests
     [TestCase(20, 30, 13, 26)]
     public void Dashboard_link_caption_should_paint_at_the_native_cached_font_baseline(int fontPoints, int nativeAscent, int nativeInkTop, int nativeInkHeight)
     {
-        GitExtensions.Shims.WinForms.Font originalFont = AppSettings.Font;
-        AppSettings.Font = new GitExtensions.Shims.WinForms.Font("Segoe UI", fontPoints);
+        FontDescription originalFont = AppSettings.Font;
+        AppSettings.Font = new FontDescription("Segoe UI", fontPoints);
         RepositoryHistorySnapshot snapshot = new([], []);
         Dashboard dashboard = CreateDashboard();
         Initialize(dashboard, CreateController(snapshot), CreateHistory(snapshot));
@@ -985,8 +986,8 @@ public sealed class DashboardTests
     [TestCase(20)]
     public void Dashboard_headings_should_preserve_the_requested_font_and_paint_at_the_native_cached_em(int points)
     {
-        GitExtensions.Shims.WinForms.Font originalFont = AppSettings.Font;
-        AppSettings.Font = new GitExtensions.Shims.WinForms.Font("Segoe UI", points);
+        FontDescription originalFont = AppSettings.Font;
+        AppSettings.Font = new FontDescription("Segoe UI", points);
         RepositoryHistorySnapshot snapshot = new([], []);
         Dashboard dashboard = CreateDashboard();
         Initialize(dashboard, CreateController(snapshot), CreateHistory(snapshot));

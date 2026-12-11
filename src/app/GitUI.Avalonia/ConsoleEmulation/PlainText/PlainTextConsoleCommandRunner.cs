@@ -45,7 +45,7 @@ public sealed class PlainTextConsoleCommandRunner : UserControl, IPlainTextConso
 
     internal PlainTextConsoleCommandRunner(ConsoleEmulatorSettings settings)
     {
-        WinFormsShims.Font font = settings.Font ?? AppSettings.MonospaceFont;
+        FontDescription font = settings.Font ?? AppSettings.MonospaceFont;
         _editbox = new ThemeAwareTextEditor
         {
             Name = "ConsoleOutput",

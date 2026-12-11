@@ -14,6 +14,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
 using GitCommands.Git;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.ParityCapture;
 using GitUI;
@@ -27,7 +28,6 @@ using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
 using NSubstitute;
 using ResourceManager;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -276,12 +276,12 @@ public sealed class RevisionGridColumnProviderTests
     public void Revision_grid_columns_should_preserve_source_text_and_deferred_detail_behavior()
     {
         bool originalRelativeDate = AppSettings.RelativeDate;
-        WinFormsShims.Font originalFont = AppSettings.Font;
+        FontDescription originalFont = AppSettings.Font;
         ICommitDataManager commitDataManager = Substitute.For<ICommitDataManager>();
         try
         {
             AppSettings.RelativeDate.Value = false;
-            AppSettings.Font = new WinFormsShims.Font("Segoe UI", 9);
+            AppSettings.Font = new FontDescription("Segoe UI", 9);
             GitRevision revision = CreateRevision();
             revision.Notes = null;
 

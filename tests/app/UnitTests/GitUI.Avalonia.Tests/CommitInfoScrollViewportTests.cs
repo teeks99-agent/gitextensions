@@ -13,6 +13,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using GitCommands;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.ParityCapture;
 using GitUI;
@@ -20,7 +21,6 @@ using GitUI.CommitInfo;
 using GitUI.Compat;
 using GitUIPluginInterfaces;
 using Microsoft.VisualStudio.Threading;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitExtensionsTests;
 
@@ -269,8 +269,8 @@ public sealed class CommitInfoScrollViewportTests
             ?? throw new MissingFieldException(typeof(ThreadHelper).FullName, "_taskManager");
         object? originalManager = managerField.GetValue(null);
         SynchronizationContext? originalSynchronizationContext = SynchronizationContext.Current;
-        WinFormsShims.Font originalUiFont = AppSettings.Font;
-        WinFormsShims.Font originalCommitFont = AppSettings.CommitFont;
+        FontDescription originalUiFont = AppSettings.Font;
+        FontDescription originalCommitFont = AppSettings.CommitFont;
         bool originalShowAvatar = AppSettings.ShowAuthorAvatarInCommitInfo;
         JoinableTaskContext? context = null;
         try
@@ -278,8 +278,8 @@ public sealed class CommitInfoScrollViewportTests
             AvaloniaSynchronizationContext.InstallIfNeeded();
             context = new JoinableTaskContext(Thread.CurrentThread, SynchronizationContext.Current);
             ThreadHelper.JoinableTaskContext = context;
-            AppSettings.Font = new WinFormsShims.Font("Segoe UI", 9);
-            AppSettings.CommitFont = new WinFormsShims.Font("Segoe UI", 9);
+            AppSettings.Font = new FontDescription("Segoe UI", 9);
+            AppSettings.CommitFont = new FontDescription("Segoe UI", 9);
             AppSettings.ShowAuthorAvatarInCommitInfo.Value = true;
             AvaloniaFontSettings.ApplyAppSettings();
             verify();
