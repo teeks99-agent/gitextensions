@@ -61,8 +61,11 @@ jobs:
       run: dotnet build GitExtensions.Avalonia.slnx -c Release
 
     - name: Test
+      # -m:1 runs one test project at a time. The engine and plugin test projects take turns with
+      # the shared settings file (CommonTestUtils.TestAppSettingsAttribute), and a test host that
+      # waits its turn for more than the hang timeout is killed as if a test had hung.
       run: >-
-        dotnet test GitExtensions.Avalonia.slnx -c Release --no-build
+        dotnet test GitExtensions.Avalonia.slnx -c Release --no-build -m:1
         --blame-hang --blame-hang-timeout 2m
         --logger trx --results-directory artifacts/TestResults
 
