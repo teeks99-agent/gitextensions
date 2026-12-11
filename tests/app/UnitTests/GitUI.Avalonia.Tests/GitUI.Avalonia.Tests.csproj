@@ -66,8 +66,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Exercises the Avalonia-side fallback used by portable plugins whose headless Icon
-         cannot carry a platform image. The production plugin embeds this same source PNG. -->
+    <!-- A plugin icon embedded as a manifest resource, as the plugins embed theirs. -->
     <EmbeddedResource Include="$(RepoRoot)src\plugins\BackgroundFetch.Avalonia\Resources\IconBackgroundFetch.png"
                       Link="PluginTestAssets\IconEmbedded.png"
                       LogicalName="GitUI.Avalonia.Tests.IconEmbedded.png" />

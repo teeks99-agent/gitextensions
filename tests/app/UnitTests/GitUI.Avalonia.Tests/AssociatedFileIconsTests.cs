@@ -1,37 +1,48 @@
 ﻿using Avalonia.Headless.NUnit;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using GitCommands;
-using GitExtensions.Shims.WinForms;
 using GitUI.Compat;
 using GitUI.Properties;
 
 namespace GitExtensionsTests;
 
 [TestFixture]
-public sealed class AssociatedFileIconProviderTests
+public sealed class AssociatedFileIconsTests
 {
     [AvaloniaTest]
-    public void FileAssociatedIconProvider_should_use_the_shim_host_and_preserve_its_extension_cache()
+    public void AssociatedFileIcons_should_look_each_extension_up_once()
     {
-        CountingIconSource source = new();
-        IIconExtractor? original = ShimHost.IconExtractor;
-        FileAssociatedIconProvider provider = new();
-        provider.ResetCache();
-        ShimHost.IconExtractor = new AssociatedFileIconExtractor(source);
+        TestIconSource source = new(_ => Images.File);
+        IAssociatedFileIconSource original = AssociatedFileIcons.Source;
+        AssociatedFileIcons.Source = source;
         try
         {
-            provider.Get("repository", "first.parity-icon-test")!.PlatformIcon.Should().BeSameAs(Images.File);
-            provider.Get("other-repository", "second.PARITY-ICON-TEST")!.PlatformIcon.Should().BeSameAs(Images.File);
-            provider.Get("repository", "README").Should().BeNull();
+            AssociatedFileIcons.GetByExtension("first.parity-icon-test").Should().BeSameAs(Images.File);
+            AssociatedFileIcons.GetByExtension("folder/second.PARITY-ICON-TEST").Should().BeSameAs(Images.File);
+            AssociatedFileIcons.GetByExtension("README").Should().BeNull();
+            AssociatedFileIcons.GetByExtension("").Should().BeNull();
 
-            source.Calls.Should().ContainSingle();
-            source.Calls[0].RelativeFilePath.Should().EndWith("first.parity-icon-test");
+            source.Requests.Should().Equal("first.parity-icon-test");
         }
         finally
         {
-            ShimHost.IconExtractor = original;
-            provider.ResetCache();
+            AssociatedFileIcons.Source = original;
+        }
+    }
+
+    [AvaloniaTest]
+    public void AssociatedFileIcons_should_show_no_icon_when_the_desktop_lookup_fails()
+    {
+        IAssociatedFileIconSource original = AssociatedFileIcons.Source;
+        AssociatedFileIcons.Source = new TestIconSource(_ => throw new InvalidOperationException("No icon service"));
+        try
+        {
+            AssociatedFileIcons.Get("sample.parity-icon-test").Should().BeNull();
+            AssociatedFileIcons.GetByExtension("sample.parity-icon-test").Should().BeNull();
+        }
+        finally
+        {
+            AssociatedFileIcons.Source = original;
         }
     }
 
@@ -68,7 +79,7 @@ public sealed class AssociatedFileIconProviderTests
                 "text-x-csharp",
                 "text-x-generic");
             source.FindPng("visual-csharp").Should().Be(icon16);
-            using Bitmap image = (Bitmap)source.Get(root, "sample.cs")!;
+            using Bitmap image = (Bitmap)source.Get("sample.cs")!;
             image.PixelSize.Should().Be(new Avalonia.PixelSize(1, 1));
         }
         finally
@@ -81,20 +92,9 @@ public sealed class AssociatedFileIconProviderTests
     [Platform(Include = "Win")]
     public void WindowsAssociatedFileIconSource_should_return_the_registered_shell_icon()
     {
-        IImage? image = new WindowsAssociatedFileIconSource().Get(Path.GetTempPath(), "sample.txt");
+        IImage? image = new WindowsAssociatedFileIconSource().Get("sample.txt");
 
         image.Should().NotBeNull();
         ((Bitmap)image!).PixelSize.Should().Be(new Avalonia.PixelSize(16, 16));
-    }
-
-    private sealed class CountingIconSource : IAssociatedFileIconSource
-    {
-        public List<(string WorkingDirectory, string RelativeFilePath)> Calls { get; } = [];
-
-        public IImage? Get(string workingDirectory, string relativeFilePath)
-        {
-            Calls.Add((workingDirectory, relativeFilePath));
-            return Images.File;
-        }
     }
 }

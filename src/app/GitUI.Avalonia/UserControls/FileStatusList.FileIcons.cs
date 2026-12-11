@@ -1,7 +1,6 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Media;
-using GitCommands;
-using GitExtensions.Extensibility.Git;
+using GitUI.Compat;
 using GitUI.Properties;
 
 namespace GitUI;
@@ -33,13 +32,10 @@ partial class FileStatusList
 
                 missingIcon = new MissingIcon(fileName, [image]);
                 _missingFileIconsByExtension.Add(extension, missingIcon);
-                string workingDirectory = TryGetUICommandsDirect(out IGitUICommands? commands)
-                    ? commands.Module.WorkingDir
-                    : string.Empty;
                 ThreadHelper.FileAndForget(async () =>
                 {
                     IImage resolved = await Task.Run(
-                        () => _iconProvider.Get(workingDirectory, missingIcon.ExampleFileName)?.PlatformIcon as IImage ?? Images.File,
+                        () => AssociatedFileIcons.GetByExtension(missingIcon.ExampleFileName) ?? Images.File,
                         cancellationToken);
                     await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
                     {

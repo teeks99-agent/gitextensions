@@ -22,6 +22,5 @@ public static class ShimServices
         ShimHost.FolderPicker = new AvaloniaFolderPicker(desktop);
         ShimHost.OsShell = new AvaloniaOsShell(desktop, portal, isLinux);
         ShimHost.TextMeasurer = new AvaloniaTextMeasurer();
-        ShimHost.IconExtractor = new AssociatedFileIconExtractor();
     }
 }

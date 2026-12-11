@@ -61,7 +61,6 @@ public partial class FileStatusList : GitModuleControl
     private readonly FileStatusDiffCalculator _diffCalculator;
     private readonly IFullPathResolver _fullPathResolver;
     private readonly IGitRevisionTester _gitRevisionTester;
-    private readonly FileAssociatedIconProvider _iconProvider = new();
     private readonly IRevisionDiffController _revisionDiffController;
     private readonly SortDiffListContextMenuItem _sortByContextMenu;
     private static readonly StatusSorter _sorter = new();

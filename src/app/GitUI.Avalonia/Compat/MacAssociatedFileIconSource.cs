@@ -6,9 +6,9 @@ namespace GitUI.Compat;
 
 internal sealed class MacAssociatedFileIconSource : IAssociatedFileIconSource
 {
-    public IImage? Get(string workingDirectory, string relativeFilePath)
+    public IImage? Get(string fileName)
     {
-        if (MacFileIcon.Get(relativeFilePath) is not { } encoded)
+        if (MacFileIcon.Get(fileName) is not { } encoded)
         {
             return null;
         }

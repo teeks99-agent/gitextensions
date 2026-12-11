@@ -2582,15 +2582,14 @@ public sealed class SettingsDialogTests
         manager.SerializeIntoXml().Returns("<serialized-scripts />");
         IServiceProvider services = Substitute.For<IServiceProvider>();
         services.GetService(typeof(IScriptsManager)).Returns(manager);
-        WinFormsShims.IIconExtractor? previous = WinFormsShims.ShimHost.IconExtractor;
-        WinFormsShims.IIconExtractor extractor = Substitute.For<WinFormsShims.IIconExtractor>();
+        IAssociatedFileIconSource previous = AssociatedFileIcons.Source;
         IImage associated = GitUI.Properties.Images.StatusBadgeSuccess;
-        extractor.Extract(path).Returns(associationAvailable ? new WinFormsShims.Icon { PlatformIcon = associated } : null);
+        TestIconSource source = new(fileName => associationAvailable && fileName == path ? associated : null);
         ScriptsSettingsPage page = new(services);
         Window owner = new() { Content = page, Width = 850, Height = 560 };
         try
         {
-            WinFormsShims.ShimHost.IconExtractor = extractor;
+            AssociatedFileIcons.Source = source;
             page.LoadSettings();
             owner.Show();
             Dispatcher.UIThread.RunJobs();
@@ -2602,7 +2601,7 @@ public sealed class SettingsDialogTests
             Grid row = ((ListBoxItem)list.Items[0]!).Content.Should().BeOfType<Grid>().Which;
             row.Children.OfType<Image>().Single().Source.Should()
                 .BeSameAs(associationAvailable ? associated : GitUI.Properties.Images.Push);
-            extractor.Received().Extract(path);
+            source.Requests.Should().Contain(path);
 
             page.SaveSettings();
             scripts.Single().IconFilePath.Should().Be(path);
@@ -2611,7 +2610,7 @@ public sealed class SettingsDialogTests
         finally
         {
             owner.Close();
-            WinFormsShims.ShimHost.IconExtractor = previous;
+            AssociatedFileIcons.Source = previous;
             TestDirectory.Delete(directory.FullName);
         }
     }
@@ -3039,8 +3038,8 @@ public sealed class SettingsDialogTests
             {
                 string associatedFile = Path.Combine(repository.TemporaryPath, "associated.txt");
                 File.WriteAllText(associatedFile, "local association fixture");
-                WinFormsShims.IIconExtractor? previous = WinFormsShims.ShimHost.IconExtractor;
-                WinFormsShims.ShimHost.IconExtractor = new AssociatedFileIconExtractor();
+                IAssociatedFileIconSource previous = AssociatedFileIcons.Source;
+                AssociatedFileIcons.Source = AssociatedFileIcons.CreateDesktopSource();
                 try
                 {
                     Enter(window, iconFile, associatedFile);
@@ -3049,7 +3048,7 @@ public sealed class SettingsDialogTests
                 }
                 finally
                 {
-                    WinFormsShims.ShimHost.IconExtractor = previous;
+                    AssociatedFileIcons.Source = previous;
                 }
             }
 

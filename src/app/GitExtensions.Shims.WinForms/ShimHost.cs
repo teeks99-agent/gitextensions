@@ -7,11 +7,6 @@
 /// </summary>
 public static class ShimHost
 {
-    /// <summary>
-    ///  Gets or sets the optional desktop file-icon extractor behind <see cref="Icon.ExtractAssociatedIcon"/>.
-    /// </summary>
-    public static IIconExtractor? IconExtractor { get; set; }
-
     private static IMessageBoxHost? _messageBoxHost;
 
     /// <summary>

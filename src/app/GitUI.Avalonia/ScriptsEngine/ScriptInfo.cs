@@ -3,13 +3,10 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using GitUI.Compat;
 using GitUI.Properties;
-using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI.ScriptsEngine;
-
-// The serialized contract is unchanged; only icon materialization changes from GDI bitmaps
-// to Avalonia images.
 
 // WARNING: This class is serialized to XML!
 public partial class ScriptInfo
@@ -93,15 +90,9 @@ public partial class ScriptInfo
                 // The native image decoder leaves non-image paths to the desktop icon service.
             }
 
-            try
+            if (AssociatedFileIcons.Get(IconFilePath) is { } associatedIcon)
             {
-                if (WinFormsShims.Icon.ExtractAssociatedIcon(IconFilePath)?.PlatformIcon is IImage associatedIcon)
-                {
-                    return _icon = associatedIcon;
-                }
-            }
-            catch
-            {
+                return _icon = associatedIcon;
             }
         }
 

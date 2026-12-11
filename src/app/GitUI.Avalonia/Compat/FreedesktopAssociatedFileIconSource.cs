@@ -21,9 +21,9 @@ internal sealed class FreedesktopAssociatedFileIconSource : IAssociatedFileIconS
     private FreedesktopAssociatedFileIconSource(FreedesktopFileIcon icons)
         => _icons = icons;
 
-    public IImage? Get(string workingDirectory, string relativeFilePath)
+    public IImage? Get(string fileName)
     {
-        foreach (string path in _icons.FindCandidates(relativeFilePath))
+        foreach (string path in _icons.FindCandidates(fileName))
         {
             try
             {

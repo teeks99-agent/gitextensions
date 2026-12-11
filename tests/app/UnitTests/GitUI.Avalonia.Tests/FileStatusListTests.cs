@@ -1359,22 +1359,20 @@ public sealed class FileStatusListTests
         using FileStatusList control = new();
         Window window = new() { Width = 660, Height = 380, Content = control };
         TreeView tree = control.FindControl<TreeView>("tvFiles")!;
-        WinFormsShims.IIconExtractor? previous = WinFormsShims.ShimHost.IconExtractor;
-        WinFormsShims.IIconExtractor extractor = Substitute.For<WinFormsShims.IIconExtractor>();
+        IAssociatedFileIconSource previous = AssociatedFileIcons.Source;
         TaskCompletionSource<string> requested = new(TaskCreationOptions.RunContinuationsAsynchronously);
         IImage icon = Images.StatusBadgeSuccess;
-        extractor.Extract(Arg.Any<string>()).Returns(call =>
+        TestIconSource source = new(path =>
         {
-            string path = call.Arg<string>();
             if (Path.GetExtension(path) != extension)
             {
-                return previous?.Extract(path);
+                return previous.Get(path);
             }
 
             requested.TrySetResult(path);
-            return new WinFormsShims.Icon { PlatformIcon = icon };
+            return icon;
         });
-        WinFormsShims.ShimHost.IconExtractor = extractor;
+        AssociatedFileIcons.Source = source;
         try
         {
             control.SetDiffs([new FileStatusWithDescription(null, revision, "Files", files)], isFileTreeMode: true);
@@ -1403,12 +1401,12 @@ public sealed class FileStatusListTests
             }
 
             images.Should().OnlyContain(image => ReferenceEquals(image.Source, icon));
-            extractor.Received(1).Extract(Arg.Is<string>(path => Path.GetExtension(path) == extension));
+            source.Requests.Should().ContainSingle(path => Path.GetExtension(path) == extension);
         }
         finally
         {
             window.Close();
-            WinFormsShims.ShimHost.IconExtractor = previous;
+            AssociatedFileIcons.Source = previous;
         }
     }
 

@@ -1274,14 +1274,12 @@ public sealed partial class ParityScreenshotTests
         Lazy<string?> originalApplicationDataPath = accessor.ApplicationDataPath;
         string userSettingsPath = AppSettings.SettingsFilePath;
         SettingsFileSnapshot userSettingsSnapshot = SettingsFileSnapshot.Take(userSettingsPath);
-        GitExtensions.Shims.WinForms.IIconExtractor? originalIconExtractor = GitExtensions.Shims.WinForms.ShimHost.IconExtractor;
-        FileAssociatedIconProvider iconProvider = new();
+        IAssociatedFileIconSource originalIconSource = AssociatedFileIcons.Source;
         try
         {
-            // The capture host, unlike the shipping App, does not install desktop shim services.
-            // Use the real platform icon source so file-tree screenshots exercise the same path.
-            GitExtensions.Shims.WinForms.ShimHost.IconExtractor = new AssociatedFileIconExtractor();
-            iconProvider.ResetCache();
+            // The capture host, unlike the shipping App, has no desktop file icons.
+            // Use the desktop's so that file-tree screenshots show what the app shows.
+            AssociatedFileIcons.Source = AssociatedFileIcons.CreateDesktopSource();
             accessor.ApplicationDataPath = new Lazy<string?>(() => settingsDirectory);
             string settingsPath = AppSettings.SettingsFilePath;
             IsPathContained(settingsPath, settingsDirectory).Should().BeTrue(
@@ -1302,8 +1300,7 @@ public sealed partial class ParityScreenshotTests
         }
         finally
         {
-            GitExtensions.Shims.WinForms.ShimHost.IconExtractor = originalIconExtractor;
-            iconProvider.ResetCache();
+            AssociatedFileIcons.Source = originalIconSource;
             accessor.ApplicationDataPath = originalApplicationDataPath;
             userSettingsSnapshot.AssertUnchanged(userSettingsPath);
             TestDirectory.Delete(settingsDirectory);

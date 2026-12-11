@@ -1,15 +1,13 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using GitExtensions.Extensibility;
 using GitExtensions.Extensibility.Git;
 using GitExtensions.Extensibility.Plugins;
 using GitExtensions.Extensibility.Settings;
-using GitUI.Properties;
 using WinFormsShims = GitExtensions.Shims.WinForms;
 
 namespace GitUI;
 
-// The public plugin contract carries the headless image wrapper on net10.0, so only icon
-// materialization differs here.
 internal partial class FailedPluginWrapper : IGitPlugin
 {
     [GeneratedRegex(@"""GitExtensions.([^""]+)""", RegexOptions.ExplicitCapture)]
@@ -42,7 +40,9 @@ internal partial class FailedPluginWrapper : IGitPlugin
     public Guid Id { get; } = Guid.NewGuid();
     public string? Name { get; init; } = TranslatedStrings.FailedToLoadPlugin;
     public string? Description { get; } = TranslatedStrings.FailedToLoadPlugin;
-    public WinFormsShims.Image? Icon { get; } = new() { PlatformImage = Images.Bug };
+
+    // The app shows its bug image for a plugin that failed to load.
+    public ImageResource? Icon => null;
     public IGitPluginSettingsContainer? SettingsContainer { get; set; }
     public bool HasSettings { get; } = false;
 

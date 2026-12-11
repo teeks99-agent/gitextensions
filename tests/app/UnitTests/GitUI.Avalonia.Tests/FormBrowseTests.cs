@@ -393,10 +393,8 @@ public sealed class FormBrowseTests
         string zipIcon = RegisteredIcon(zipFile);
         new[] { textIcon, pngIcon, zipIcon }.Distinct().Should().HaveCountGreaterThan(1);
 
-        FileAssociatedIconProvider provider = new();
-        provider.ResetCache();
-        WinFormsShims.IIconExtractor? previous = WinFormsShims.ShimHost.IconExtractor;
-        WinFormsShims.ShimHost.IconExtractor = new AssociatedFileIconExtractor(source);
+        IAssociatedFileIconSource previous = AssociatedFileIcons.Source;
+        AssociatedFileIcons.Source = source;
         try
         {
             using FormBrowse form = new(new GitUICommands(_serviceContainer, module), new BrowseArguments()) { Width = 1200, Height = 850 };
@@ -441,8 +439,7 @@ public sealed class FormBrowseTests
         }
         finally
         {
-            WinFormsShims.ShimHost.IconExtractor = previous;
-            provider.ResetCache();
+            AssociatedFileIcons.Source = previous;
         }
 
         void Commit(string message)
@@ -453,7 +450,7 @@ public sealed class FormBrowseTests
 
         string RegisteredIcon(string name)
         {
-            using Bitmap icon = (Bitmap)source.Get(module.WorkingDir, name)!;
+            using Bitmap icon = (Bitmap)source.Get(name)!;
             icon.Should().NotBeNull();
             return Fingerprint(icon);
         }
@@ -493,35 +490,30 @@ public sealed class FormBrowseTests
         string globFile = Path.Combine(mime, "globs2");
         File.WriteAllText(globFile, registered + removed);
         FreedesktopAssociatedFileIconSource source = new([profile], [icons]);
-        using (Bitmap original = (Bitmap)source.Get(module.WorkingDir, missingFile)!)
+        using (Bitmap original = (Bitmap)source.Get(missingFile)!)
         {
             original.PixelSize.Should().Be(new PixelSize(3, 3));
         }
 
         File.WriteAllText(globFile, registered);
-        source.Get(module.WorkingDir, missingFile).Should().BeNull();
+        source.Get(missingFile).Should().BeNull();
         File.WriteAllText(Path.Combine(module.WorkingDir, associatedFile), "registered icon");
         File.WriteAllText(Path.Combine(module.WorkingDir, missingFile), "contents of the unregistered file");
         Commit("Add both association states to the File tree");
         ObjectId initial = module.GetCurrentCheckout();
-        FileAssociatedIconProvider provider = new();
-        provider.ResetCache();
-        AssociatedFileIconExtractor extractor = new(source);
-        TaskCompletionSource<WinFormsShims.Icon?> lookup = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        WinFormsShims.IIconExtractor observedExtractor = Substitute.For<WinFormsShims.IIconExtractor>();
-        observedExtractor.Extract(Arg.Any<string>()).Returns(call =>
+        TaskCompletionSource<IImage?> lookup = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TestIconSource observedSource = new(fileName =>
         {
-            string filePath = call.Arg<string>();
-            WinFormsShims.Icon? result = extractor.Extract(filePath);
-            if (Path.GetFileName(filePath) == missingFile)
+            IImage? result = source.Get(fileName);
+            if (Path.GetFileName(fileName) == missingFile)
             {
                 lookup.TrySetResult(result);
             }
 
             return result;
         });
-        WinFormsShims.IIconExtractor? previous = WinFormsShims.ShimHost.IconExtractor;
-        WinFormsShims.ShimHost.IconExtractor = observedExtractor;
+        IAssociatedFileIconSource previous = AssociatedFileIcons.Source;
+        AssociatedFileIcons.Source = observedSource;
         try
         {
             GitUICommands commands = new(_serviceContainer, module);
@@ -549,7 +541,7 @@ public sealed class FormBrowseTests
                 && RowIcon(associatedFile) is Bitmap { PixelSize: { Width: 3, Height: 3 } }
                 && ReferenceEquals(RowIcon(renamedMissingFile), GitUI.Properties.Images.File));
             RowIcon(missingFile).Should().BeNull();
-            observedExtractor.DidNotReceive().Extract(Arg.Is<string>(path => Path.GetFileName(path) == renamedMissingFile));
+            observedSource.Requests.Should().NotContain(fileName => Path.GetFileName(fileName) == renamedMissingFile);
             form.Close();
 
             using FormBrowse reopened = new(commands, new BrowseArguments()) { Width = 1200, Height = 850 };
@@ -576,8 +568,7 @@ public sealed class FormBrowseTests
         }
         finally
         {
-            WinFormsShims.ShimHost.IconExtractor = previous;
-            provider.ResetCache();
+            AssociatedFileIcons.Source = previous;
         }
 
         void Commit(string message)
@@ -7015,7 +7006,7 @@ public sealed class FormBrowseTests
             StartupPhaseExports.Other = Substitute.For<IGitPlugin>();
             StartupPhaseExports.Other.Name.Returns("Plugin Manager");
             StartupPhaseExports.Other.Description.Returns("Startup other plugin");
-            StartupPhaseExports.Other.Icon.Returns(new WinFormsShims.Image { PlatformImage = Images.Plugin });
+            StartupPhaseExports.Other.Icon.Returns(TestImageResources.Plugin);
             StartupPhaseExports.Other.Id.Returns(Guid.Parse("0561fb5a-aeb0-4c51-a650-246f89175ff9"));
             ManagedExtensibility.SetTestExportProvider(provider);
             form = new FormBrowse(new GitUICommands(_serviceContainer, isDashboard ? new GitModule(_serviceContainer.GetRequiredService<IGitExecutorProvider>(), _workingDirectory) : CreateRepositoryWithInitialCommit()), new BrowseArguments());
@@ -7053,7 +7044,7 @@ public sealed class FormBrowseTests
             managerIndex.Should().Be(separatorIndex + 1).And.BeLessThan(settingsIndex);
             MenuItem managerItem = (MenuItem)entries[managerIndex];
             managerItem.Header.Should().Be(StartupPhaseExports.Other.Name);
-            managerItem.Icon.Should().BeOfType<Image>().Which.Source.Should().BeSameAs(Images.Plugin);
+            managerItem.Icon.Should().BeOfType<Image>().Which.Source.Should().BeSameAs(ImageResourceLoader.Load(TestImageResources.Plugin));
             managerItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             StartupPhaseExports.Other.Received(1).Execute(Arg.Is<GitUIEventArgs>(args => ReferenceEquals(args.OwnerForm, form)));
             PluginRegistry.GitHosters.Should().ContainSingle().Which.Should().BeSameAs(StartupPhaseExports.Hoster);

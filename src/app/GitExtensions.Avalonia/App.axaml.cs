@@ -81,6 +81,7 @@ public partial class App : Application
             ThreadHelper.JoinableTaskContext = new JoinableTaskContext();
 
             ShimServices.Install(desktop);
+            AssociatedFileIcons.Source = AssociatedFileIcons.CreateDesktopSource();
 
             // Cross-platform constraint: external tools need host-visible files, while their launch proxies stay private.
             DispatcherPump.Wait(FlatpakToolEnvironment.InitializeAsync);

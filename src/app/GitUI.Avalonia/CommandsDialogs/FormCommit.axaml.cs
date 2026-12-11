@@ -2708,8 +2708,7 @@ public sealed partial class FormCommit : GitModuleForm
 
             MenuItem toolStripItem = new() { Header = item.Name };
 
-            // The portable image shim carries an Avalonia image for native menu rendering.
-            if (item.Icon?.PlatformImage is Avalonia.Media.IImage image)
+            if (ImageResourceLoader.Load(item.Icon) is { } image)
             {
                 toolStripItem.Icon = new Image { Width = 16, Height = 16, Source = image };
             }

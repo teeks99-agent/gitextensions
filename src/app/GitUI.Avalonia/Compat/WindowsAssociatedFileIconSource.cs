@@ -8,9 +8,9 @@ namespace GitUI.Compat;
 
 internal sealed class WindowsAssociatedFileIconSource : IAssociatedFileIconSource
 {
-    public unsafe IImage? Get(string workingDirectory, string relativeFilePath)
+    public unsafe IImage? Get(string fileName)
     {
-        if (WindowsFileIcon.Get(relativeFilePath) is not { } pixels)
+        if (WindowsFileIcon.Get(fileName) is not { } pixels)
         {
             return null;
         }

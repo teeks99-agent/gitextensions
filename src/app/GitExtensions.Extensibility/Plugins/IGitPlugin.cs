@@ -11,7 +11,10 @@ public interface IGitPlugin
 
     string? Description { get; }
 
-    Image? Icon { get; }
+    /// <summary>
+    ///  Gets the plugin's 16 by 16 pixel icon, or <see langword="null"/> for none.
+    /// </summary>
+    ImageResource? Icon { get; }
 
     IGitPluginSettingsContainer? SettingsContainer { get; set; }
 

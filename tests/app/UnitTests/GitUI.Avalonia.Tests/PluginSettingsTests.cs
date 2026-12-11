@@ -63,7 +63,7 @@ public sealed class PluginSettingsTests
             plugin.Execute(args).Should().BeFalse();
 
             plugin.Name.Should().Contain("GitExtensions.ExamplePlugin");
-            plugin.Icon!.PlatformImage.Should().BeSameAs(Images.Bug);
+            PluginIconProvider.GetIcon(plugin).Should().BeSameAs(Images.Bug);
             host.Received(1).Show(null, text, TranslatedStrings.FailedToLoadPlugin, WinFormsShims.MessageBoxButtons.OKCancel,
                 WinFormsShims.MessageBoxIcon.Error, WinFormsShims.MessageBoxDefaultButton.Button1);
             if (accept)
@@ -237,6 +237,35 @@ public sealed class PluginSettingsTests
     }
 
     [AvaloniaTest]
+    public void Plugin_icon_provider_should_show_no_icon_for_a_missing_resource()
+    {
+        ImageResource missing = ImageResource.FromManifestResource(typeof(EmbeddedIconPlugin).Assembly, "GitUI.Avalonia.Tests.Missing.png");
+
+        ImageResourceLoader.Load(missing).Should().BeNull();
+    }
+
+    [AvaloniaTest]
+    public void Plugin_icons_should_name_images_that_their_assemblies_embed()
+    {
+        // The plugins keep their icons in Properties.Resources, so reading them there runs no plugin code.
+        PropertyInfo[] icons =
+        [
+            .. Directory.GetFiles(AppContext.BaseDirectory, "GitExtensions.Plugins.*.dll")
+                .Select(path => Assembly.Load(AssemblyName.GetAssemblyName(path)))
+                .SelectMany(assembly => assembly.GetTypes())
+                .Where(type => type.Name == "Resources")
+                .SelectMany(type => type.GetProperties(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+                .Where(property => property.PropertyType == typeof(ImageResource)),
+        ];
+
+        icons.Should().HaveCount(11, "each of the plugins with an icon names it");
+        foreach (PropertyInfo icon in icons)
+        {
+            ImageResourceLoader.Load((ImageResource)icon.GetValue(null)!).Should().NotBeNull($"{icon.DeclaringType} names {icon.Name}");
+        }
+    }
+
+    [AvaloniaTest]
     public void FormSettings_should_register_plugin_root_and_settings_page()
     {
         IGitPlugin plugin = CreatePlugin();
@@ -298,7 +327,7 @@ public sealed class PluginSettingsTests
         plugin.Name.Returns("Portable test plugin");
         plugin.Description.Returns("Portable test plugin");
         plugin.HasSettings.Returns(true);
-        plugin.Icon.Returns(new WinFormsShims.Image { PlatformImage = Images.Plugin });
+        plugin.Icon.Returns(TestImageResources.Plugin);
         plugin.GetSettings().Returns(
         [
             new BoolSetting("Enabled", false),
@@ -342,6 +371,7 @@ public sealed class PluginSettingsTests
             Id = new Guid("3CA36A4F-C7B5-44ED-853A-220020E6E0EA");
             Name = "Embedded icon plugin";
             Description = Name;
+            Icon = ImageResource.FromManifestResource(typeof(EmbeddedIconPlugin).Assembly, "GitUI.Avalonia.Tests.IconEmbedded.png");
         }
 
         public override bool Execute(GitUIEventArgs args) => false;
