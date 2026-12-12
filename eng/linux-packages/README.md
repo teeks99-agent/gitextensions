@@ -45,6 +45,14 @@ branch has changed. GitHub only runs schedules from the repository's default bra
 Package versions look like `0.0~git202612122300.122176b7`: the build time in UTC and the
 `Avalonia_Port` commit. They always increase, so apt treats each build as an upgrade.
 
+## If builds stop running
+
+GitHub can turn off workflows on a fork. The fork's Actions tab then says that workflows
+are not being run on this fork, and pushes start no builds. Re-enable them on that tab
+(signed in as the fork's owner), then push to this branch or use Run workflow. GitHub
+also pauses the daily schedule of a public repository after 60 days without activity;
+the workflow's page in the Actions tab has a button to turn it back on.
+
 ## Build locally
 
 With the .NET 10 SDK, PowerShell (`pwsh`) and the submodules checked out:
