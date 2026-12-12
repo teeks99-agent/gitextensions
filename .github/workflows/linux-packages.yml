@@ -4,16 +4,16 @@ name: Linux packages
 # self-contained .deb and tarball, installs and smoke-tests them on clean Ubuntu
 # 24.04 and 26.04 containers, then publishes them as a GitHub release.
 #
-# Runs on every push to this branch, daily (when this branch is the repository's
-# default branch, which GitHub requires for schedules) and on demand. Scheduled runs
-# skip the build when neither the upstream branch nor this branch has changed.
+# Runs on every push to this branch and on demand. A run skips the build when a
+# release already exists for the same upstream and branch commits.
+#
+# No schedule trigger: GitHub disables scheduled workflows in forks, and while this
+# workflow had one, pushes did not start it either. See README.md.
 
 on:
   push:
     branches:
       - linux-builds
-  schedule:
-    - cron: '23 9 * * *'
   workflow_dispatch:
     inputs:
       force:

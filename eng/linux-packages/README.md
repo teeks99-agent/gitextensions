@@ -37,10 +37,15 @@ run `gitextensions/GitExtensions.Avalonia`.
 5. Publishes a GitHub release with the packages and `SHA256SUMS`, and deletes all but the
    newest 10 builds.
 
-The workflow runs on every push to this branch, on demand (Actions, Linux packages, Run
-workflow), and daily at 09:23 UTC. A daily run builds only when `Avalonia_Port` or this
-branch has changed. GitHub only runs schedules from the repository's default branch, so
-`linux-builds` must be the default branch for the daily build.
+The workflow runs on every push to this branch and on demand (Actions, Linux packages, Run
+workflow; GitHub shows that button once the workflow is on the default branch). A run
+skips the build when a release already exists for the same `Avalonia_Port` and branch
+commits.
+
+There is no daily schedule. GitHub disables scheduled workflows in forks, and while this
+workflow had a `schedule` trigger, pushes did not start it either. A daily build would need
+`linux-builds` as the default branch (GitHub runs schedules only there) and a scheduled
+workflow enabled by hand in the Actions tab.
 
 Package versions look like `0.0~git202612122300.122176b7`: the build time in UTC and the
 `Avalonia_Port` commit. They always increase, so apt treats each build as an upgrade.
