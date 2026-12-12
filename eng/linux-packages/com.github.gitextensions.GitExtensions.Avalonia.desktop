@@ -1,0 +1,28 @@
+[Desktop Entry]
+Type=Application
+Name=Git Extensions
+Comment=Graphical user interface for Git
+Exec=gitextensions browse %f
+Icon=com.github.gitextensions.GitExtensions.Avalonia
+Terminal=false
+Categories=Development;RevisionControl;
+Keywords=git;repository;revision;version control;
+StartupNotify=true
+StartupWMClass=GitExtensions.Avalonia
+Actions=commit;push;pull;close-all;
+
+[Desktop Action commit]
+Name=Commit
+Exec=gitextensions --launcher-action commit
+
+[Desktop Action push]
+Name=Push
+Exec=gitextensions --launcher-action push
+
+[Desktop Action pull]
+Name=Pull
+Exec=gitextensions --launcher-action pull
+
+[Desktop Action close-all]
+Name=Close all windows
+Exec=gitextensions --launcher-action close-all

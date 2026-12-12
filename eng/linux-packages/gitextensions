@@ -1,0 +1,3 @@
+#!/bin/sh
+# Launcher for the Git Extensions Linux build installed in /opt/gitextensions.
+exec /opt/gitextensions/GitExtensions.Avalonia "$@"

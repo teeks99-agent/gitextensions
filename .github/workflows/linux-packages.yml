@@ -1,0 +1,295 @@
+name: Linux packages
+
+# Builds begota98's Avalonia port of Git Extensions (merged with this branch) as a
+# self-contained .deb and tarball, installs and smoke-tests them on clean Ubuntu
+# 24.04 and 26.04 containers, then publishes them as a GitHub release.
+#
+# Runs on every push to this branch, daily (when this branch is the repository's
+# default branch, which GitHub requires for schedules) and on demand. Scheduled runs
+# skip the build when neither the upstream branch nor this branch has changed.
+
+on:
+  push:
+    branches:
+      - linux-builds
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild and republish even if nothing changed
+        type: boolean
+        default: false
+
+concurrency:
+  group: linux-packages-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  UPSTREAM_REPOSITORY: begota98/gitextensions
+  UPSTREAM_BRANCH: Avalonia_Port
+  KEEP_RELEASES: 10
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  prepare:
+    name: Check for changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      replace: ${{ steps.plan.outputs.replace }}
+      upstream-sha: ${{ steps.plan.outputs.upstream-sha }}
+      branch-sha: ${{ steps.plan.outputs.branch-sha }}
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+    - name: Plan the build
+      id: plan
+      env:
+        GH_TOKEN: ${{ github.token }}
+        FORCE: ${{ inputs.force && 'true' || 'false' }}
+      run: |
+        upstream_sha=$(git ls-remote "https://github.com/$UPSTREAM_REPOSITORY" "refs/heads/$UPSTREAM_BRANCH" | cut -f1)
+        if [[ -z "$upstream_sha" ]]; then
+          echo "::error::Could not read branch $UPSTREAM_BRANCH of $UPSTREAM_REPOSITORY"
+          exit 1
+        fi
+        branch_sha=$GITHUB_SHA
+        tag="linux-${upstream_sha:0:8}-${branch_sha:0:8}"
+        version="0.0~git$(date -u +%Y%m%d%H%M).${upstream_sha:0:8}"
+        build=true
+        replace=false
+        if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if [[ "$FORCE" == true ]]; then
+            replace=true
+          else
+            build=false
+            echo "Release $tag already covers $UPSTREAM_BRANCH@${upstream_sha:0:8} and $GITHUB_REF_NAME@${branch_sha:0:8}; nothing to build." >> "$GITHUB_STEP_SUMMARY"
+          fi
+        fi
+        {
+          echo "build=$build"
+          echo "replace=$replace"
+          echo "upstream-sha=$upstream_sha"
+          echo "branch-sha=$branch_sha"
+          echo "version=$version"
+          echo "tag=$tag"
+        } >> "$GITHUB_OUTPUT"
+        echo "build=$build tag=$tag version=$version"
+
+  build:
+    name: Build packages
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      UPSTREAM_SHA: ${{ needs.prepare.outputs.upstream-sha }}
+      BRANCH_SHA: ${{ needs.prepare.outputs.branch-sha }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        ref: ${{ needs.prepare.outputs.branch-sha }}
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Merge the latest upstream commit
+      run: |
+        git config user.name "linux-builds"
+        git config user.email "linux-builds@users.noreply.github.com"
+        git fetch --no-tags "https://github.com/$UPSTREAM_REPOSITORY" "$UPSTREAM_SHA"
+        if git merge-base --is-ancestor "$UPSTREAM_SHA" HEAD; then
+          echo "This branch already contains $UPSTREAM_BRANCH@${UPSTREAM_SHA:0:8}."
+        elif ! git merge --no-edit "$UPSTREAM_SHA"; then
+          git merge --abort || true
+          echo "::error::$UPSTREAM_BRANCH@${UPSTREAM_SHA:0:8} conflicts with this branch. Merge it by hand and push."
+          exit 1
+        fi
+        git submodule update --init --recursive
+        git log -1 --format='Building %H: %s'
+
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Cache NuGet packages
+      uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+      with:
+        path: ~/.nuget/packages
+        key: linux-packages-nuget-${{ hashFiles('Directory.Packages.props') }}
+        restore-keys: |
+          linux-packages-nuget-
+
+    - name: Build and publish (linux-x64, self-contained)
+      run: bash eng/linux-packages/build.sh "$RUNNER_TEMP/publish"
+
+    - name: Test startup and view construction
+      run: >-
+        dotnet test tests/app/UnitTests/GitUI.Avalonia.Tests/GitUI.Avalonia.Tests.csproj
+        -c Release --no-build --no-restore
+        -p:BuildAvalonia=true
+        --filter "Category=P0_8B|Category=P0_6"
+
+    - name: Package
+      run: |
+        built=$(date -u '+%Y-%m-%d %H:%M UTC')
+        BUILD_INFO="Version $VERSION
+        $UPSTREAM_REPOSITORY $UPSTREAM_BRANCH $UPSTREAM_SHA
+        $GITHUB_REPOSITORY $GITHUB_REF_NAME $BRANCH_SHA
+        Built $built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        DEB_MAINTAINER="$GITHUB_REPOSITORY_OWNER <$GITHUB_REPOSITORY_OWNER@users.noreply.github.com>"
+        export BUILD_INFO DEB_MAINTAINER
+        mkdir -p dist
+        bash eng/linux-packages/make-deb.sh "$RUNNER_TEMP/publish" "$VERSION" dist/gitextensions-linux-amd64.deb
+        bash eng/linux-packages/make-tarball.sh "$RUNNER_TEMP/publish" "$VERSION" dist/gitextensions-linux-x64.tar.gz
+        (cd dist && sha256sum gitextensions-* > SHA256SUMS)
+        cat dist/SHA256SUMS
+
+    - name: Upload packages
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+      with:
+        name: linux-packages
+        path: dist/
+        if-no-files-found: error
+        retention-days: 7
+
+  test:
+    name: Install and smoke test (Ubuntu ${{ matrix.ubuntu }})
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    container: ubuntu:${{ matrix.ubuntu }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '26.04']
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+    - name: Install Git
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends git ca-certificates
+
+    - name: Checkout scripts
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      with:
+        ref: ${{ needs.prepare.outputs.branch-sha }}
+        sparse-checkout: eng/linux-packages
+        persist-credentials: false
+
+    - name: Download packages
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: linux-packages
+        path: dist
+
+    - name: Install the .deb on a clean system
+      run: |
+        (cd dist && sha256sum -c SHA256SUMS)
+        apt-get install -y ./dist/gitextensions-linux-amd64.deb
+        dpkg -s gitextensions | grep -E '^(Status|Version):'
+        command -v gitextensions
+
+    - name: Check libraries
+      run: bash eng/linux-packages/check-libraries.sh /opt/gitextensions
+
+    - name: Install smoke-test tools
+      run: apt-get install -y --no-install-recommends xvfb xauth xdotool x11-apps imagemagick weston
+
+    - name: Smoke test on X11
+      run: bash eng/linux-packages/smoke-test.sh x11 evidence
+
+    - name: Smoke test on Wayland
+      run: bash eng/linux-packages/smoke-test.sh wayland evidence
+
+    - name: Smoke test the tarball on X11
+      run: |
+        mkdir -p "$RUNNER_TEMP/tarball"
+        tar -C "$RUNNER_TEMP/tarball" -xzf dist/gitextensions-linux-x64.tar.gz
+        bash eng/linux-packages/smoke-test.sh x11 evidence/tarball "$RUNNER_TEMP/tarball/gitextensions/GitExtensions.Avalonia"
+
+    - name: Upload screenshots and logs
+      if: always()
+      uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+      with:
+        name: smoke-test-ubuntu-${{ matrix.ubuntu }}
+        path: evidence/
+        if-no-files-found: ignore
+        retention-days: 14
+
+  release:
+    name: Publish release
+    needs: [prepare, build, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      UPSTREAM_SHA: ${{ needs.prepare.outputs.upstream-sha }}
+      BRANCH_SHA: ${{ needs.prepare.outputs.branch-sha }}
+      REPLACE: ${{ needs.prepare.outputs.replace }}
+    steps:
+    - name: Download packages
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: linux-packages
+        path: dist
+
+    - name: Create the release
+      run: |
+        if [[ "$REPLACE" == true ]]; then
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+        fi
+        server="$GITHUB_SERVER_URL"
+        title="Linux build $(date -u +%Y-%m-%d) ($UPSTREAM_BRANCH ${UPSTREAM_SHA:0:8})"
+        cat > notes.md <<NOTES
+        Automated Linux build of [begota98's Avalonia port]($server/$UPSTREAM_REPOSITORY/tree/$UPSTREAM_BRANCH) of Git Extensions. It is an unofficial development snapshot, not a Git Extensions release.
+
+        - Package version: \`$VERSION\`
+        - $UPSTREAM_BRANCH: [\`${UPSTREAM_SHA:0:8}\`]($server/$UPSTREAM_REPOSITORY/commit/$UPSTREAM_SHA)
+        - $GITHUB_REF_NAME: [\`${BRANCH_SHA:0:8}\`]($server/$GITHUB_REPOSITORY/commit/$BRANCH_SHA)
+        - Tested on clean Ubuntu 24.04 and 26.04: install, library check, and opening a repository on X11 and Wayland ([run]($server/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID))
+
+        **Install or update on Ubuntu 24.04 or 26.04**
+
+        \`\`\`
+        curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/eng/linux-packages/install-latest.sh | bash
+        \`\`\`
+
+        Or download \`gitextensions-linux-amd64.deb\` and run \`sudo apt install ./gitextensions-linux-amd64.deb\`. Start Git Extensions from the app menu or with \`gitextensions\`.
+
+        The tarball is a portable copy: extract it and run \`gitextensions/GitExtensions.Avalonia\`.
+        NOTES
+        gh release create "$TAG" dist/* \
+          --repo "$GITHUB_REPOSITORY" \
+          --target "$BRANCH_SHA" \
+          --title "$title" \
+          --notes-file notes.md \
+          --latest
+        echo "Published [$title]($server/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Remove old builds
+      run: |
+        gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+          --jq '.[] | select(.tag_name | startswith("linux-")) | .tag_name' \
+          | tail -n "+$((KEEP_RELEASES + 1))" \
+          | while read -r old_tag; do
+              echo "Deleting $old_tag"
+              gh release delete "$old_tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+            done
