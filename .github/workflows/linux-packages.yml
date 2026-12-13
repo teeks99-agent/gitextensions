@@ -92,7 +92,9 @@ jobs:
     env:
       UPSTREAM_SHA: ${{ needs.prepare.outputs.upstream-sha }}
       BRANCH_SHA: ${{ needs.prepare.outputs.branch-sha }}
-      VERSION: ${{ needs.prepare.outputs.version }}
+      # Not VERSION: MSBuild reads environment variables as properties, so VERSION
+      # would set $(Version), which must be a valid .NET version.
+      PACKAGE_VERSION: ${{ needs.prepare.outputs.version }}
     steps:
     - name: Checkout
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -142,15 +144,15 @@ jobs:
     - name: Package
       run: |
         built=$(date -u '+%Y-%m-%d %H:%M UTC')
-        BUILD_INFO="Version $VERSION
+        BUILD_INFO="Version $PACKAGE_VERSION
         $UPSTREAM_REPOSITORY $UPSTREAM_BRANCH $UPSTREAM_SHA
         $GITHUB_REPOSITORY $GITHUB_REF_NAME $BRANCH_SHA
         Built $built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
         DEB_MAINTAINER="$GITHUB_REPOSITORY_OWNER <$GITHUB_REPOSITORY_OWNER@users.noreply.github.com>"
         export BUILD_INFO DEB_MAINTAINER
         mkdir -p dist
-        bash eng/linux-packages/make-deb.sh "$RUNNER_TEMP/publish" "$VERSION" dist/gitextensions-linux-amd64.deb
-        bash eng/linux-packages/make-tarball.sh "$RUNNER_TEMP/publish" "$VERSION" dist/gitextensions-linux-x64.tar.gz
+        bash eng/linux-packages/make-deb.sh "$RUNNER_TEMP/publish" "$PACKAGE_VERSION" dist/gitextensions-linux-amd64.deb
+        bash eng/linux-packages/make-tarball.sh "$RUNNER_TEMP/publish" "$PACKAGE_VERSION" dist/gitextensions-linux-x64.tar.gz
         (cd dist && sha256sum gitextensions-* > SHA256SUMS)
         cat dist/SHA256SUMS
 
@@ -240,7 +242,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ needs.prepare.outputs.tag }}
-      VERSION: ${{ needs.prepare.outputs.version }}
+      PACKAGE_VERSION: ${{ needs.prepare.outputs.version }}
       UPSTREAM_SHA: ${{ needs.prepare.outputs.upstream-sha }}
       BRANCH_SHA: ${{ needs.prepare.outputs.branch-sha }}
       REPLACE: ${{ needs.prepare.outputs.replace }}
@@ -261,7 +263,7 @@ jobs:
         cat > notes.md <<NOTES
         Automated Linux build of [begota98's Avalonia port]($server/$UPSTREAM_REPOSITORY/tree/$UPSTREAM_BRANCH) of Git Extensions. It is an unofficial development snapshot, not a Git Extensions release.
 
-        - Package version: \`$VERSION\`
+        - Package version: \`$PACKAGE_VERSION\`
         - $UPSTREAM_BRANCH: [\`${UPSTREAM_SHA:0:8}\`]($server/$UPSTREAM_REPOSITORY/commit/$UPSTREAM_SHA)
         - $GITHUB_REF_NAME: [\`${BRANCH_SHA:0:8}\`]($server/$GITHUB_REPOSITORY/commit/$BRANCH_SHA)
         - Tested on clean Ubuntu 24.04 and 26.04: install, library check, and opening a repository on X11 and Wayland ([run]($server/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID))
