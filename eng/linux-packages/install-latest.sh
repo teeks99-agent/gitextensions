@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 # Installs or updates Git Extensions from the newest Linux build release.
 #
-# usage: install-latest.sh [owner/repository]
-#
-#   curl -fsSL https://raw.githubusercontent.com/teeks99-agent/gitextensions/linux-builds/eng/linux-packages/install-latest.sh | bash
+# usage: eng/linux-packages/install-latest.sh [owner/repository]
 #
 # Downloads gitextensions-linux-amd64.deb from the repository's latest release,
 # checks it against SHA256SUMS, and installs it with apt (which pulls in any
@@ -23,9 +21,16 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 chmod 755 "$work"
 
+fetch() {
+    if ! wget --quiet --tries=3 --output-document="$work/$1" "$base/$1"; then
+        echo "error: could not download $base/$1" >&2
+        exit 1
+    fi
+}
+
 echo "Downloading the latest build from $repository..."
-curl -fsSL --retry 3 -o "$work/$package" "$base/$package"
-curl -fsSL --retry 3 -o "$work/SHA256SUMS" "$base/SHA256SUMS"
+fetch "$package"
+fetch SHA256SUMS
 (cd "$work" && grep " $package\$" SHA256SUMS | sha256sum --check --quiet -)
 chmod 644 "$work/$package"
 

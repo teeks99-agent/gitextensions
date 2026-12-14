@@ -8,14 +8,23 @@ installable builds for Ubuntu 24.04 and 26.04.
 
 ## Install or update
 
+Download the `.deb` and `SHA256SUMS` from the
+[latest release](https://github.com/teeks99-agent/gitextensions/releases/latest), check the
+download, and install it with apt, which also installs any libraries it needs:
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/teeks99-agent/gitextensions/linux-builds/eng/linux-packages/install-latest.sh | bash
+cd "$(mktemp -d)"
+wget https://github.com/teeks99-agent/gitextensions/releases/latest/download/gitextensions-linux-amd64.deb
+wget https://github.com/teeks99-agent/gitextensions/releases/latest/download/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+sudo apt install ./gitextensions-linux-amd64.deb
 ```
 
-The script downloads `gitextensions-linux-amd64.deb` from the latest release, checks its
-SHA-256 sum and installs it with apt. Run it again to update; it does nothing when the
-newest build is already installed. Start the app from the app menu or with
-`gitextensions`. Remove it with `sudo apt remove gitextensions`.
+Do the same to update: apt replaces the installed build with the newer one. Start the app
+from the app menu or with `gitextensions`. Remove it with `sudo apt remove gitextensions`.
+
+In a checkout of this branch, [install-latest.sh](install-latest.sh) runs those steps for
+you and does nothing when the newest build is already installed.
 
 Each release also has `gitextensions-linux-x64.tar.gz`, a portable copy: extract it and
 run `gitextensions/GitExtensions.Avalonia`.

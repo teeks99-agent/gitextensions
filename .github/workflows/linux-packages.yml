@@ -259,6 +259,7 @@ jobs:
           gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
         fi
         server="$GITHUB_SERVER_URL"
+        download="$server/$GITHUB_REPOSITORY/releases/download/$TAG"
         title="Linux build $(date -u +%Y-%m-%d) ($UPSTREAM_BRANCH ${UPSTREAM_SHA:0:8})"
         cat > notes.md <<NOTES
         Automated Linux build of [begota98's Avalonia port]($server/$UPSTREAM_REPOSITORY/tree/$UPSTREAM_BRANCH) of Git Extensions. It is an unofficial development snapshot, not a Git Extensions release.
@@ -270,11 +271,17 @@ jobs:
 
         **Install or update on Ubuntu 24.04 or 26.04**
 
+        Download the \`.deb\` and \`SHA256SUMS\`, check the download, and install it with apt:
+
         \`\`\`
-        curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/eng/linux-packages/install-latest.sh | bash
+        cd "\$(mktemp -d)"
+        wget $download/gitextensions-linux-amd64.deb
+        wget $download/SHA256SUMS
+        sha256sum --check --ignore-missing SHA256SUMS
+        sudo apt install ./gitextensions-linux-amd64.deb
         \`\`\`
 
-        Or download \`gitextensions-linux-amd64.deb\` and run \`sudo apt install ./gitextensions-linux-amd64.deb\`. Start Git Extensions from the app menu or with \`gitextensions\`.
+        Start Git Extensions from the app menu or with \`gitextensions\`. To update, do the same with a newer release.
 
         The tarball is a portable copy: extract it and run \`gitextensions/GitExtensions.Avalonia\`.
         NOTES
