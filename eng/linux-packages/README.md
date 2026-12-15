@@ -3,7 +3,8 @@
 This branch (`linux-builds`) is begota98's
 [Avalonia port](https://github.com/begota98/gitextensions/tree/Avalonia_Port) of Git
 Extensions plus the packaging in this folder. The
-[Linux packages workflow](../../.github/workflows/linux-packages.yml) turns it into
+[Linux packages workflow](../../.github/workflows/linux-packages.yml) builds the newest
+commit of his `Avalonia_Port` branch with this folder added, and turns it into
 installable builds for Ubuntu 24.04 and 26.04.
 
 ## Install or update
@@ -31,8 +32,9 @@ run `gitextensions/GitExtensions.Avalonia`.
 
 ## What a build does
 
-1. Merges the newest commit of begota98's `Avalonia_Port` into this branch (in the CI
-   workspace only; nothing is pushed). A merge conflict fails the run.
+1. Checks out the newest commit of begota98's `Avalonia_Port` and adds this folder from
+   `linux-builds` (in the CI workspace only; nothing is pushed). Nothing else comes from
+   this branch, so builds keep working when he rebases or rewrites his branch.
 2. Builds a self-contained linux-x64 publish with the portable plugins
    ([build.sh](build.sh)) and runs begota98's startup and view-construction tests.
 3. Packages a `.deb` ([make-deb.sh](make-deb.sh)) that installs to `/opt/gitextensions`
@@ -74,5 +76,19 @@ sudo apt install /tmp/gitextensions-linux-amd64.deb
 
 ## Follow a different upstream branch
 
-Change `UPSTREAM_REPOSITORY` and `UPSTREAM_BRANCH` at the top of the workflow. To bring the
-branch itself up to date, merge the upstream branch into `linux-builds` and push.
+Change `UPSTREAM_REPOSITORY` and `UPSTREAM_BRANCH` at the top of the workflow.
+
+## Bring this branch's copy of the code up to date
+
+Builds don't use the code on this branch, only this folder, so it can fall behind
+begota98's branch without harm. To refresh it, for example after he rewrites his branch,
+make a merge commit that takes his code as it is and keeps the packaging:
+
+```bash
+git fetch https://github.com/begota98/gitextensions Avalonia_Port
+git merge --no-ff --no-commit -s ours FETCH_HEAD
+git read-tree --reset -u FETCH_HEAD
+git checkout HEAD -- eng/linux-packages .github/workflows/linux-packages.yml
+git commit -m "merge: follow begota98's Avalonia_Port"
+git push origin linux-builds
+```

@@ -1,8 +1,9 @@
 name: Linux packages
 
-# Builds begota98's Avalonia port of Git Extensions (merged with this branch) as a
-# self-contained .deb and tarball, installs and smoke-tests them on clean Ubuntu
-# 24.04 and 26.04 containers, then publishes them as a GitHub release.
+# Builds the newest commit of begota98's Avalonia port of Git Extensions, with this
+# branch's eng/linux-packages folder added, as a self-contained .deb and tarball,
+# installs and smoke-tests them on clean Ubuntu 24.04 and 26.04 containers, then
+# publishes them as a GitHub release.
 #
 # Runs on every push to this branch, daily (when this branch is the repository's
 # default branch, which GitHub requires for schedules) and on demand. Scheduled runs
@@ -103,20 +104,16 @@ jobs:
         fetch-depth: 0
         persist-credentials: false
 
-    - name: Merge the latest upstream commit
+    # Build the upstream commit as it is and take only the packaging folder from this
+    # branch, so rewrites of the upstream branch (rebases) can't cause merge conflicts.
+    - name: Check out the latest upstream commit
       run: |
-        git config user.name "linux-builds"
-        git config user.email "linux-builds@users.noreply.github.com"
         git fetch --no-tags "https://github.com/$UPSTREAM_REPOSITORY" "$UPSTREAM_SHA"
-        if git merge-base --is-ancestor "$UPSTREAM_SHA" HEAD; then
-          echo "This branch already contains $UPSTREAM_BRANCH@${UPSTREAM_SHA:0:8}."
-        elif ! git merge --no-edit "$UPSTREAM_SHA"; then
-          git merge --abort || true
-          echo "::error::$UPSTREAM_BRANCH@${UPSTREAM_SHA:0:8} conflicts with this branch. Merge it by hand and push."
-          exit 1
-        fi
+        git checkout --quiet --detach "$UPSTREAM_SHA"
+        git checkout "$BRANCH_SHA" -- eng/linux-packages
         git submodule update --init --recursive
         git log -1 --format='Building %H: %s'
+        echo "with eng/linux-packages from $GITHUB_REF_NAME@$BRANCH_SHA"
 
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
