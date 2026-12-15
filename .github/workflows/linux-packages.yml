@@ -201,6 +201,7 @@ jobs:
         apt-get install -y ./dist/gitextensions-linux-amd64.deb
         dpkg -s gitextensions | grep -E '^(Status|Version):'
         command -v gitextensions
+        grep -q '^Exec=gitextensions browse %f$' /usr/share/kio/servicemenus/gitextensions.desktop
 
     - name: Check libraries
       run: bash eng/linux-packages/check-libraries.sh /opt/gitextensions

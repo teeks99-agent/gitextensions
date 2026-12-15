@@ -24,6 +24,13 @@ sudo apt install ./gitextensions-linux-amd64.deb
 Do the same to update: apt replaces the installed build with the newer one. Start the app
 from the app menu or with `gitextensions`. Remove it with `sudo apt remove gitextensions`.
 
+In KDE's Dolphin, right-click a folder, or empty space inside one, and choose
+**Open Git Extensions here** to open the repository that folder belongs to. KDE can't
+limit the entry to repositories, so it shows on every local folder; outside a
+repository, Git Extensions opens its start page. The entry comes from
+[dolphin-servicemenu.desktop](dolphin-servicemenu.desktop), installed in
+`/usr/share/kio/servicemenus`.
+
 In a checkout of this branch, [install-latest.sh](install-latest.sh) runs those steps for
 you and does nothing when the newest build is already installed.
 

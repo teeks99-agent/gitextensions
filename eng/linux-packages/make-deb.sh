@@ -4,7 +4,8 @@
 # usage: eng/linux-packages/make-deb.sh <publish-directory> <version> <output.deb>
 #
 # The package installs the app in /opt/gitextensions, a `gitextensions` command,
-# a desktop entry and icons. Dependencies cover Ubuntu 24.04 and 26.04 (and their
+# a desktop entry, icons and an "Open Git Extensions here" entry for the right-click
+# menu of KDE's Dolphin. Dependencies cover Ubuntu 24.04 and 26.04 (and their
 # Debian counterparts) through alternatives where package names differ.
 # Optional environment: DEB_ARCH (default amd64), DEB_MAINTAINER, BUILD_INFO (text
 # written to /usr/share/doc/gitextensions/BUILD-INFO).
@@ -36,6 +37,9 @@ install -d "$root/opt/gitextensions" "$root/usr/bin" "$root/DEBIAN"
 cp -a "$publish_directory/." "$root/opt/gitextensions/"
 install -m 0755 "$here/gitextensions" "$root/usr/bin/gitextensions"
 install -D -m 0644 "$here/$app_id.desktop" "$root/usr/share/applications/$app_id.desktop"
+# Dolphin service menu. KDE trusts it without the executable bit because it is
+# owned by root (see KDesktopFile::isAuthorizedDesktopFile).
+install -D -m 0644 "$here/dolphin-servicemenu.desktop" "$root/usr/share/kio/servicemenus/gitextensions.desktop"
 sed -e 's/\r$//' \
     -e 's#<binary>GitExtensions.Avalonia</binary>#<binary>gitextensions</binary>#' \
     "$repo_root/eng/avalonia/flatpak/$app_id.metainfo.xml" > "$work/metainfo.xml"
