@@ -52,7 +52,8 @@ git -C "$repo" add CONTRIBUTING.md
 git -C "$repo" commit -q -m "Add contributing notes"
 printf 'uncommitted\n' >> "$repo/README.md"
 
-# Isolated settings: skip the language picker and the first-run settings checklist.
+# Isolated settings: skip the language picker, the telemetry question and the first-run
+# settings checklist.
 export HOME="$work/home"
 export XDG_CONFIG_HOME="$work/config"
 export XDG_DATA_HOME="$work/data"
@@ -71,6 +72,10 @@ cat > "$XDG_CONFIG_HOME/GitExtensions/GitExtensions/GitExtensions.settings" <<'S
   <item>
     <key><string>translation</string></key>
     <value><string>English</string></value>
+  </item>
+  <item>
+    <key><string>TelemetryEnabled</string></key>
+    <value><string>false</string></value>
   </item>
 </dictionary>
 SETTINGS
@@ -118,9 +123,28 @@ fi
 "$app" browse "$repo" >"$stdout_log" 2>"$stderr_log" &
 app_pid=$!
 
+save_x11_screen()
+{
+    xwd -root -silent -out "$work/screen.xwd" || return 1
+    if command -v magick >/dev/null 2>&1; then
+        magick "xwd:$work/screen.xwd" "$1"
+    else
+        convert "xwd:$work/screen.xwd" "$1"
+    fi
+}
+
 fail()
 {
     echo "error: $*" >&2
+    if [[ "$backend" == x11 ]]; then
+        # Name what is on screen instead (such as an unexpected dialog) and keep a picture of it.
+        echo "--- visible windows ---" >&2
+        for window in $(xdotool search --onlyvisible --name . 2>/dev/null || true); do
+            xdotool getwindowname "$window" 2>/dev/null || true
+        done >&2
+        save_x11_screen "$evidence/$backend-failure.png" 2>/dev/null \
+            && echo "screenshot: $evidence/$backend-failure.png" >&2
+    fi
     echo "--- stderr (first 100 lines) ---" >&2
     sed -n '1,100p' "$stderr_log" >&2 || true
     exit 1
@@ -150,12 +174,7 @@ if [[ "$backend" == x11 ]]; then
     # Let the revision graph and file list load before the screenshot.
     sleep 15
     kill -0 "$app_pid" 2>/dev/null || fail "Git Extensions exited after showing its window"
-    xwd -root -silent -out "$work/screen.xwd"
-    if command -v magick >/dev/null 2>&1; then
-        magick "xwd:$work/screen.xwd" "$screenshot"
-    else
-        convert "xwd:$work/screen.xwd" "$screenshot"
-    fi
+    save_x11_screen "$screenshot"
 else
     sleep 25
     kill -0 "$app_pid" 2>/dev/null || fail "Git Extensions exited after starting on Wayland"
