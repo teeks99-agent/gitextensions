@@ -37,9 +37,14 @@ fi
 
 dotnet --version
 
-dotnet restore GitExtensions.Avalonia.slnx --force-evaluate
-dotnet restore GitExtensions.Avalonia.slnx -p:Configuration=Release --force-evaluate
-dotnet build GitExtensions.Avalonia.slnx -c Release -m:1 --no-restore
+# Security advisories for packages that only test projects use don't stop the build
+# (see nuget-audit.targets). The publish below restores only shipped projects.
+audit_targets="$repo_root/eng/linux-packages/nuget-audit.targets"
+audit=(-p:CustomAfterMicrosoftCommonTargets="$audit_targets"
+    -p:CustomAfterMicrosoftCommonCrossTargetingTargets="$audit_targets")
+dotnet restore GitExtensions.Avalonia.slnx --force-evaluate "${audit[@]}"
+dotnet restore GitExtensions.Avalonia.slnx -p:Configuration=Release --force-evaluate "${audit[@]}"
+dotnet build GitExtensions.Avalonia.slnx -c Release -m:1 --no-restore "${audit[@]}"
 
 rm -rf -- "$publish_directory"
 dotnet publish src/app/GitExtensions.Avalonia/GitExtensions.Avalonia.csproj \

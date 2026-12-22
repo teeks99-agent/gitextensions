@@ -43,7 +43,9 @@ run `gitextensions/GitExtensions.Avalonia`.
    `linux-builds` (in the CI workspace only; nothing is pushed). Nothing else comes from
    this branch, so builds keep working when he rebases or rewrites his branch.
 2. Builds a self-contained linux-x64 publish with the portable plugins
-   ([build.sh](build.sh)) and runs begota98's startup and view-construction tests.
+   ([build.sh](build.sh)) and runs begota98's startup and view-construction tests. A
+   security advisory for a package fails the build, unless only test projects, which
+   aren't shipped, use that package ([nuget-audit.targets](nuget-audit.targets)).
 3. Packages a `.deb` ([make-deb.sh](make-deb.sh)) that installs to `/opt/gitextensions`
    with a `gitextensions` command, a desktop entry and icons, and a tarball
    ([make-tarball.sh](make-tarball.sh)). The .NET runtime is bundled, so no .NET install
